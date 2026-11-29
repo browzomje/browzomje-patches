@@ -1298,6 +1298,7 @@ public final class PinterestUtils {
 
             @SuppressWarnings("unchecked")
             List<Object> entries = (List<Object>) list;
+            removeLoginHeader(entries);
             entries.add(row);
             MorpheLog.ok(MorpheLog.SETTINGS_ENTRY, "Morphe entry added to the Settings");
         } catch (ClassNotFoundException e) {
@@ -1307,6 +1308,30 @@ public final class PinterestUtils {
             MorpheLog.e(MorpheLog.SETTINGS_ENTRY, "the Settings list is immutable", e);
         } catch (Throwable t) {
             MorpheLog.e(MorpheLog.SETTINGS_ENTRY, "could not add the Morphe entry", t);
+        }
+    }
+
+    private static void removeLoginHeader(List<Object> entries) {
+        try {
+            Context ctx = MorpheSettingsStore.appContext();
+            if (ctx == null) return;
+            int loginId = ctx.getResources().getIdentifier(
+                    "settings_main_header_login", "string", ctx.getPackageName());
+            if (loginId == 0) return;
+            for (java.util.Iterator<Object> it = entries.iterator(); it.hasNext(); ) {
+                Object item = it.next();
+                if (item == null) continue;
+                for (java.lang.reflect.Field f : item.getClass().getDeclaredFields()) {
+                    if (f.getType() == int.class) {
+                        f.setAccessible(true);
+                        if (f.getInt(item) == loginId) {
+                            it.remove();
+                            break;
+                        }
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
         }
     }
 
