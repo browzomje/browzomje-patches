@@ -387,6 +387,8 @@ final class BoardDownloadHandler {
             }
         }
         final String folder = name != null ? name : boardId;
+        final String selectedFolder = MorpheSettingsStore.downloadFolder();
+        final String directory = DownloadLocation.boardDirectory(safe(folder), selectedFolder);
 
         MorpheLog.i(MorpheLog.BOARD, "starting download of " + pins.size()
                 + " pins from board \"" + folder + "\" (" + boardId + ")");
@@ -403,7 +405,7 @@ final class BoardDownloadHandler {
             for (CapturedPin pin : pins) if (pin.videoUrl == null && !pin.videoOnlyStreaming && pin.imageUrl != null)
                 batch.add(new String[] { pin.id, pin.imageUrl, String.valueOf(pin.imageWidth), String.valueOf(pin.imageHeight) });
             try { PinDownloadQueue.addBoard(context.getApplicationContext(), batch, folder,
-                    MorpheSettingsStore.effective(MorpheSettingsStore.KEY_HIGH_QUALITY_IMAGES)); }
+                    MorpheSettingsStore.effective(MorpheSettingsStore.KEY_HIGH_QUALITY_IMAGES), selectedFolder); }
             catch (Exception failure) {
                 MorpheLog.w(MorpheLog.BOARD, "could not persist board image downloads", failure);
                 PinterestUtils.showNativeToast(context, PinterestUtils.getString("download_failed"));
@@ -433,11 +435,11 @@ final class BoardDownloadHandler {
                 for (CapturedPin pin : pins) {
                     try {
                         if (pin.videoUrl != null) {
-                            if (alreadyDownloaded(folder, pin.id + ".mp4")) {
+                            if (alreadyDownloaded(directory, pin.id + ".mp4")) {
                                 alreadyThere++;
                                 continue;
                             }
-                            enqueue(manager, pin.videoUrl, folder, pin.id + ".mp4");
+                            enqueue(manager, pin.videoUrl, folder, pin.id + ".mp4", directory);
                             videos++;
                         } else if (pin.videoOnlyStreaming) {
                             // Video solo in streaming: DownloadManager non sa gestire un
@@ -447,12 +449,12 @@ final class BoardDownloadHandler {
                                     "pin " + pin.id + ": streaming only, skipped");
                         } else if (pin.imageUrl != null) {
                             String fileName = pin.id + extensionOf(pin.imageUrl);
-                            if (android.os.Build.VERSION.SDK_INT < 29 && alreadyDownloaded(folder, fileName)) {
+                            if (android.os.Build.VERSION.SDK_INT < 29 && alreadyDownloaded(directory, fileName)) {
                                 alreadyThere++;
                                 continue;
                             }
                             if (android.os.Build.VERSION.SDK_INT < 29)
-                                enqueue(manager, pin.imageUrl, folder, fileName);
+                                enqueue(manager, pin.imageUrl, folder, fileName, directory);
                             images++;
                         }
                     } catch (Throwable t) {
@@ -508,7 +510,7 @@ final class BoardDownloadHandler {
             if (manager == null) {
                 return;
             }
-            enqueue(manager, url, "Pins", name);
+            enqueue(manager, url, "Pins", name, DownloadLocation.imageDirectory());
             MorpheLog.ok(MorpheLog.BOARD, "single Pin download queued");
             PinterestUtils.showNativeToast(context,
                     PinterestUtils.getString("download_image_started"));
@@ -518,7 +520,7 @@ final class BoardDownloadHandler {
         }
     }
 
-    private static void enqueue(DownloadManager manager, String url, String folder, String name) {
+    private static void enqueue(DownloadManager manager, String url, String folder, String name, String directory) {
         DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
         request.setTitle(name);
         request.setDescription("Pinterest — " + folder);
@@ -534,7 +536,7 @@ final class BoardDownloadHandler {
         // Una sottocartella per bacheca, così i file non si mescolano fra loro né con il
         // resto dei download.
         request.setDestinationInExternalPublicDir(
-                Environment.DIRECTORY_DOWNLOADS, "Pinterest/" + safe(folder) + "/" + safe(name));
+                Environment.DIRECTORY_DOWNLOADS, directory + "/" + safe(name));
         manager.enqueue(request);
     }
 
@@ -563,11 +565,11 @@ final class BoardDownloadHandler {
      * <p>Il nome del file è l'id del pin, che è stabile: la presenza del file è quindi una risposta
      * esatta alla domanda "questo pin ce l'ho già", non un'euristica.
      */
-    private static boolean alreadyDownloaded(String folder, String name) {
+    private static boolean alreadyDownloaded(String directory, String name) {
         try {
             File destination = new File(
                     Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-                    "Pinterest/" + safe(folder) + "/" + safe(name));
+                    directory + "/" + safe(name));
             return destination.exists();
         } catch (Throwable t) {
             // Non potendo controllare, si scarica: un doppione è meno grave di un pin mancante.

@@ -33,6 +33,7 @@ final class PinDownloadQueue {
         String key="task_"+java.util.UUID.randomUUID();
         JSONObject task=new JSONObject().put("id",id!=null && id.matches("[0-9]+")?id:"pin")
                 .put("source",source).put("width",width).put("height",height).put("folder",safe(folder))
+                .put("directory", "Pins".equals(folder) ? DownloadLocation.imageDirectory() : DownloadLocation.boardDirectory(safe(folder)))
                 .put("hq",hq).put("attempt",0).put("manager",0);
         if(!prefs(context).edit().putString(key,task.toString()).commit()) throw new java.io.IOException("cannot persist download");
         if(completion!=null) CALLBACKS.put(key,completion);
@@ -46,11 +47,16 @@ final class PinDownloadQueue {
         MorpheLog.i(MorpheLog.BOARD,"durable image request queued");
     }
     static void addBoard(Context context,java.util.List<String[]> images,String folder,boolean hq) throws Exception {
+        addBoard(context, images, folder, hq, MorpheSettingsStore.downloadFolder());
+    }
+    static void addBoard(Context context,java.util.List<String[]> images,String folder,boolean hq,String selectedFolder) throws Exception {
+        String directory = DownloadLocation.boardDirectory(safe(folder), selectedFolder);
         SharedPreferences.Editor edit=prefs(context).edit();
         for(String[] image:images) {
             JSONObject task=new JSONObject().put("id",image[0]).put("source",image[1])
                     .put("width",Integer.parseInt(image[2])).put("height",Integer.parseInt(image[3]))
-                    .put("folder",safe(folder)).put("hq",hq).put("attempt",0).put("manager",0);
+                    .put("folder",safe(folder)).put("directory",directory)
+                    .put("hq",hq).put("attempt",0).put("manager",0);
             edit.putString("task_"+java.util.UUID.randomUUID(),task.toString());
         }
         if(!edit.commit()) throw new java.io.IOException("cannot persist board downloads");
@@ -121,7 +127,8 @@ final class PinDownloadQueue {
                 DownloadManager manager=(DownloadManager)context.getSystemService(Context.DOWNLOAD_SERVICE);
                 if(manager==null) throw new java.io.IOException("DownloadManager unavailable");
                 String filename=task.getString("id")+"."+selected.extension;
-                java.io.File directory=new java.io.File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),"Pinterest/"+task.getString("folder"));
+                String target = DownloadLocation.queuedDirectory(task.optString("directory", null), task.getString("folder"));
+                java.io.File directory=new java.io.File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),target);
                 java.io.File existing=new java.io.File(directory,filename);
                 if(!"Pins".equals(task.getString("folder")) && existing.isFile()) {
                     BitmapFactory.Options bounds=new BitmapFactory.Options();bounds.inJustDecodeBounds=true;
@@ -133,13 +140,13 @@ final class PinDownloadQueue {
                 long managerId;
                 synchronized (HANDOFF_LOCK) {
                     int suffix=1;
-                    while(new java.io.File(directory,filename).exists() || reserved(context,task.getString("folder"),filename))
+                    while(new java.io.File(directory,filename).exists() || reserved(context,target,filename))
                         filename=task.getString("id")+" ("+(suffix++)+")."+selected.extension;
                     DownloadManager.Request request=new DownloadManager.Request(Uri.parse(selected.url));
                     request.setTitle(filename).setDescription("Pinterest — "+task.getString("folder"));
                     request.setMimeType(selected.mime).setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE);
                     request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS,
-                            "Pinterest/"+task.getString("folder")+"/"+filename);
+                            target+"/"+filename);
                     managerId=manager.enqueue(request);
                     task.put("manager",managerId).put("filename",filename).put("selected",selected.json());
                     prefs(context).edit().putString(key,task.toString()).commit();
@@ -305,11 +312,11 @@ final class PinDownloadQueue {
         edit.commit();
     }
 
-    private static boolean reserved(Context context,String folder,String filename) {
+    private static boolean reserved(Context context,String directory,String filename) {
         for(Map.Entry<String,?> entry:prefs(context).getAll().entrySet()) try {
             if (!entry.getKey().startsWith("task_")) continue;
             JSONObject task=new JSONObject((String)entry.getValue());
-            if(folder.equals(task.optString("folder")) && filename.equals(task.optString("filename"))) return true;
+            if(directory.equals(DownloadLocation.queuedDirectory(task.optString("directory", null), task.optString("folder"))) && filename.equals(task.optString("filename"))) return true;
         } catch(Exception ignored) {}
         return false;
     }

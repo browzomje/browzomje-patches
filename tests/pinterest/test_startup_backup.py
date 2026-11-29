@@ -7,7 +7,7 @@ source=root/'extensions/extension/src/main/java/app/template/extension/pinterest
 store=(source/'MorpheSettingsStore.java').read_text()
 keys=set(re.findall(r'(?:public )?static final String (KEY_\w+) =',store))
 array=store.split('public static final String[] KEYS = {',1)[1].split('};',1)[0]
-covered=set(re.findall(r'KEY_\w+',array))|{'KEY_STARTUP_TAB','KEY_MENU_FILTER','KEY_HIDE_PROFILE_BUTTON','KEY_MUTED_PIN_WORDS'}
+covered=set(re.findall(r'KEY_\w+',array))|{'KEY_STARTUP_TAB','KEY_MENU_FILTER','KEY_HIDE_PROFILE_BUTTON','KEY_MUTED_PIN_WORDS','KEY_DOWNLOAD_FOLDER'}
 assert keys==covered,(keys-covered,covered-keys)
 tree=ast.parse((Path(__file__).with_name('test_settings_dependencies.py')).read_text())
 stubs=ast.literal_eval(next(n.value for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='STUBS' for t in n.targets)))
@@ -23,6 +23,7 @@ public class BackupTest {
  public static void main(String[]args)throws Exception {
  android.content.SharedPreferences prefs=new android.content.SharedPreferences();java.lang.reflect.Field f=MorpheSettingsStore.class.getDeclaredField("cachedPrefs");f.setAccessible(true);f.set(null,prefs);
  MorpheSettingsStore.setMutedPinWords("private preference");
+ MorpheSettingsStore.setDownloadFolder("Fixture/Pins");
  MorpheSettingsStore.setStartupTab("PROFILE");String exported=MorpheSettingsBackup.export(new android.content.Context());
  check(!exported.contains("private preference"));
  check("PROFILE".equals(new org.json.JSONObject(exported).getJSONObject("settings").getString("startup_tab")));
@@ -34,15 +35,24 @@ public class BackupTest {
  }
  check(MorpheSettingsBackup.apply("{\\"settings\\":{\\"startup_tab\\":\\"SEARCH\\"}}") == 1);check("SEARCH".equals(MorpheSettingsStore.startupTab()));
 
- // Every current toggle, both string settings, and dependency combinations roundtrip.
+ MorpheSettingsBackup.apply("{\\"settings\\":{\\"download_folder\\":\\"Fixture/Pins\\"}}");
+ MorpheSettingsBackup.apply("{\\"settings\\":{\\"hide_video_pins\\":false}}");check(MorpheSettingsStore.downloadFolder().equals("Fixture/Pins"));
+ for(String bad:new String[]{"\\"../escape\\"","true","null","\\"/absolute\\""}) {
+  try {MorpheSettingsBackup.apply("{\\"settings\\":{\\"disable_ads\\":false,\\"download_folder\\":"+bad+"}}");throw new AssertionError();}catch(org.json.JSONException expected){}
+  check(MorpheSettingsStore.downloadFolder().equals("Fixture/Pins"));
+ }
+ MorpheSettingsBackup.apply("{\\"settings\\":{\\"download_folder\\":\\"\\"}}");check(MorpheSettingsStore.downloadFolder().isEmpty());
+
+ // Every current toggle and string setting, and dependency combinations roundtrip.
  for(boolean enabled:new boolean[]{false,true}) {
   prefs.values.clear();
   for(String key:MorpheSettingsStore.KEYS) MorpheSettingsStore.set(key,enabled);
   MorpheSettingsStore.setMenuFilter("follow,report,custom_future_action");
   MorpheSettingsStore.setStartupTab("PROFILE");
+  MorpheSettingsStore.setDownloadFolder("Fixture/Pins");
   String snapshot=MorpheSettingsBackup.export(new android.content.Context());
   org.json.JSONObject expected=new org.json.JSONObject(snapshot).getJSONObject("settings");
-  check(expected.length()==MorpheSettingsStore.KEYS.length+2);
+  check(expected.length()==MorpheSettingsStore.KEYS.length+3);
   prefs.values.clear();int before=prefs.commits;
   check(MorpheSettingsBackup.apply(snapshot)==expected.length());check(prefs.commits==before+1);
   org.json.JSONObject actual=new org.json.JSONObject(MorpheSettingsBackup.export(new android.content.Context())).getJSONObject("settings");

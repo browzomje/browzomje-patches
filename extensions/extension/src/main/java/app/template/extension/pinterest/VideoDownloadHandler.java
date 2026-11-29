@@ -302,7 +302,7 @@ class VideoDownloadHandler {
             request.setNotificationVisibility(
                 android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
             request.setDestinationInExternalPublicDir(
-                android.os.Environment.DIRECTORY_DOWNLOADS, fileName);
+                android.os.Environment.DIRECTORY_DOWNLOADS, DownloadLocation.videoPath(fileName));
             request.setAllowedOverMetered(true);
             request.setAllowedOverRoaming(true);
             request.addRequestHeader(

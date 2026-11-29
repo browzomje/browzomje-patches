@@ -98,6 +98,7 @@ def main():
         expected_hooks[marker] = int(latest)
     expected_hooks["shared saved pin long-press options"] = int(targets[0] in {"14.44.0", "14.45.0"})
     expected_hooks["unify native image destination"] = 1
+    expected_hooks["configurable legacy image destination"] = 1
     for marker in ("bind profile toggle and board picker", "bind profile toggle to legacy close-up modules",
                    "bind profile toggle to radial pin"):
         expected_hooks[marker] = int(args.quick_save)
