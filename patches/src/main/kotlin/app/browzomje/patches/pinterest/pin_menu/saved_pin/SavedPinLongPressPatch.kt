@@ -17,7 +17,12 @@ private object PinMenuConfigClass : Fingerprint(
 private object PinMenuConfigConstructor : Fingerprint(
     classFingerprint = PinMenuConfigClass,
     name = "<init>",
-    parameters = List(15) { "Z" } + "Ll82/a;" + List(5) { "Z" } + "Lkotlin/jvm/functions/Function0;",
+    custom = { method, _ ->
+        val types = method.parameterTypes.map { it.toString() }
+        types.size == 22 && types.take(15).all { it == "Z" } &&
+            types[15].startsWith("L") && types.subList(16, 21).all { it == "Z" } &&
+            types[21] == "Lkotlin/jvm/functions/Function0;"
+    },
 )
 
 @Suppress("unused")
@@ -28,24 +33,25 @@ val hideRepinOnSavedLongPressPatch = bytecodePatch(
 ) {
     compatibleWith(Compatibility(
         name = "Pinterest", packageName = "com.pinterest", apkFileType = ApkFileType.APK,
-        targets = listOf(AppTarget(version = "14.45.0")),
+        targets = listOf(AppTarget(version = "14.44.0"), AppTarget(version = "14.45.0")),
     ))
     extendWith("extensions/extension.mpe")
     execute {
         val constructor = PinMenuConfigConstructor.method
         val instructions = constructor.implementation!!.instructions
         val last = instructions.lastIndex
-        check(constructor.definingClass == "Lia3/s0;" && constructor.implementation!!.registerCount == 23 &&
+        val owner = constructor.definingClass
+        check(constructor.implementation!!.registerCount == 23 &&
             instructions[last].opcode == Opcode.RETURN_VOID)
         // Both radial and Compose build their options from this configuration. Only the
         // repin capability is changed. p9 is hasBoard, p16 the surface, p21 owner/collaborator.
         constructor.addInstructions(last, """
             move-object/from16 v1, p16
             move/from16 v2, p21
-            iget-boolean v3, p0, Lia3/s0;->a:Z
+            iget-boolean v3, p0, $owner->a:Z
             invoke-static {v3, v1, v2, p9}, Lapp/browzomje/extension/pinterest/SavedPinMenu;->canRepin(ZLjava/lang/Enum;ZZ)Z
             move-result v1
-            iput-boolean v1, p0, Lia3/s0;->a:Z
+            iput-boolean v1, p0, $owner->a:Z
         """.trimIndent())
         PatchLog.hooked("Hide repeat Save in saved pin menus", constructor, "shared saved pin long-press options")
     }

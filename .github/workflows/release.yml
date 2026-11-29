@@ -46,7 +46,17 @@ jobs:
       - name: Build
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./gradlew :patches:buildAndroid generatePatchesList clean
+        run: ./gradlew clean :patches:buildAndroid generatePatchesList
+
+      - name: Pinterest synthetic APK regressions
+        run: |
+          cli="$RUNNER_TEMP/morphe-cli-1.9.1-all.jar"
+          curl --fail --silent --show-error --location \
+            https://github.com/MorpheApp/morphe-desktop/releases/download/v1.9.1/morphe-cli-1.9.1-all.jar \
+            --output "$cli"
+          echo "7cbcc206945b022e880828be0c28bfdd97d70706f1533751cd20300db25fc9a3  $cli" | sha256sum --check
+          version=$(sed -nE 's/^version[[:space:]]*=[[:space:]]*([^[:space:]]+).*$/\1/p' gradle.properties)
+          python3 tests/pinterest/check_patch_targets.py "patches/build/libs/patches-$version.mpp" "$cli"
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -55,7 +65,7 @@ jobs:
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Verify release notes
         run: node .github/scripts/check_release_notes.mjs

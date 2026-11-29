@@ -5,6 +5,7 @@ on:
   pull_request:
     branches:
       - dev
+      - main
 
 jobs:
   release:
@@ -13,6 +14,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 'lts/*'
+          cache: 'npm'
+
+      - name: Validate release dependencies
+        run: |
+          npm ci
+          npm ls --all
 
       - name: Setup Java
         uses: actions/setup-java@v6
@@ -39,3 +51,13 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: ./gradlew :patches:buildAndroid --no-daemon
+
+      - name: Pinterest synthetic APK regressions
+        run: |
+          cli="$RUNNER_TEMP/morphe-cli-1.9.1-all.jar"
+          curl --fail --silent --show-error --location \
+            https://github.com/MorpheApp/morphe-desktop/releases/download/v1.9.1/morphe-cli-1.9.1-all.jar \
+            --output "$cli"
+          echo "7cbcc206945b022e880828be0c28bfdd97d70706f1533751cd20300db25fc9a3  $cli" | sha256sum --check
+          version=$(sed -nE 's/^version[[:space:]]*=[[:space:]]*([^[:space:]]+).*$/\1/p' gradle.properties)
+          python3 tests/pinterest/check_patch_targets.py "patches/build/libs/patches-$version.mpp" "$cli"

@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-/** Pinterest 14.44.0 close-up and radial profile save actions. */
+/** Pinterest close-up and radial profile save actions. */
 public final class QuickSave {
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final Map<View, Binding> BINDINGS = new WeakHashMap<>();
@@ -88,9 +88,12 @@ public final class QuickSave {
         }
     }
 
+    private static boolean modern;
+
     private QuickSave() {}
 
     public static void bindButton(Object binder, int ignoredCount, Object model) {
+        if (model != null) modern = model.getClass().getName().equals("com.pinterest.api.model.uu");
         try {
             View button = (View) field(binder, "b");
             boolean split = button.getVisibility() != View.VISIBLE;
@@ -98,7 +101,7 @@ public final class QuickSave {
                 BINDINGS.remove(button);
                 Object group = field(binder, "f");
                 if (!(group instanceof View) || ((View) group).getVisibility() != View.VISIBLE) return;
-                button = (View) call(group, "w1");
+                button = (View) call(group, modern ? "x1" : "w1");
             }
             bind(button, model, false, split, 0, 0);
             button.setOnLongClickListener(view -> openBoardPicker(view, model));
@@ -108,6 +111,7 @@ public final class QuickSave {
     }
 
     public static void bindModule(Object module, Object model) {
+        if (model != null) modern = model.getClass().getName().equals("com.pinterest.api.model.uu");
         if (!(module instanceof View)) return;
         View root = (View) module;
         MODULE_PINS.put(root, model);
@@ -127,7 +131,8 @@ public final class QuickSave {
     public static void bindRadial(Object menu, Object selection) {
         try {
             Object model = call(selection, "a");
-            if (model == null || !model.getClass().getName().equals("com.pinterest.api.model.pe")) return;
+            if (model == null || AdDetector.fieldValueBySerializedName(model, "id") == null) return;
+            modern = model.getClass().getName().equals("com.pinterest.api.model.uu");
             for (Object candidate : (List<?>) field(menu, "e")) {
                 View item = (View) candidate;
                 int save = resource(item, "context_save", "id");
@@ -306,8 +311,8 @@ public final class QuickSave {
                 int label = known.profile ? resource(view, "one_tap_unsave_pin", "string") : binding.pinLabel;
                 int icon = known.profile ? resource(view, "ic_vr_pin_slash_gestalt", "drawable") : binding.pinIcon;
                 if (label != 0 && icon != 0) {
-                    view.getClass().getMethod("h", int.class).invoke(view, label);
-                    view.getClass().getMethod("f", int.class).invoke(view, icon);
+                    view.getClass().getMethod(modern ? "i" : "h", int.class).invoke(view, label);
+                    view.getClass().getMethod(modern ? "g" : "f", int.class).invoke(view, icon);
                     view.setContentDescription(view.getResources().getText(label));
                 }
             } else {
@@ -329,7 +334,7 @@ public final class QuickSave {
 
     private static void request(String operation, Object[] args, Response response)
             throws ReflectiveOperationException {
-        Class<?> continuation = Class.forName("r83.a");
+        Class<?> continuation = Class.forName(modern ? "zf3.a" : "r83.a");
         Object empty = Class.forName("kotlin.coroutines.g").getField("a").get(null);
         Object service = service();
         Class<?> api = Class.forName("com.pinterest.repository.pin.PinService");
@@ -350,7 +355,7 @@ public final class QuickSave {
                     }
                 });
         Object result = method.invoke(service, parameters);
-        Object suspended = Class.forName("s83.a").getField("COROUTINE_SUSPENDED").get(null);
+        Object suspended = Class.forName(modern ? "ag3.a" : "s83.a").getField("COROUTINE_SUSPENDED").get(null);
         if (result != suspended) deliver(result, response);
     }
 
@@ -358,7 +363,7 @@ public final class QuickSave {
         MAIN.post(() -> {
             Object data = null;
             try {
-                if (result != null && result.getClass().getName().equals("y60.b")) {
+                if (result != null && result.getClass().getName().equals(modern ? "j70.b" : "y60.b")) {
                     data = call(field(result, "a"), "c");
                 }
             } catch (ReflectiveOperationException | RuntimeException error) {
@@ -370,20 +375,20 @@ public final class QuickSave {
     }
 
     private static Object service() throws ReflectiveOperationException {
-        Object application = Class.forName("com.bumptech.glide.c").getMethod("o").invoke(null);
-        Object component = Class.forName("w72.u").getMethod("s", Context.class, Class.class)
-                .invoke(null, application, Class.forName("qd0.c"));
-        Object provider = field(component, "h4");
-        return Class.forName("m83.a").getMethod("get").invoke(provider);
+        Object application = Class.forName("com.bumptech.glide.c").getMethod(modern ? "j" : "o").invoke(null);
+        Object component = Class.forName(modern ? "hd.s" : "w72.u").getMethod(modern ? "o" : "s", Context.class, Class.class)
+                .invoke(null, application, Class.forName(modern ? "ce0.c" : "qd0.c"));
+        Object provider = field(component, modern ? "n4" : "h4");
+        return Class.forName(modern ? "uf3.a" : "m83.a").getMethod("get").invoke(provider);
     }
 
     private static boolean openBoardPicker(View view, Object model) {
         try {
             Activity activity = PinterestUtils.activityOf(view.getContext());
             if (activity == null || activity.isFinishing() || activity.isDestroyed()) return false;
-            Object component = Class.forName("yb.a0").getMethod("B", Class.class, Object.class)
-                    .invoke(null, Class.forName("je1.b"), activity);
-            Object actions = call(component, "n7");
+            Object component = Class.forName(modern ? "pd.g" : "yb.a0").getMethod(modern ? "A" : "B", Class.class, Object.class)
+                    .invoke(null, Class.forName(modern ? "rg1.b" : "je1.b"), activity);
+            Object actions = call(component, modern ? "r7" : "n7");
             actions.getClass().getMethod("f", model.getClass(), String.class, String.class, HashMap.class)
                     .invoke(actions, model, null, null, new HashMap<>());
             Object account = account();
@@ -398,7 +403,9 @@ public final class QuickSave {
     }
 
     private static Object account() throws ReflectiveOperationException {
-        Object session = Class.forName("yb.a0").getMethod("C").invoke(null);
+        Object session = modern
+                ? Class.forName("com.bumptech.glide.c").getMethod("n").invoke(null)
+                : Class.forName("yb.a0").getMethod("C").invoke(null);
         return call(session, "d");
     }
 

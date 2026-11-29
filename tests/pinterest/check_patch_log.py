@@ -74,7 +74,7 @@ def main():
     applied = Counter(re.findall(r"^INFO: Applied: (.+?)\s*$", log, re.MULTILINE))
     expected = Counter(PATCHES)
     latest = targets[0] == "14.45.0"
-    if latest:
+    if targets[0] in {"14.44.0", "14.45.0"}:
         expected["Hide repeat Save in saved pin menus"] = 1
     if args.firebase_registration:
         expected["Repair Firebase registration"] = 1
@@ -93,9 +93,11 @@ def main():
     expected_hooks["route credential provider and messaging to microG-RE"] = int(args.microg)
     expected_hooks["long-press menu items"] = 1
     expected_hooks["bind the native long-press selection"] = int(targets[0] in {"14.44.0", "14.45.0"})
-    for marker in ("native board option icons", "shared saved pin long-press options",
+    for marker in ("native board option icons",
                    "Compose long-press download item", "Compose long-press selected pin"):
         expected_hooks[marker] = int(latest)
+    expected_hooks["shared saved pin long-press options"] = int(targets[0] in {"14.44.0", "14.45.0"})
+    expected_hooks["unify native image destination"] = 1
     for marker in ("bind profile toggle and board picker", "bind profile toggle to legacy close-up modules",
                    "bind profile toggle to radial pin"):
         expected_hooks[marker] = int(args.quick_save)

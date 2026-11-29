@@ -3,15 +3,17 @@ set -euo pipefail
 
 firebase=()
 microg=()
-while [[ "${1:-}" == --firebase-registration || "${1:-}" == --microg ]]; do
+quick=()
+while [[ "${1:-}" == --firebase-registration || "${1:-}" == --microg || "${1:-}" == --quick-save ]]; do
     case "$1" in
         --firebase-registration) firebase=(--firebase-registration) ;;
         --microg) microg=(--microg) ;;
+        --quick-save) quick=(--quick-save) ;;
     esac
     shift
 done
 if [[ $# != 6 ]]; then
-    echo 'Usage: bash tests/pinterest/verify_apk.sh [--firebase-registration] [--microg] VERSION ORIGINAL.apk PATCHED.apk PATCH.log MORPHE_CLI.jar APKSIGNER' >&2
+    echo 'Usage: bash tests/pinterest/verify_apk.sh [--firebase-registration] [--microg] [--quick-save] VERSION ORIGINAL.apk PATCHED.apk PATCH.log MORPHE_CLI.jar APKSIGNER' >&2
     exit 2
 fi
 
@@ -32,13 +34,16 @@ for file in "$original" "$patched" "$log" "$cli"; do
     [[ -f "$file" ]] || { printf 'Required input missing: %s\n' "$file" >&2; exit 2; }
 done
 
-python3 "$checks/check_patch_log.py" --version "$version" "${firebase[@]}" "${microg[@]}" "$log"
+python3 "$checks/check_patch_log.py" --version "$version" "${firebase[@]}" "${microg[@]}" "${quick[@]}" "$log"
 "$apksigner" verify "$patched"
 printf 'PASS APK signature\n'
 
 for check in CheckHomeRefreshDex CheckSaveTooltipDex CheckStartupTabDex CheckVideoFeedDex; do
     java -cp "$cli" "$checks/$check.java" "$original" "$patched" "$version"
 done
+if [[ ${#quick[@]} != 0 ]]; then
+    java -cp "$cli" "$checks/CheckRegressionDex.java" "$original" "$patched" "$version"
+fi
 if [[ "$version" == 14.45.0 ]]; then
     java -cp "$cli" "$checks/CheckMenusDex.java" "$original" "$patched"
 fi

@@ -10,26 +10,32 @@ import app.browzomje.patches.shared.PatchLog
 import app.browzomje.patches.shared.addInstructionsBeforeEveryReturnUsingParameters
 
 private const val PATCH_NAME = "Quick save to profile"
-private const val PIN = "Lcom/pinterest/api/model/pe;"
 private const val EXTENSION = "Lapp/browzomje/extension/pinterest/QuickSave;"
 
 private object CloseupSaveButton : Fingerprint(
-    definingClass = "Lmd1/a1;",
     returnType = "V",
-    parameters = listOf("I", PIN),
+    custom = { method, cls ->
+        method.parameterTypes.map { it.toString() }.let { parameters ->
+            parameters.size == 2 && parameters[0] == "I" &&
+                parameters[1].startsWith("Lcom/pinterest/api/model/") &&
+                cls.fields.any { it.type == "Lcom/pinterest/gestalt/button/view/GestaltButton;" } &&
+                cls.fields.any { it.type == "Lcom/pinterest/gestalt/splitButton/view/GestaltSplitButton;" }
+        }
+    },
 )
 
 private object CloseupModule : Fingerprint(
     definingClass = "Lcom/pinterest/activity/pin/view/modules/PinCloseupBaseModule;",
     name = "updatePin",
     returnType = "V",
-    parameters = listOf(PIN),
+    custom = { method, _ -> method.parameters.size == 1 },
 )
 
 private object RadialShow : Fingerprint(
     definingClass = "Lcom/pinterest/ui/menu/ContextMenuView;",
     returnType = "V",
-    parameters = listOf("Lq80/d;", "Lde/b;"),
+    name = "n",
+    custom = { method, _ -> method.parameters.size == 2 },
 )
 
 @Suppress("unused")
@@ -42,7 +48,7 @@ val saveToProfilePatch = bytecodePatch(
         name = "Pinterest",
         packageName = "com.pinterest",
         apkFileType = ApkFileType.APK,
-        targets = listOf(AppTarget(version = "14.44.0")),
+        targets = listOf(AppTarget(version = "14.44.0"), AppTarget(version = "14.45.0")),
     ))
     extendWith("extensions/extension.mpe")
 
