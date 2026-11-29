@@ -1,3 +1,9 @@
+## [1.21.1](https://github.com/browzomje/browzomje-patches/compare/v1.21.0...v1.21.1) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* **Pinterest:** hide empty Accedi header in native settings ([24da68d](https://github.com/browzomje/browzomje-patches/commit/24da68d98f922ea7613c7b095ee7100eedc06dbc))
+
 ## [1.21.0](https://github.com/browzomje/browzomje-patches/compare/v1.20.1...v1.21.0) (2026-11-29)
 
 ### ✨ New Features
