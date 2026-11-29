@@ -1,4 +1,4 @@
-## [1.21.2-dev.1](https://github.com/browzomje/browzomje-patches/compare/v1.21.1...v1.21.2-dev.1) (2026-11-29)
+## [1.21.2](https://github.com/browzomje/browzomje-patches/compare/v1.21.1...v1.21.2) (2026-11-29)
 
 ### 🐛 Bug Fixes
 
