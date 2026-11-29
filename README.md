@@ -7,8 +7,8 @@
 ## Patch list
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.20.1](https://github.com/browzomje/browzomje-patches/releases/tag/v1.20.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;45 patches total
-<details>
+> **[v1.21.0](https://github.com/browzomje/browzomje-patches/releases/tag/v1.21.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;45 patches total
+<details open>
 <summary>📦 Pinterest&nbsp;&nbsp;•&nbsp;&nbsp;40 patches</summary>
 <br>
 
@@ -62,7 +62,7 @@
 
 </details>
 
-<details>
+<details open>
 <summary>📦 Easy Sudoku&nbsp;&nbsp;•&nbsp;&nbsp;5 patches</summary>
 <br>
 

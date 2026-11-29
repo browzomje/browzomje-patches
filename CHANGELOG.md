@@ -1,3 +1,9 @@
+## [1.21.0](https://github.com/browzomje/browzomje-patches/compare/v1.20.1...v1.21.0) (2026-11-29)
+
+### ✨ New Features
+
+* **Pinterest:** add download folder picker and fix 14.45.0 bottom bar patches ([4effa10](https://github.com/browzomje/browzomje-patches/commit/4effa1088e019416ec2fb9a67d17fd4f4656ea8b))
+
 ## [1.20.1](https://github.com/browzomje/browzomje-patches/compare/v1.20.0...v1.20.1) (2026-11-29)
 
 ### 🐛 Bug Fixes
