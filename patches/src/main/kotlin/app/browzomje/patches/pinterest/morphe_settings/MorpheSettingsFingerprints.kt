@@ -52,3 +52,20 @@ private fun Method.buildsSettingsMenu(): Boolean {
 
     return rowConstructions >= MIN_SETTINGS_ROWS && hasSectionHeader && hasExternalLink
 }
+
+/**
+ * Il metodo di binding di una riga della schermata "Impostazioni account" (`tr1.p.v1(m1)` su
+ * 14.45.0, `yn1.o.…(n1)` su 14.44.0). Estende `ConstraintLayout`, ha un solo parametro dal
+ * package `SETTINGS_ROW_PACKAGE`, possiede un campo `GestaltListAction` e un campo `GestaltIcon`.
+ */
+object SettingsMenuRowBinderFingerprint : Fingerprint(
+    returnType = "V",
+    custom = { method, classDef ->
+        classDef.superclass == "Landroidx/constraintlayout/widget/ConstraintLayout;" &&
+            classDef.type != "Lcom/pinterest/feature/settings/shared/view/SettingsListActionItemView;" &&
+            method.parameterTypes.size == 1 &&
+            method.parameterTypes[0].toString().startsWith(SETTINGS_ROW_PACKAGE) &&
+            classDef.fields.any { it.type == "Lcom/pinterest/gestalt/listAction/GestaltListAction;" } &&
+            classDef.fields.any { it.type == "Lcom/pinterest/gestalt/iconcomponent/GestaltIcon;" }
+    },
+)

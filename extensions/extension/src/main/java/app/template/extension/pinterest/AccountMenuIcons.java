@@ -59,19 +59,31 @@ public final class AccountMenuIcons {
         Context context = label.getContext();
         Resources resources = context.getResources();
         String packageName = context.getPackageName();
-        for (String[] entry : ICONS) {
-            int title = resources.getIdentifier(entry[0], "string", packageName);
-            if (title == 0 || !android.text.TextUtils.equals(label.getText(), resources.getText(title))) continue;
-            int iconId = resources.getIdentifier("ic_vr_" + entry[1] + "_gestalt", "drawable", packageName);
-            if (iconId == 0) return;
-            Drawable icon = context.getDrawable(iconId).mutate();
-            int size = Math.round(18 * resources.getDisplayMetrics().density);
-            icon.setBounds(0, 0, size, size);
-            icon.setTint(label.getCurrentTextColor());
-            label.setCompoundDrawablePadding(Math.round(10 * resources.getDisplayMetrics().density));
-            label.setCompoundDrawablesRelative(icon, current[1], current[2], current[3]);
-            APPLIED.put(label, icon);
+        CharSequence labelText = label.getText();
+        if (labelText != null && labelText.toString().startsWith("Morphe")) {
+            applyIcon(label, context, resources, packageName, current, "cog");
             return;
         }
+        for (String[] entry : ICONS) {
+            int title = resources.getIdentifier(entry[0], "string", packageName);
+            if (title == 0 || !android.text.TextUtils.equals(labelText, resources.getText(title))) continue;
+            applyIcon(label, context, resources, packageName, current, entry[1]);
+            return;
+        }
+    }
+
+    private static void applyIcon(TextView label, Context context, Resources resources,
+                                  String packageName, Drawable[] current, String iconName) {
+        int iconId = resources.getIdentifier("ic_vr_" + iconName + "_gestalt", "drawable", packageName);
+        if (iconId == 0) return;
+        Drawable raw = context.getDrawable(iconId);
+        if (raw == null) return;
+        Drawable icon = raw.mutate();
+        int size = Math.round(18 * resources.getDisplayMetrics().density);
+        icon.setBounds(0, 0, size, size);
+        icon.setTint(label.getCurrentTextColor());
+        label.setCompoundDrawablePadding(Math.round(10 * resources.getDisplayMetrics().density));
+        label.setCompoundDrawablesRelative(icon, current[1], current[2], current[3]);
+        APPLIED.put(label, icon);
     }
 }

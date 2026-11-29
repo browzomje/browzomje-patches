@@ -111,17 +111,16 @@ val morpheSettingsEntryPatch = bytecodePatch(
         val rowClassName = rowClassType.removePrefix("L").removeSuffix(";").replace('/', '.')
         PatchLog.info(PATCH_NAME, "row class resolved from dex: $rowClassName")
 
-        if (packageMetadata.versionName == "14.44.0") {
-            val rowBinder = mutableClassDefBy(
-                "Lyn1/o;",
-            ).methods.single {
-                it.returnType == "V" && it.parameterTypes.map { type -> type.toString() } ==
-                    listOf("${SETTINGS_ROW_PACKAGE}n1;")
-            }
-            check(rowBinder.inputRegisterCount() == 2)
-            rowBinder.addInstructions(0, "invoke-static/range {p0 .. p0}, " +
-                "Lapp/browzomje/extension/pinterest/AccountMenuIcons;->schedule(Landroid/view/View;)V")
+        val rowBinder = SettingsMenuRowBinderFingerprint.method
+        check(rowBinder.inputRegisterCount() == 2)
+        rowBinder.addInstructions(
+            0,
+            "invoke-static/range {p0 .. p0}, " +
+                "Lapp/browzomje/extension/pinterest/AccountMenuIcons;->schedule(Landroid/view/View;)V",
+        )
+        PatchLog.hooked(PATCH_NAME, rowBinder, "bind icons on native account settings rows")
 
+        if (packageMetadata.versionName == "14.44.0") {
             val switchRow = instructions.indexOfFirst { instruction ->
                 val field = (instruction as? ReferenceInstruction)?.reference as? FieldReference
                 instruction.opcode == Opcode.SGET_OBJECT &&
@@ -142,12 +141,25 @@ val morpheSettingsEntryPatch = bytecodePatch(
             PatchLog.hooked(PATCH_NAME, method, "show native account switcher in account settings")
         }
 
-        // 4) L'iniezione della voce: una sola invoke, un solo registro (la lista), quindi
-        //    nessun registro d'appoggio da trovare in mezzo a un metodo enorme.
-        //
-        //    ATTENZIONE all'ordine: si inserisce PRIMA questa, che sta più avanti nel metodo.
-        //    Inserire in testa (punto 5) sposterebbe tutti gli indici successivi e addIndex
-        //    non sarebbe più valido.
+        // 4) L'iniezione della voce e rimozione dell'header "Accedi":
+        //    ATTENZIONE all'ordine: si inserisce prima al return (più avanti nel metodo),
+        //    poi a addIndex + 1, poi in testa (punto 5), così nessun indice precedente si sposta.
+        val returnIndex = instructions.withIndex().drop(addIndex + 1).first { (_, instruction) ->
+            instruction.opcode == Opcode.RETURN_OBJECT
+        }.index
+        val returnRegister = (instructions[returnIndex] as com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction).registerA
+        val returnHook = InlineSmaliCompiler.compile(
+            """
+            invoke-static/range { v$returnRegister .. v$returnRegister }, $EXTENSION_CLASS->removeLoginHeader(Ljava/lang/Object;)V
+            return-object v$returnRegister
+            """.trimIndent(),
+            "",
+            registerCount,
+            true,
+        )
+        method.replaceInstruction(returnIndex, returnHook[0])
+        method.addInstructions(returnIndex + 1, returnHook.drop(1))
+
         method.addInstructions(
             addIndex + 1,
             InlineSmaliCompiler.compile(

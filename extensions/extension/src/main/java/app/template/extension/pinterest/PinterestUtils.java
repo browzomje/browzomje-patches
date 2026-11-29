@@ -1298,7 +1298,6 @@ public final class PinterestUtils {
 
             @SuppressWarnings("unchecked")
             List<Object> entries = (List<Object>) list;
-            removeLoginHeader(entries);
             entries.add(row);
             MorpheLog.ok(MorpheLog.SETTINGS_ENTRY, "Morphe entry added to the Settings");
         } catch (ClassNotFoundException e) {
@@ -1311,7 +1310,10 @@ public final class PinterestUtils {
         }
     }
 
-    private static void removeLoginHeader(List<Object> entries) {
+    public static void removeLoginHeader(Object list) {
+        if (!(list instanceof List)) return;
+        @SuppressWarnings("unchecked")
+        List<Object> entries = (List<Object>) list;
         try {
             Context ctx = MorpheSettingsStore.appContext();
             if (ctx == null) return;
@@ -1321,12 +1323,25 @@ public final class PinterestUtils {
             for (java.util.Iterator<Object> it = entries.iterator(); it.hasNext(); ) {
                 Object item = it.next();
                 if (item == null) continue;
-                for (java.lang.reflect.Field f : item.getClass().getDeclaredFields()) {
-                    if (f.getType() == int.class) {
-                        f.setAccessible(true);
-                        if (f.getInt(item) == loginId) {
-                            it.remove();
-                            break;
+                boolean matched = false;
+                for (Class<?> cls = item.getClass(); cls != null && cls != Object.class && !matched; cls = cls.getSuperclass()) {
+                    for (java.lang.reflect.Field f : cls.getDeclaredFields()) {
+                        Class<?> type = f.getType();
+                        if (type == int.class) {
+                            f.setAccessible(true);
+                            if (f.getInt(item) == loginId) {
+                                it.remove();
+                                matched = true;
+                                break;
+                            }
+                        } else if (type == Integer.class) {
+                            f.setAccessible(true);
+                            Object val = f.get(item);
+                            if (val instanceof Integer && ((Integer) val).intValue() == loginId) {
+                                it.remove();
+                                matched = true;
+                                break;
+                            }
                         }
                     }
                 }
