@@ -1,3 +1,9 @@
+## [1.21.2-dev.1](https://github.com/browzomje/browzomje-patches/compare/v1.21.1...v1.21.2-dev.1) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* **Pinterest:** restore settings menu icons on 14.45.0 and remove Accedi header ([3b4f2ec](https://github.com/browzomje/browzomje-patches/commit/3b4f2ec90a07d9d59a80bde07d2be56fa6926b8e))
+
 ## [1.21.1](https://github.com/browzomje/browzomje-patches/compare/v1.21.0...v1.21.1) (2026-11-29)
 
 ### 🐛 Bug Fixes
