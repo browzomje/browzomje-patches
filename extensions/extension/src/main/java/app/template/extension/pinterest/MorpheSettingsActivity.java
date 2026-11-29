@@ -889,7 +889,7 @@ public final class MorpheSettingsActivity extends Activity {
         saveButton.setLayoutParams(saveParams);
 
         addHistoryAction(card, MorpheStrings.get("download_folder_default"),
-                "ic_vr_download_gestalt", () -> { input.setText(""); save.run(); });
+                "ic_vr_arrow_left_gestalt", () -> { input.setText(""); save.run(); });
         card.setFocusableInTouchMode(true);
         card.requestFocus();
         showSettingsSheet(dialog, card);
