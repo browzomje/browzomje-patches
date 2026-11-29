@@ -1,0 +1,32 @@
+# Download folders
+
+Morphe settings → Downloads → Download folder optionally chooses a folder inside the public `Download` directory. Enter a relative path, for example `My Pins`, to save individual images and direct videos in `Download/My Pins`. Board downloads keep a subfolder for each board. External video download apps use their own destination settings.
+
+An empty value or **Use default** restores the established paths:
+
+| Download | Default destination |
+| --- | --- |
+| Individual images on Android 10 and later | `Download/Pinterest/Pins` |
+| Board images and videos | `Download/Pinterest/<board>` |
+| Individual direct videos | `Download` |
+| Legacy native images on older Android versions | Pinterest's original destination |
+
+Selecting a folder affects new requests. Already queued images and retries keep their recorded destination, including requests created before the option existed. Changing the folder or restoring the default does not move existing files. Applying the recommended preset preserves a folder selected explicitly. Settings export/import includes the folder; older backups leave it unchanged.
+
+## Existing gallery albums
+
+Gallery labels alone cannot identify a download destination. For example, `Pictures/100PINT/Pins` and `Download/Pinterest/Pins` have the same final folder name. Older native downloads can also be under `DCIM/100PINT/Pin`. Android computes media bucket names and IDs automatically; a gallery can present these as separate albums.
+
+Use an image's details to check its actual path. To consolidate older downloads, move their images with a file manager into the chosen destination, retaining both files when names conflict. The gallery updates as its media index refreshes. The patch does not perform an automatic migration or infer which existing files are duplicates.
+
+## Regression coverage
+
+`test_download_location.py` runs production preferences and routing to verify exact defaults, explicit selection, reset, Unicode paths, invalid input, queued snapshots and legacy directories. Scheduling tests verify that single and board requests persist a destination before work starts. Native storage tests verify the chosen MediaStore path and metadata preservation. Backup tests cover roundtrip, old backups and invalid payloads. Synthetic APK and real DEX checks validate both native storage hooks.
+
+Run the opt-in Android provider smoke test on an authorized device with API 29 or later:
+
+```bash
+python3 tests/pinterest/android_download_location_smoke.py --serial DEVICE --sdk ANDROID_SDK
+```
+
+It builds a separate fixture app from the production routing code, inserts tiny owned images, checks their actual MediaStore paths and contents, and removes its rows and test package. It does not access Pinterest accounts or existing media. Use `--adb-server-port` when testing through a separate ADB server. All generated files remain in the ignored build directory.

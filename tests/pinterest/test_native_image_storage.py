@@ -9,7 +9,7 @@ SOURCE = ROOT / 'extensions/extension/src/main/java/app/template/extension/pinte
 STUBS = {
     'android/net/Uri.java': 'package android.net; public record Uri(String value) {}',
     'android/os/Build.java': 'package android.os; public class Build { public static class VERSION { public static int SDK_INT=37; } }',
-    'android/os/Environment.java': 'package android.os; public class Environment { public static final String DIRECTORY_PICTURES="Pictures", DIRECTORY_DOWNLOADS="Download"; }',
+    'android/os/Environment.java': 'package android.os; public class Environment { public static final String DIRECTORY_PICTURES="Pictures", DIRECTORY_DOWNLOADS="Download"; public static java.io.File getExternalStoragePublicDirectory(String root){return new java.io.File("public",root);} }',
     'android/content/ContentValues.java': '''package android.content;
 public class ContentValues extends java.util.HashMap<String,Object> {
  public ContentValues() {} public ContentValues(ContentValues source) { super(source); }
@@ -27,6 +27,7 @@ public class MediaStore {
  public static class MediaColumns { public static final String RELATIVE_PATH="relative_path"; }
  public static class Downloads { public static final android.net.Uri EXTERNAL_CONTENT_URI=new android.net.Uri("downloads"); }
 }''',
+    'app/browzomje/extension/pinterest/MorpheSettingsStore.java': 'package app.browzomje.extension.pinterest;public class MorpheSettingsStore {public static String folder="";static String downloadFolder(){return folder;}static String normalizeDownloadFolder(String value){return value;}}',
     'StorageTest.java': '''
 import android.content.*;
 import android.net.Uri;
@@ -45,6 +46,11 @@ class StorageTest {
    check(values.get("relative_path").equals("Pictures/100PINT/Pins"+suffix),"caller values preserved");
    check(resolver.values.get("mime_type").equals("image/gif") && resolver.values.get("is_pending").equals(1),"metadata preserved");
   }
+  app.browzomje.extension.pinterest.MorpheSettingsStore.folder="My albums/Pins";
+  ContentValues custom=new ContentValues();custom.put("relative_path","Pictures/100PINT/Pins");
+  NativeImageStorage.insert(resolver,images,custom);
+  check(resolver.values.get("relative_path").equals("Download/My albums/Pins"),"native fallback uses the selected folder");
+  app.browzomje.extension.pinterest.MorpheSettingsStore.folder="";
   for(String path:new String[]{"Pictures/Other","Pictures/100PINT/Pins/Other","Download/Pinterest/Pins","Pictures/100PINT/Pins-copy"}) {
    ContentValues values=new ContentValues();values.put("relative_path",path);
    NativeImageStorage.insert(resolver,images,values);
@@ -69,5 +75,5 @@ with tempfile.TemporaryDirectory(prefix='pinterest-storage-test-') as temp:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content)
         files.append(str(path))
-    subprocess.run(['javac','-d',temp,*files,str(SOURCE)],check=True)
+    subprocess.run(['javac','-d',temp,*files,str(SOURCE),str(SOURCE.with_name('DownloadLocation.java'))],check=True)
     subprocess.run(['java','-cp',temp,'StorageTest'],check=True)

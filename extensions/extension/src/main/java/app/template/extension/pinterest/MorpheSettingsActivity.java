@@ -60,6 +60,8 @@ public final class MorpheSettingsActivity extends Activity {
      */
     private static final int REQUEST_EXPORT = 4701;
     private static final int REQUEST_IMPORT = 4702;
+    private static final int REQUEST_DOWNLOAD_FOLDER = 4703;
+    private EditText pendingDownloadFolderInput;
 
     private final java.util.Map<String, Switch> settingToggles = new java.util.HashMap<>();
     private boolean refreshingDependencies;
@@ -178,6 +180,9 @@ public final class MorpheSettingsActivity extends Activity {
                 MorpheSettingsStore.KEY_HIGH_QUALITY_IMAGES,
                 MorpheSettingsStore.effective(MorpheSettingsStore.KEY_HIGH_QUALITY_IMAGES));
 
+        addSettingsAction(root, MorpheStrings.get("download_folder_title"),
+                android.os.Environment.DIRECTORY_DOWNLOADS + "/" + DownloadLocation.imageDirectory(),
+                this::showDownloadFolder);
         addSettingsAction(root, MorpheStrings.get("image_download_history"), null, this::showImageDownloadHistory);
 
         addSectionHeader(root, MorpheStrings.get(MorpheStrings.SECTION_PIN_MENU),
@@ -817,6 +822,79 @@ public final class MorpheSettingsActivity extends Activity {
         startActivity(Intent.createChooser(share, null));
     }
 
+    private void showDownloadFolder() {
+        EditText input = new EditText(this);
+        input.setSingleLine(true);
+        input.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(200)});
+        input.setText(MorpheSettingsStore.downloadFolder());
+        input.setHint("Pinterest/Pins");
+        input.setTextColor(TEXT_PRIMARY);
+        input.setHintTextColor(TEXT_SECONDARY);
+        input.setTypeface(fontRegular != null ? fontRegular : Typeface.DEFAULT);
+        input.setPadding(dp(16), dp(12), dp(16), dp(12));
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(BUTTON_BACKGROUND);
+        background.setCornerRadius(dp(16));
+        input.setBackground(background);
+        android.app.Dialog dialog = new android.app.Dialog(this);
+        LinearLayout card = newSettingsSheet(dialog, MorpheStrings.get("download_folder_title"));
+        pendingDownloadFolderInput = input;
+        dialog.setOnDismissListener(ignored -> pendingDownloadFolderInput = null);
+        card.addView(input);
+        addHistoryAction(card, MorpheStrings.get("download_folder_title"), "ic_vr_folder_gestalt", () -> {
+            Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+            String current = input.getText().toString().trim();
+            if (current.isEmpty()) {
+                current = DownloadLocation.imageDirectory();
+            }
+            String docId = current.isEmpty() ? "primary:Download" : "primary:Download/" + current;
+            intent.putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI,
+                    android.provider.DocumentsContract.buildDocumentUri(
+                            "com.android.externalstorage.documents", docId));
+            launch(intent, REQUEST_DOWNLOAD_FOLDER);
+        });
+        Runnable save = () -> {
+            try {
+                MorpheSettingsStore.setDownloadFolder(input.getText().toString());
+                dialog.dismiss();
+                recreate();
+            } catch (IllegalArgumentException invalid) {
+                input.setError(MorpheStrings.get("download_folder_invalid"));
+            } catch (java.io.IOException failure) {
+                Toast.makeText(this, MorpheStrings.get("download_folder_failed"),
+                        Toast.LENGTH_SHORT).show();
+            }
+        };
+        LinearLayout actionsRow = new LinearLayout(this);
+        actionsRow.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        rowParams.topMargin = dp(8);
+        card.addView(actionsRow, rowParams);
+
+        Button cancelButton = addHistoryAction(actionsRow, MorpheStrings.get(MorpheStrings.BUTTON_CANCEL),
+                "ic_vr_close_gestalt", dialog::dismiss);
+        LinearLayout.LayoutParams cancelParams = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        cancelParams.setMarginEnd(dp(6));
+        cancelButton.setLayoutParams(cancelParams);
+
+        Button saveButton = addHistoryAction(actionsRow, MorpheStrings.get(MorpheStrings.BUTTON_SAVE),
+                "ic_vr_check_gestalt", save);
+        LinearLayout.LayoutParams saveParams = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        saveParams.setMarginStart(dp(6));
+        saveButton.setLayoutParams(saveParams);
+
+        addHistoryAction(card, MorpheStrings.get("download_folder_default"),
+                "ic_vr_download_gestalt", () -> { input.setText(""); save.run(); });
+        card.setFocusableInTouchMode(true);
+        card.requestFocus();
+        showSettingsSheet(dialog, card);
+    }
+
     private void showMutedPinWords() {
         EditText input = new EditText(this);
         input.setInputType(android.text.InputType.TYPE_CLASS_TEXT
@@ -1200,6 +1278,28 @@ public final class MorpheSettingsActivity extends Activity {
             exportTo(uri);
         } else if (requestCode == REQUEST_IMPORT) {
             importFrom(uri);
+        } else if (requestCode == REQUEST_DOWNLOAD_FOLDER) {
+            finishDownloadFolderPick(uri);
+        }
+    }
+
+    private void finishDownloadFolderPick(Uri uri) {
+        String docId = android.provider.DocumentsContract.getTreeDocumentId(uri);
+        String relative = null;
+        if ("primary:Download".equalsIgnoreCase(docId) || "primary:Downloads".equalsIgnoreCase(docId)) {
+            relative = "";
+        } else if (docId != null && docId.regionMatches(true, 0, "primary:Download/", 0, 17)) {
+            relative = docId.substring(17);
+        } else if (docId != null && docId.regionMatches(true, 0, "primary:Downloads/", 0, 18)) {
+            relative = docId.substring(18);
+        }
+        if (relative == null) {
+            Toast.makeText(this, MorpheStrings.get("download_folder_invalid"), Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (pendingDownloadFolderInput != null) {
+            pendingDownloadFolderInput.setText(relative);
+            pendingDownloadFolderInput.setSelection(relative.length());
         }
     }
 

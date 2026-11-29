@@ -104,6 +104,40 @@ public final class MorpheSettingsStore {
     }
 
     // Keep the user-entered text local, outside the settings backup.
+    static final String KEY_DOWNLOAD_FOLDER = "download_folder";
+
+    /** Empty preserves the established destination for each download type. */
+    static String downloadFolder() {
+        SharedPreferences sp = prefs();
+        try {
+            return normalizeDownloadFolder(sp == null ? "" : sp.getString(KEY_DOWNLOAD_FOLDER, ""));
+        } catch (IllegalArgumentException | ClassCastException error) {
+            return "";
+        }
+    }
+
+    static String normalizeDownloadFolder(String value) {
+        if (value == null) throw new IllegalArgumentException("Missing download folder");
+        String path = value.trim();
+        if (path.isEmpty()) return "";
+        if (path.startsWith("/") || path.endsWith("/") || path.contains("\\")
+                || path.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 200)
+            throw new IllegalArgumentException("Invalid download folder");
+        for (String segment : path.split("/", -1)) {
+            if (segment.isEmpty() || segment.startsWith(".")
+                    || !segment.equals(segment.trim()) || segment.matches("(?s).*[:*?\"<>|\\p{Cntrl}].*"))
+                throw new IllegalArgumentException("Invalid download folder");
+        }
+        return path;
+    }
+
+    static void setDownloadFolder(String value) throws java.io.IOException {
+        String path = normalizeDownloadFolder(value);
+        SharedPreferences sp = prefs();
+        if (sp == null || !sp.edit().putString(KEY_DOWNLOAD_FOLDER, path).commit())
+            throw new java.io.IOException("Could not persist download folder");
+    }
+
     private static final String KEY_MUTED_PIN_WORDS = "muted_pin_words";
 
     static String mutedPinWords() {
@@ -173,7 +207,7 @@ public final class MorpheSettingsStore {
     }
 
     /** Persist a validated backup in one transaction before reporting success. */
-    static void restore(java.util.Map<String, Boolean> values, String filter, String startup)
+    static void restore(java.util.Map<String, Boolean> values, String filter, String startup, String folder)
             throws java.io.IOException {
         SharedPreferences sp = prefs();
         if (sp == null) throw new java.io.IOException("SharedPreferences not available");
@@ -185,6 +219,7 @@ public final class MorpheSettingsStore {
         if (!info) edit.putBoolean(KEY_INFO_REPLACE, false);
         if (filter != null) edit.putString(KEY_MENU_FILTER, filter);
         if (startup != null) edit.putString(KEY_STARTUP_TAB, startup);
+        if (folder != null) edit.putString(KEY_DOWNLOAD_FOLDER, normalizeDownloadFolder(folder));
         if (!edit.commit()) throw new java.io.IOException("could not persist imported settings");
     }
 

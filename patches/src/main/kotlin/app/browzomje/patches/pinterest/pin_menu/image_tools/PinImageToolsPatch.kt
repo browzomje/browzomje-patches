@@ -55,6 +55,20 @@ val highestQualityImagePatch = bytecodePatch(
                 "Lapp/browzomje/extension/pinterest/NativeImageStorage;->insert(Landroid/content/ContentResolver;Landroid/net/Uri;Landroid/content/ContentValues;)Landroid/net/Uri;",
         )
         PatchLog.hooked("Download images in highest available quality", storage, "unify native image destination")
+        val legacy = NativeImageDirectoryFingerprint.method
+        val constructors = legacy.implementation!!.instructions.mapIndexedNotNull { at, instruction ->
+            val ref = (instruction as? ReferenceInstruction)?.reference as? MethodReference
+            if (ref?.toString() == "Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V") at else null
+        }
+        check(constructors.size == 1) { "Expected one native legacy image directory" }
+        val at = constructors.single()
+        val receiver = (legacy.implementation!!.instructions[at] as FiveRegisterInstruction).registerC
+        legacy.addInstructions(at + 1,
+            "invoke-static/range {v$receiver .. v$receiver}, " +
+                "Lapp/browzomje/extension/pinterest/NativeImageStorage;->legacyDirectory(Ljava/io/File;)Ljava/io/File;\n" +
+                "move-result-object v$receiver",
+        )
+        PatchLog.hooked("Download images in highest available quality", legacy, "configurable legacy image destination")
         val native = NativeImageDownloadFingerprint.method
         NativeImageDownloadConstructorFingerprint.method.addInstructionsAfterSuperConstructor(
             "invoke-static/range { p0 .. p2 }, " +
@@ -109,6 +123,16 @@ private object NativeImageInsertFingerprint : Fingerprint(
         method.implementation?.instructions?.any { instruction ->
             val field = (instruction as? ReferenceInstruction)?.reference as? FieldReference
             field?.definingClass == "Landroid/provider/MediaStore\$Images\$Media;"
+        } == true
+    },
+)
+
+private object NativeImageDirectoryFingerprint : Fingerprint(
+    strings = listOf("100PINT%s%s"),
+    custom = { method, _ ->
+        method.parameters.isEmpty() && method.implementation?.instructions?.any { instruction ->
+            val ref = (instruction as? ReferenceInstruction)?.reference as? MethodReference
+            ref?.toString() == "Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V"
         } == true
     },
 )

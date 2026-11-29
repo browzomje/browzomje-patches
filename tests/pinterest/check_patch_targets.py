@@ -98,6 +98,19 @@ with tempfile.TemporaryDirectory(prefix='pinterest-targets-') as temp:
  return-void
 .end method
 ''',
+            'LegacyStorage': '''
+.class public Lfixture/LegacyStorage;
+.super Ljava/lang/Object;
+.method public static directory()Ljava/io/File;
+ .registers 4
+ const-string v0, "100PINT%s%s"
+ new-instance v1, Ljava/io/File;
+ const/4 v2, 0x0
+ const-string v3, "Pins"
+ invoke-direct {v1, v2, v3}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+ return-object v1
+.end method
+''',
             'Storage': '''
 .class public Lfixture/ImageInsert;
 .super Ljava/lang/Object;
@@ -133,7 +146,7 @@ with tempfile.TemporaryDirectory(prefix='pinterest-targets-') as temp:
         for name in names:
             if f'Applied: {name}' not in log:
                 raise AssertionError(f'{version}: required patch not applied: {name}\n{log}')
-        for marker in ['bind profile toggle and board picker', 'bind profile toggle to legacy close-up modules', 'bind profile toggle to radial pin', 'shared saved pin long-press options', 'unify native image destination']:
+        for marker in ['bind profile toggle and board picker', 'bind profile toggle to legacy close-up modules', 'bind profile toggle to radial pin', 'shared saved pin long-press options', 'unify native image destination', 'configurable legacy image destination']:
             if marker not in log:
                 raise AssertionError(f'{version}: required hook missing: {marker}\n{log}')
         print(f'PASS {version}: production fingerprints and injections on a synthetic APK')

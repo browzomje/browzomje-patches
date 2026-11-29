@@ -11,6 +11,10 @@ import android.provider.MediaStore;
 public final class NativeImageStorage {
     private NativeImageStorage() {}
 
+    public static java.io.File legacyDirectory(java.io.File original) {
+        return DownloadLocation.legacyDirectory(original);
+    }
+
     public static Uri insert(ContentResolver resolver, Uri collection, ContentValues values) {
         String path = values.getAsString(MediaStore.MediaColumns.RELATIVE_PATH);
         if (Build.VERSION.SDK_INT >= 29 && path != null
@@ -19,7 +23,7 @@ public final class NativeImageStorage {
             // Copy the values so native retry/cleanup state is never changed in place.
             values = new ContentValues(values);
             values.put(MediaStore.MediaColumns.RELATIVE_PATH,
-                    Environment.DIRECTORY_DOWNLOADS + "/Pinterest/Pins");
+                    Environment.DIRECTORY_DOWNLOADS + "/" + DownloadLocation.imageDirectory());
             collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
         }
         return resolver.insert(collection, values);

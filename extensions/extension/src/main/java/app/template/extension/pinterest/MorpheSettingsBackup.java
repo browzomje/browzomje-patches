@@ -67,6 +67,7 @@ final class MorpheSettingsBackup {
 
         settings.put(MorpheSettingsStore.KEY_STARTUP_TAB, MorpheSettingsStore.startupTab());
         settings.put(MorpheSettingsStore.KEY_MENU_FILTER, MorpheSettingsStore.menuFilter());
+        settings.put(MorpheSettingsStore.KEY_DOWNLOAD_FOLDER, MorpheSettingsStore.downloadFolder());
 
         JSONObject header = new JSONObject();
         header.put("format", FORMAT);
@@ -120,11 +121,21 @@ final class MorpheSettingsBackup {
                 throw new JSONException("invalid startup tab");
             startup = (String) value;
         }
-        int applied = values.size() + (filter == null ? 0 : 1) + (startup == null ? 0 : 1);
+        String folder = null;
+        if (settings.has(MorpheSettingsStore.KEY_DOWNLOAD_FOLDER)) {
+            Object value = settings.get(MorpheSettingsStore.KEY_DOWNLOAD_FOLDER);
+            if (!(value instanceof String)) throw new JSONException("download folder must be text");
+            try {
+                folder = MorpheSettingsStore.normalizeDownloadFolder((String) value);
+            } catch (IllegalArgumentException invalid) {
+                throw new JSONException("invalid download folder");
+            }
+        }
+        int applied = (folder == null ? 0 : 1) + values.size() + (filter == null ? 0 : 1) + (startup == null ? 0 : 1);
         if (applied == 0) throw new JSONException("no known setting in the file");
-        MorpheSettingsStore.restore(values, filter, startup);
+        MorpheSettingsStore.restore(values, filter, startup, folder);
         MorpheLog.ok(MorpheLog.SETTINGS_ENTRY, "imported " + applied + " settings out of "
-                + (MorpheSettingsStore.KEYS.length + 2));
+                + (MorpheSettingsStore.KEYS.length + 3));
         return applied;
     }
 

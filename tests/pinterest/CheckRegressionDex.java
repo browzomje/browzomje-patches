@@ -102,6 +102,22 @@ class CheckRegressionDex {
             for(int j=0;j<old.size();j++) if(j!=n)check(shape(old.get(j)).equals(shape(code.get(j))),"native writer callbacks and surrounding code preserved");
         }}}
         check(storageHooks==1,"one required native image destination hook");
+        int legacyHooks=0;
+        for(var type:after.values()) {if(type.getType().startsWith(EXT))continue;for(var m:type.getMethods()) {
+            var instructions=code(m);
+            for(int n=0;n<instructions.size();n++)if(ref(instructions.get(n)).startsWith(EXT+"NativeImageStorage;->legacyDirectory")) {
+                legacyHooks++;
+                check(n>0&&ref(instructions.get(n-1)).equals("Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V"),"legacy hook follows the native directory constructor");
+                var ctor=(FiveRegisterInstruction)instructions.get(n-1);
+                var hook=(RegisterRangeInstruction)instructions.get(n);
+                check(hook.getRegisterCount()==1&&hook.getStartRegister()==ctor.getRegisterC(),"legacy native File receiver preserved");
+                check(instructions.get(n+1).getOpcode()==Opcode.MOVE_RESULT_OBJECT&&((OneRegisterInstruction)instructions.get(n+1)).getRegisterA()==ctor.getRegisterC(),"legacy directory result retained");
+                var starts=new HashSet<Integer>();int pc=0;
+                for(var i:instructions){starts.add(pc);pc+=i.getCodeUnits();}
+                pc=0;for(var i:instructions){if(i instanceof OffsetInstruction branch)check(starts.contains(pc+branch.getCodeOffset()),"legacy branch reaches an instruction boundary");pc+=i.getCodeUnits();}
+            }
+        }}
+        check(legacyHooks==1,"one required legacy image destination hook");
         // Protect the entire native account operation and its coroutine state classes.
         var owners=new HashSet<String>();
         for(var type:before.values())for(var m:type.getMethods())if(m.getReturnType().equals("Z") && m.getParameterTypes().isEmpty() && code(m).stream().anyMatch(i->i instanceof ReferenceInstruction r && r.getReference() instanceof StringReference text && text.getString().equals("android_identity_account_switch_suspend")))owners.add(type.getType().substring(0,type.getType().lastIndexOf('/')+1));

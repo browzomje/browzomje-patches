@@ -7,13 +7,14 @@ import tempfile
 source = (Path(__file__).resolve().parents[2]
           / "extensions/extension/src/main/java/app/template/extension/pinterest/PinDownloadQueue.java")
 text = source.read_text()
-enqueue = text[text.index("    static void add("):text.index("    static void addBoard(")]
+enqueue = text[text.index("    static void add("):text.index("    static void resume(")]
 methods = text[text.index("    static void resume("):text.index("    static boolean drain(")]
 
 methods += text[text.index("    private static boolean hasPendingDownloads("):
                 text.index("    static void completed(")]
 
 fixture = r"""
+package app.browzomje.extension.pinterest;
 import java.util.List;
 import java.util.Map;
 
@@ -30,8 +31,10 @@ class ScheduleTest {
         context.drained.add(key);
     }
     static class JSONObject {
-        JSONObject put(String key, Object value) { return this; }
-        public String toString() { return "{}"; }
+        static final java.util.List<Map<String,Object>> saved = new java.util.ArrayList<>();
+        final Map<String,Object> values = new java.util.HashMap<>();
+        JSONObject put(String key, Object value) { values.put(key,value);return this; }
+        public String toString() { saved.add(new java.util.HashMap<>(values));return "{}"; }
     }
     static class Build {
         static class VERSION { static int SDK_INT = 34; }
@@ -47,14 +50,15 @@ class ScheduleTest {
         Map<String, ?> getAll() { return context.records; }
         Editor edit() { return new Editor(context); }
     }
-    record Editor(Context context) {
-        Editor putString(String key, String value) {
+    interface SharedPreferences { interface Editor { Editor putString(String k,String v);boolean commit(); } }
+    record Editor(Context context) implements SharedPreferences.Editor {
+        public Editor putString(String key, String value) {
             var updated = new java.util.HashMap<String, Object>(context.records);
             updated.put(key, value);
             context.records = updated;
             return this;
         }
-        boolean commit() { return true; }
+        public boolean commit() { return true; }
     }
     static Preferences prefs(Context context) { return new Preferences(context); }
     static class Context {
@@ -115,16 +119,30 @@ class ScheduleTest {
 
         pending.records = Map.of("task_previous", "{}");
         add(pending, "123", "https://example.test/image.jpg", 100, 100, "Pins", true, null);
+        check(JSONObject.saved.getLast().get("directory").equals("Pinterest/Pins"), "default destination persisted before work");
+        MorpheSettingsStore.folder = "Chosen/Images";
+        add(pending, "456", "https://example.test/other.jpg", 100, 100, "Pins", true, null);
+        check(JSONObject.saved.getLast().get("directory").equals("Chosen/Images"), "custom destination persisted before work");
+        Map<String,Object> snapshot = JSONObject.saved.getLast();
+        MorpheSettingsStore.folder = "Changed";
+        check(snapshot.get("directory").equals("Chosen/Images"), "pending request retains selection");
         check(pending.scheduler.scheduled.isEmpty(), "leave a waiting job in place");
-        check(work.size() == 1, "start a new foreground request while a previous job is pending");
+        check(work.size() == 2, "start a new foreground request while a previous job is pending");
         work.remove().run();
-        check(pending.drained.size() == 1 && !pending.drained.contains("task_previous"),
+        work.remove().run();
+        check(pending.drained.size() == 2 && !pending.drained.contains("task_previous"),
             "foreground worker handles only the new request");
 
         Context board = new Context();
         schedule(board);
         check(board.scheduler.scheduled.equals(List.of(new JobInfo(JOB_ID, false, true, true))),
             "board work uses a regular job");
+
+        addBoard(board, List.<String[]>of(new String[]{"1","https://example.test/board.jpg","100","100"}), "Board_One", true);
+        check(JSONObject.saved.getLast().get("directory").equals("Changed/Board_One"), "board destination persisted separately");
+        addBoard(board, List.<String[]>of(new String[]{"2","https://example.test/frozen.jpg","100","100"}), "Board_One", true, "Original/Images");
+        check(JSONObject.saved.getLast().get("directory").equals("Original/Images/Board_One"), "whole board keeps the folder selected when the batch started");
+        MorpheSettingsStore.folder = "";
 
         Context recovered = new Context();
         recovered.records = Map.of("history_saved", "{}", "task_invalid", 1);
@@ -154,4 +172,10 @@ class ScheduleTest {
 with tempfile.TemporaryDirectory() as work:
     java = Path(work) / "ScheduleTest.java"
     java.write_text(fixture + enqueue + methods + "}\n")
-    subprocess.run(["java", str(java)], check=True, timeout=20)
+    environment=Path(work)/"Environment.java"
+    environment.write_text('package android.os;public class Environment {public static final String DIRECTORY_DOWNLOADS="Download";public static java.io.File getExternalStoragePublicDirectory(String d){return new java.io.File(d);}}')
+    store=Path(work)/"MorpheSettingsStore.java"
+    store.write_text('package app.browzomje.extension.pinterest;class MorpheSettingsStore {static String folder="";static String downloadFolder(){return folder;}}')
+    location=source.with_name("DownloadLocation.java")
+    subprocess.run(["javac","-d",work,str(java),str(environment),str(store),str(location)],check=True)
+    subprocess.run(["java","-cp",work,"app.browzomje.extension.pinterest.ScheduleTest"], check=True, timeout=20)

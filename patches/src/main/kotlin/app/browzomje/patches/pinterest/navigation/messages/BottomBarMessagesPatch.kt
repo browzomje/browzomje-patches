@@ -20,21 +20,20 @@ private object NavigationTabsFingerprint : Fingerprint(
     returnType = "Ljava/util/ArrayList;",
     parameters = emptyList(),
     strings = listOf("hfp_global_nav_greeting_header_android", "android_search_fos2"),
-    custom = { _, classDef -> classDef.type == "Ldg0/j;" },
 )
 
 private val previewCompatibility = Compatibility(
     name = "Pinterest",
     packageName = "com.pinterest",
     apkFileType = ApkFileType.APK,
-    targets = listOf(AppTarget(version = "14.44.0")),
+    targets = listOf(AppTarget(version = "14.44.0"), AppTarget(version = "14.45.0")),
 )
 
-private fun List<Instruction>.createFactoryIndex() =
+private fun List<Instruction>.createFactoryIndex(owner: String, result: String) =
     indices.single {
         val instruction = this[it]
         instruction.opcode == Opcode.INVOKE_VIRTUAL &&
-            (instruction as ReferenceInstruction).reference.toString() == "Ldg0/j;->b()Ldg0/t;"
+            (instruction as ReferenceInstruction).reference.toString() == "$owner->b()$result"
     }
 
 @Suppress("unused")
@@ -50,12 +49,14 @@ val bottomBarMessagesPatch = bytecodePatch(
         val method = NavigationTabsFingerprint.method
         val implementation = checkNotNull(method.implementation)
         val instructions = implementation.instructions
+        val owner = method.definingClass
+        val result = if (packageMetadata.versionName == "14.45.0") "Lwg0/u;" else "Ldg0/t;"
         val inbox = instructions.indices.single {
             val instruction = instructions[it]
             instruction.opcode == Opcode.INVOKE_VIRTUAL &&
-                (instruction as ReferenceInstruction).reference.toString() == "Ldg0/j;->e()Ldg0/t;"
+                (instruction as ReferenceInstruction).reference.toString() == "$owner->e()$result"
         }
-        val create = instructions.createFactoryIndex()
+        val create = instructions.createFactoryIndex(owner, result)
         // Keep the native Create decision. Both paths reach the Inbox/Notifications decision next.
         val inboxDecision = create + 3
         check(instructions[create + 2].opcode == Opcode.INVOKE_VIRTUAL)
@@ -79,8 +80,10 @@ val bottomBarCreatePatch = bytecodePatch(
     compatibleWith(previewCompatibility)
 
     execute {
-        val tabs = checkNotNull(NavigationTabsFingerprint.method.implementation)
-        val createDecision = tabs.instructions.createFactoryIndex() - 1
+        val method = NavigationTabsFingerprint.method
+        val tabs = checkNotNull(method.implementation)
+        val result = if (packageMetadata.versionName == "14.45.0") "Lwg0/u;" else "Ldg0/t;"
+        val createDecision = tabs.instructions.createFactoryIndex(method.definingClass, result) - 1
         check(tabs.instructions[createDecision].opcode == Opcode.IF_EQZ)
 
         val header = checkNotNull(HomeFeedFragmentOnViewCreatedFingerprint.method.implementation)
