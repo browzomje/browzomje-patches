@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.20.0",
+  "version": "1.20.1",
   "patches": [
     {
       "name": "Choose startup tab",
@@ -1357,6 +1357,12 @@
           "signatures": null,
           "targets": [
             {
+              "version": "14.44.0",
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
               "version": "14.45.0",
               "isExperimental": false,
               "minSdk": null,
@@ -2033,6 +2039,12 @@
           "targets": [
             {
               "version": "14.44.0",
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "14.45.0",
               "isExperimental": false,
               "minSdk": null,
               "description": null

@@ -7,7 +7,7 @@
 ## Patch list
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.20.0](https://github.com/browzomje/browzomje-patches/releases/tag/v1.20.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;45 patches total
+> **[v1.20.1](https://github.com/browzomje/browzomje-patches/releases/tag/v1.20.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;45 patches total
 <details open>
 <summary>📦 Pinterest&nbsp;&nbsp;•&nbsp;&nbsp;40 patches</summary>
 <br>
