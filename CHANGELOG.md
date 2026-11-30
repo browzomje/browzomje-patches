@@ -1,3 +1,9 @@
+## [1.21.4-dev.2](https://github.com/browzomje/browzomje-patches/compare/v1.21.4-dev.1...v1.21.4-dev.2) (2026-11-30)
+
+### 🐛 Bug Fixes
+
+* **release:** rebuild bundles with the published runtime version ([1b8857c](https://github.com/browzomje/browzomje-patches/commit/1b8857ca1ca8423dda12b14f8538aee0a1a15572))
+
 ## [1.21.4-dev.1](https://github.com/browzomje/browzomje-patches/compare/v1.21.3...v1.21.4-dev.1) (2026-11-30)
 
 ### 🐛 Bug Fixes
