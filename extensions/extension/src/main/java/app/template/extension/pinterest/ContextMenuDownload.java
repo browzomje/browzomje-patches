@@ -41,13 +41,19 @@ final class ContextMenuDownload {
     private static final String ICON = "ic_vr_download_gestalt";
     private static final Map<Object, Object> MENU_PINS = new WeakHashMap<>();
 
+    private static boolean isBoard(Object model) {
+        try {
+            return BoardSelection.isBoard(model);
+        } catch (RuntimeException failure) { return false; }
+    }
+
     static void bindSelection(Object menuView, Object selection) {
         MENU_PINS.remove(menuView);
         if (selection == null || !MorpheSettingsStore.isLongPressDownloadEnabled()) return;
         try {
             // q80.d exposes the selected grid model through a() on Pinterest 14.44.0.
             Object pin = selection.getClass().getMethod("a").invoke(selection);
-            if (pin != null && AdDetector.isCandidateModel(pin.getClass())) {
+            if (pin != null && (AdDetector.isCandidateModel(pin.getClass()) || isBoard(pin))) {
                 MENU_PINS.put(menuView, pin);
             }
         } catch (ReflectiveOperationException failure) {
@@ -109,7 +115,14 @@ final class ContextMenuDownload {
                                 PinterestUtils.getString("no_image"));
                         return;
                     }
-                    BoardDownloadHandler.downloadSinglePin(v.getContext(), pin);
+                    if (isBoard(pin)) {
+                        try {
+                            Object id = AdDetector.fieldValueBySerializedName(pin,"id");
+                            BoardDownloadHandler.downloadBoard(v.getContext(), id instanceof String ? (String) id : null);
+                        } catch (RuntimeException failure) {
+                            PinterestUtils.showNativeToast(v.getContext(), PinterestUtils.getString("download_failed"));
+                        }
+                    } else BoardDownloadHandler.downloadSinglePin(v.getContext(), pin);
                 }
             });
 

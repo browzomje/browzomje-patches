@@ -9,6 +9,12 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import app.browzomje.patches.shared.Constants.COMPATIBILITY_PINTEREST
 import app.browzomje.patches.shared.PatchLog
 import app.browzomje.patches.shared.addReturnValueTransform
+import com.android.tools.smali.dexlib2.iface.value.StringEncodedValue
+import com.android.tools.smali.dexlib2.AccessFlags
+import app.morphe.patcher.extensions.InstructionExtensions.removeInstructions
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 
 private const val EXTENSION_CLASS = "Lapp/browzomje/extension/pinterest/PinterestUtils;"
 private const val PATCH_NAME = "Download board"
@@ -38,6 +44,51 @@ val downloadBoardPatch = bytecodePatch(
     extendWith("extensions/extension.mpe")
 
     execute {
+        if (packageMetadata.versionName in setOf("14.44.0", "14.45.0")) {
+            val service = classDefByOrNull { owner -> owner.methods.any { method ->
+                method.parameterTypes.map(CharSequence::toString) == List(3) { "Ljava/lang/String;" } &&
+                method.annotations.any { annotation -> annotation.elements.any { element ->
+                    (element.value as? StringEncodedValue)?.value == "boards/{boardId}/pins/"
+                } }
+            } }
+            checkNotNull(service) { "Missing native board paging service" }
+            val fieldsEnum = classDefByOrNull { owner -> AccessFlags.ENUM.isSet(owner.accessFlags) && owner.fields.any { it.name == "BOARD_PIN_FEED" } }
+            checkNotNull(fieldsEnum) { "Missing native board field selection" }
+            val fieldsFactory = classDefByOrNull { owner -> owner.methods.any {
+                it.returnType == "Ljava/lang/String;" && it.parameterTypes.map(CharSequence::toString) == listOf(fieldsEnum.type)
+                    && AccessFlags.STATIC.isSet(it.accessFlags)
+            } }
+            checkNotNull(fieldsFactory) { "Missing native board fields factory" }
+            val factory = fieldsFactory.methods.single { it.returnType == "Ljava/lang/String;" &&
+                it.parameterTypes.map(CharSequence::toString) == listOf(fieldsEnum.type) && AccessFlags.STATIC.isSet(it.accessFlags) }
+            val enabled = mutableClassDefBy("Lapp/browzomje/extension/pinterest/NativeBoardPager;").methods.single { it.name == "enabled" }
+            enabled.removeInstructions(0, enabled.implementation!!.instructions.size)
+            enabled.addInstructions(0, "const/4 v0, 0x1\nreturn v0")
+            val fieldsMethod = mutableClassDefBy("Lapp/browzomje/extension/pinterest/NativeBoardPager;").methods.single { it.name == "nativeFields" }
+            fieldsMethod.removeInstructions(0, fieldsMethod.implementation!!.instructions.size)
+            fieldsMethod.addInstructions(0, """
+                sget-object v0, ${fieldsEnum.type}->BOARD_PIN_FEED:${fieldsEnum.type}
+                invoke-static {v0}, ${fieldsFactory.type}->${factory.name}(${fieldsEnum.type})Ljava/lang/String;
+                move-result-object v0
+                return-object v0
+            """.trimIndent())
+            val owners = mutableListOf<com.android.tools.smali.dexlib2.iface.ClassDef>()
+            classDefForEach { owner -> if (owner.methods.any { it.name == "<init>" && service.type in it.parameterTypes }) owners.add(owner) }
+            check(owners.isNotEmpty()) { "Missing board service consumers" }
+            owners.forEach { owner ->
+                mutableClassDefBy(owner).methods.filter { it.name == "<init>" && service.type in it.parameterTypes }.forEach { ctor ->
+                    // The service parameter is already initialized; capture before native register reuse.
+                    var register = 1
+                    ctor.parameterTypes.forEach { parameter ->
+                        if (parameter == service.type) ctor.addInstructions(0,
+                            "invoke-static/range {p$register .. p$register}, Lapp/browzomje/extension/pinterest/NativeBoardPager;->capture(Ljava/lang/Object;)V")
+                        register += if (parameter == "J" || parameter == "D") 2 else 1
+                    }
+                }
+            }
+            PatchLog.info(PATCH_NAME, "native board paging service captured")
+        }
+
         // 1) L'enum delle voci del menu bacheca, riconosciuto dai nomi delle sue costanti:
         //    è il punto fisso da cui si arriva a tutto il resto.
         val optionsEnum = classDefByOrNull { it.isBoardOptionsEnum() }
@@ -58,6 +109,42 @@ val downloadBoardPatch = bytecodePatch(
 
         val method = mutableClassDefBy(builderClass).methods
             .first { it.isBoardOptionsMenuBuilder(optionsEnum.type) }
+
+        if (packageMetadata.versionName in setOf("14.44.0", "14.45.0")) {
+            fun hasField(owner: com.android.tools.smali.dexlib2.iface.ClassDef, name: String) = owner.fields.any { field ->
+                field.annotations.any { annotation -> annotation.elements.any { (it.value as? StringEncodedValue)?.value == name } }
+            }
+            val boardModel = classDefByOrNull { hasField(it,"pin_count") && hasField(it,"sectionless_pin_count") }
+            checkNotNull(boardModel) { "Missing board identity model" }
+            val consumers = mutableListOf<com.android.tools.smali.dexlib2.iface.ClassDef>()
+            classDefForEach { owner -> if (owner.methods.any { m -> m.implementation?.instructions?.any {
+                val ref=(it as? ReferenceInstruction)?.reference as? MethodReference
+                ref?.definingClass==builderClass.type && ref.name==method.name
+            } == true }) consumers.add(owner) }
+            var bound = 0
+            consumers.forEach { owner -> mutableClassDefBy(owner).methods.forEach { consumer ->
+                val code=consumer.implementation?.instructions?.toList() ?: return@forEach
+                val captures=mutableSetOf<Int>()
+                code.forEachIndexed { index, instruction ->
+                    val ref=(instruction as? ReferenceInstruction)?.reference as? MethodReference
+                    if(ref?.definingClass==builderClass.type && ref.name==method.name) {
+                        val capture=(index-1 downTo maxOf(0,index-40)).firstOrNull { at ->
+                            val candidate=code[at];val target=(candidate as? ReferenceInstruction)?.reference
+                            (candidate.opcode==Opcode.IGET_OBJECT && (target as? FieldReference)?.type==boardModel.type) ||
+                                (candidate.opcode==Opcode.CHECK_CAST && (target as? TypeReference)?.type==boardModel.type)
+                        }
+                        if(capture!=null)captures.add(capture)
+                    }
+                }
+                captures.sortedDescending().forEach { at ->
+                    val register=(code[at] as OneRegisterInstruction).registerA
+                    consumer.addInstructions(at+1,"invoke-static/range {v$register .. v$register}, Lapp/browzomje/extension/pinterest/BoardSelection;->bind(Ljava/lang/Object;)V")
+                    bound++
+                }
+            } }
+            check(bound>0) { "Missing menu-bound board identity" }
+            PatchLog.info(PATCH_NAME,"menu-bound board identity captured")
+        }
 
         if (packageMetadata.versionName == "14.45.0") {
             val instructions = method.implementation!!.instructions

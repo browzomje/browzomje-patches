@@ -7,13 +7,14 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'extensions/extension/src/main/java/app/template/extension/pinterest/DownloadFeedback.java'
 STUBS = {
+ 'app/browzomje/extension/pinterest/MorpheStrings.java': 'package app.browzomje.extension.pinterest;class MorpheStrings {static String get(String k){return "Downloading image…";}}',
  'app/browzomje/extension/pinterest/MorpheSettingsStore.java': 'package app.browzomje.extension.pinterest;class MorpheSettingsStore {static String downloadFolder(){return "";}static String normalizeDownloadFolder(String value){return value;}}',
  'android/content/res/Resources.java': '''package android.content.res;
  public class Resources {
   public int getIdentifier(String name,String type,String pkg){return name.equals("pin_image_download_success")?7:0;}
   public String getString(int id){return id==7?"Image downloaded!":"Other message";}
  }''',
- 'android/os/Handler.java': 'package android.os;public class Handler {public Handler(Looper l){}public boolean post(Runnable r){r.run();return true;}}',
+ 'android/os/Handler.java': 'package android.os;public class Handler {public Handler(Looper l){}public boolean post(Runnable r){r.run();return true;}public boolean postDelayed(Runnable r,long delay){r.run();return true;}}',
  'android/os/Looper.java': 'package android.os;public class Looper {public static Looper getMainLooper(){return new Looper();}}',
  'android/widget/Toast.java': 'package android.widget;public class Toast {public static final int LENGTH_SHORT=0,LENGTH_LONG=1;public static Toast makeText(android.content.Context c,String s,int d){return new Toast();}public void show(){}public void cancel(){}}',
  'android/text/TextUtils.java': 'package android.text;public class TextUtils {public static String htmlEncode(String s){return s.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;");}}',

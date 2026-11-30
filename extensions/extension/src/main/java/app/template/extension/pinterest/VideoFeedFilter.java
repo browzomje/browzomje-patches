@@ -16,7 +16,7 @@ public final class VideoFeedFilter {
         int removed = 0;
         for (int i = 0; i < items.size(); i++) {
             Object item = items.get(i);
-            if ((hideVideos && AdDetector.isVideoPin(item)) || (hideAi && AdDetector.isAiLabeledPin(item)) || words.matches(item)) {
+            if (!AdDetector.isViewerOwnedPin(item) && ((hideVideos && AdDetector.isVideoPin(item)) || (hideAi && AdDetector.isAiLabeledPin(item)) || words.matches(item))) {
                 if (copy == null) {
                     copy = new ArrayList<>(items.size());
                     copy.addAll(items.subList(0, i));

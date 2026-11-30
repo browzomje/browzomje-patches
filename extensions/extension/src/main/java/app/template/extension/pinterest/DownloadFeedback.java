@@ -15,6 +15,7 @@ import java.lang.reflect.Proxy;
 /** Decorate only the success message belonging to the currently completed image. */
 public final class DownloadFeedback {
     private static Runnable lastSuccess;
+    private static final java.util.Map<Object,String> ATTEMPTS=new java.util.WeakHashMap<>();
     private static final ThreadLocal<Completion> CURRENT = new ThreadLocal<>();
     // Main-thread state, keyed by durable request rather than the Pin or destination.
     private static final java.util.Map<String, Runnable> PROGRESS = new java.util.HashMap<>();
@@ -28,20 +29,31 @@ public final class DownloadFeedback {
         Completion(String directory) { this.directory = directory; }
     }
 
-    /** Called only after DownloadManager's image bytes and dimensions were verified. */
-    static void started(Context context, String key) {
+    public static String attempt(Context context,Object owner) {
+        String key="attempt_"+java.util.UUID.randomUUID();
+        synchronized(ATTEMPTS){String old=ATTEMPTS.put(owner,key);if(old!=null)new Handler(Looper.getMainLooper()).post(()->finishProgress(old));}
+        started(context,key);
+        new Handler(Looper.getMainLooper()).postDelayed(()->{
+            synchronized(ATTEMPTS){if(!key.equals(ATTEMPTS.get(owner)))return;ATTEMPTS.remove(owner);}
+            finishProgress(key);
+        },30000);
+        return key;
+    }
+    public static void finishAttempt(Object owner){
+        String key;synchronized(ATTEMPTS){key=ATTEMPTS.remove(owner);}
+        if(key!=null)new Handler(Looper.getMainLooper()).post(()->finishProgress(key));
+    }
+    static void forgetAttempt(Object owner){synchronized(ATTEMPTS){ATTEMPTS.remove(owner);}}
+    static void started(Context context,String key){started(context,key,null);}
+    static void started(Context context,String key,String preparation) {
         new Handler(Looper.getMainLooper()).post(() -> {
-            if (FINISHED.contains(key) || PROGRESS.containsKey(key)) return;
+            if(FINISHED.contains(key)||PROGRESS.containsKey(key))return;
+            if(preparation!=null){Runnable owned=PROGRESS.remove(preparation);FINISHED.add(preparation);if(owned!=null){PROGRESS.put(key,owned);return;}}
             dismissLastSuccess();
-            String text = PinterestUtils.getString("download_image_started");
-            Runnable cancel = PinterestReflection.showCancelableToast(context, TextUtils.htmlEncode(text), 5000, true);
-            if (cancel == null) {
-                android.widget.Toast toast = android.widget.Toast.makeText(
-                        context.getApplicationContext(), text, android.widget.Toast.LENGTH_SHORT);
-                toast.show();
-                cancel = toast::cancel;
-            }
-            PROGRESS.put(key, cancel);
+            String text=MorpheStrings.get("download_image_started");
+            Runnable cancel=PinterestReflection.showCancelableToast(context,TextUtils.htmlEncode(text),5000,true);
+            if(cancel==null){android.widget.Toast toast=android.widget.Toast.makeText(context.getApplicationContext(),text,android.widget.Toast.LENGTH_LONG);toast.show();cancel=toast::cancel;}
+            PROGRESS.put(key,cancel);
         });
     }
 

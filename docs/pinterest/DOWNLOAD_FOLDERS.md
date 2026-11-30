@@ -34,3 +34,25 @@ python3 tests/pinterest/android_download_location_smoke.py --serial DEVICE --sdk
 It builds a separate fixture app from the production routing code, inserts tiny owned images, checks their actual MediaStore paths and contents, and removes its rows and test package. It does not access Pinterest accounts or existing media. Use `--adb-server-port` when testing through a separate ADB server. All generated files remain in the ignored build directory.
 
 The folder picker preserves the selected public root. Pictures and DCIM native images use the Images collection; Download images use the Downloads collection. Both queued downloads and completion messages retain the request’s captured root after settings change. Existing files are never moved.
+
+## Completion feedback
+
+Single-image requests acknowledge the tap immediately, before metadata lookup
+or transfer preparation. The durable queue adopts that acknowledgement and
+replaces it with the actual saved destination after validation. Consecutive
+completions remain independently deliverable.
+Direct MP4 downloads record the selected directory and report completion after
+DownloadManager finishes and the saved file passes its MP4 header check. External
+downloader apps continue to manage their own destination and notifications.
+
+On Pinterest 14.44.0 and 14.45.0, board downloads request every page through the
+native authenticated service, include section Pins, and reject repeated bookmarks
+and failed pages. The board is bound to the menu selection instead of inferred
+from the most recent feed. Older targets retain the previous loaded-Pins mode.
+Images and direct videos contribute to one batch status with saved, failed and
+unsupported-streaming counts and the captured destination. Enqueueing is not
+reported as saving. Pin history remains separate from the batch status.
+
+Content filters preserve Pins explicitly marked by Pinterest as owned by the
+viewer, including saved AI, video and product Pins. Missing ownership metadata
+does not bypass filters on recommendations.

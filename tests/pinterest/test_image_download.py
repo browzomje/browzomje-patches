@@ -7,7 +7,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 PRODUCTION = ROOT / 'extensions/extension/src/main/java/app/template/extension/pinterest/PinImageDownloader.java'
 SOURCES = {
-'app/browzomje/extension/pinterest/DownloadFeedback.java': 'package app.browzomje.extension.pinterest;class DownloadFeedback {static void started(android.content.Context c,String key){}}',
+'app/browzomje/extension/pinterest/DownloadFeedback.java': 'package app.browzomje.extension.pinterest;class DownloadFeedback {static void started(android.content.Context c,String key,String preparation){}static void failed(android.content.Context c,String key,String message){}}',
 'android/annotation/TargetApi.java': 'package android.annotation; public @interface TargetApi { int value(); }',
 'android/net/Uri.java': 'package android.net; public class Uri {}',
 'android/content/ContentValues.java': 'package android.content; public class ContentValues extends java.util.HashMap<String,Object> {}',

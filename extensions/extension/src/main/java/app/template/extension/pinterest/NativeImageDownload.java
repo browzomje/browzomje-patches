@@ -36,6 +36,7 @@ public final class NativeImageDownload {
         }
         if (Boolean.TRUE.equals(AdDetector.fieldValueBySerializedName(pin, "is_video"))) return false;
 
+        String preparation=DownloadFeedback.attempt((Context)context,handler);
         Object image = PinImageMenu.bestImage(pin);
         String primary = (String) AdDetector.fieldValueBySerializedName(image, "url");
         String url = request[1];
@@ -57,7 +58,7 @@ public final class NativeImageDownload {
             }
         }
         if (url == null || !url.startsWith("https://i.pinimg.com/")) return false;
-        PinImageDownloader.download((Context) context, request[0], url, width, height, () -> {
+        PinImageDownloader.queue((Context) context, request[0], url, width, height, "Pins", () -> {
                     if (completion == null) return;
                     try {
                         java.lang.reflect.Method callback = completion.getClass().getMethod("invoke");
@@ -66,7 +67,8 @@ public final class NativeImageDownload {
                     } catch (Exception failure) {
                         MorpheLog.d(MorpheLog.BOARD, "native download completion callback unavailable");
                     }
-                });
+                },preparation);
+        DownloadFeedback.forgetAttempt(handler);
         MorpheLog.i(MorpheLog.BOARD, "native image request handled");
         return true;
     }

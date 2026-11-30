@@ -50,6 +50,7 @@ final class BoardMenuDecorator {
      *     {@code return} dell'app.
      */
     static Object decorate(Object menu) {
+        final String boundBoard = BoardSelection.take();
         if (menu == null) {
             return null;
         }
@@ -104,7 +105,7 @@ final class BoardMenuDecorator {
             Object wrappedHandler = Proxy.newProxyInstance(
                     loader,
                     new Class<?>[] { function1Class },
-                    new DownloadAwareHandler(handler, downloadIndex));
+                    new DownloadAwareHandler(handler, downloadIndex, boundBoard));
 
             Object result = constructor.newInstance(header, decorated, wrappedHandler);
             MorpheLog.ok(MorpheLog.BOARD_MENU, "download entry added to the board menu "
@@ -128,8 +129,10 @@ final class BoardMenuDecorator {
 
         private final Object delegate;
         private final int downloadIndex;
+        private final String boardId;
 
-        DownloadAwareHandler(Object delegate, int downloadIndex) {
+        DownloadAwareHandler(Object delegate, int downloadIndex, String boardId) {
+            this.boardId=boardId;
             this.delegate = delegate;
             this.downloadIndex = downloadIndex;
         }
@@ -146,7 +149,7 @@ final class BoardMenuDecorator {
                 Context context = MorpheSettingsStore.appContext();
                 if (context != null) {
                     PinterestUtils.dismissMenu(context);
-                    BoardDownloadHandler.downloadCurrentBoard(context);
+                    BoardDownloadHandler.downloadBoard(context, boardId != null ? boardId : BoardSelection.id(delegate));
                 }
                 return kotlinUnit();
             }

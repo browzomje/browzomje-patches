@@ -93,6 +93,14 @@ final class AdDetector {
     /** Classi già analizzate e risultate prive di marcatori (evita di riscansionarle). */
     private static final List<Field> NO_MARKERS = Collections.emptyList();
 
+    static boolean hasSerializedField(Object model,String name) {
+        return model != null && (model instanceof Map ? ((Map<?,?>)model).containsKey(name) : fieldIndexFor(model.getClass()).containsKey(name));
+    }
+
+    static boolean isViewerOwnedPin(Object pin) {
+        return pin != null && Boolean.TRUE.equals(fieldValueBySerializedName(pin,"is_owned_by_viewer"));
+    }
+
     private AdDetector() {}
 
     /** @return true se il modello è un contenuto sponsorizzato. */

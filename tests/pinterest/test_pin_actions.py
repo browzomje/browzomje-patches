@@ -25,7 +25,8 @@ SOURCES={
 'app/browzomje/extension/pinterest/MorpheLog.java': 'package app.browzomje.extension.pinterest;class MorpheLog {static String REFLECTION="reflection",BOARD="board";static void i(String a,String b){}static void d(String a,String b){}}',
 'app/browzomje/extension/pinterest/AdDetector.java': 'package app.browzomje.extension.pinterest;class AdDetector {static Object fieldValueBySerializedName(Object o,String n){return o instanceof java.util.Map?((java.util.Map<?,?>)o).get(n):null;}}',
 'app/browzomje/extension/pinterest/PinImageMenu.java': 'package app.browzomje.extension.pinterest;class PinImageMenu {static Object bestImage(Object p){return AdDetector.fieldValueBySerializedName(p,"image");}}',
-'app/browzomje/extension/pinterest/PinImageDownloader.java': 'package app.browzomje.extension.pinterest;class PinImageDownloader {static int count;static String id,url;static void download(android.content.Context c,String i,String u,int w,int h,Runnable r){count++;id=i;url=u;r.run();}}',
+'app/browzomje/extension/pinterest/DownloadFeedback.java':'package app.browzomje.extension.pinterest;class DownloadFeedback {static String attempt(android.content.Context c,Object owner){return "attempt";}static void forgetAttempt(Object owner){}}',
+'app/browzomje/extension/pinterest/PinImageDownloader.java': 'package app.browzomje.extension.pinterest;class PinImageDownloader {static int count;static String id,url;static void queue(android.content.Context c,String i,String u,int w,int h,String folder,Runnable r,String preparation){count++;id=i;url=u;r.run();}}',
 'app/browzomje/extension/pinterest/ActionsTest.java': '''package app.browzomje.extension.pinterest;
 public class ActionsTest {
  static void check(boolean ok,String s){if(!ok)throw new AssertionError(s);}

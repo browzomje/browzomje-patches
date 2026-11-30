@@ -23,6 +23,8 @@ final class PinDownloadQueue {
     // Claim one request across both workers without holding a lock during metadata I/O.
     private static final java.util.Set<String> ACTIVE_REQUESTS = java.util.Collections.newSetFromMap(new ConcurrentHashMap<>());
     private static final Object HANDOFF_LOCK = new Object();
+    private static String resolvingBoard;
+    private static final java.util.concurrent.atomic.AtomicBoolean BOARD_WAKE=new java.util.concurrent.atomic.AtomicBoolean();
     private static final java.util.concurrent.Executor INTERACTIVE =
             java.util.concurrent.Executors.newSingleThreadExecutor();
 
@@ -51,12 +53,15 @@ final class PinDownloadQueue {
         addBoard(context, images, folder, hq, MorpheSettingsStore.downloadFolder());
     }
     static void addBoard(Context context,java.util.List<String[]> images,String folder,boolean hq,String selectedFolder) throws Exception {
+        addBoard(context,images,folder,hq,selectedFolder,"");
+    }
+    static void addBoard(Context context,java.util.List<String[]> images,String folder,boolean hq,String selectedFolder,String batch) throws Exception {
         String directory = DownloadLocation.boardDirectory(safe(folder), selectedFolder);
         SharedPreferences.Editor edit=prefs(context).edit();
         for(String[] image:images) {
             JSONObject task=new JSONObject().put("id",image[0]).put("source",image[1])
                     .put("width",Integer.parseInt(image[2])).put("height",Integer.parseInt(image[3]))
-                    .put("folder",safe(folder)).put("directory",directory)
+                    .put("folder",safe(folder)).put("directory",directory).put("batch",batch)
                     .put("hq",hq).put("attempt",0).put("manager",0);
             edit.putString("task_"+java.util.UUID.randomUUID(),task.toString());
         }
@@ -64,6 +69,8 @@ final class PinDownloadQueue {
         if(!images.isEmpty()) schedule(context);
     }
     static void resume(Context context) {
+        BoardDownloadQueue.resume(context);
+        DownloadMonitor.resume(context);
         if (!hasPendingDownloads(context)) return;
         try {
             schedule(context, true);
@@ -100,6 +107,7 @@ final class PinDownloadQueue {
 
     private static boolean drain(Context context, Active active, String onlyKey) {
         boolean retry=false;
+        boolean boardAttempt=false;
         Iterable<String> keys = onlyKey == null ? prefs(context).getAll().keySet()
                 : java.util.Collections.singleton(onlyKey);
         for (String key : keys) {
@@ -121,40 +129,51 @@ final class PinDownloadQueue {
                 }
                 // The scheduled job already tried this request. Keep its retry timing.
                 if (onlyKey != null && task.optInt("failures", 0) > 0) continue;
+                String group=task.optString("batch");
+                if(group.startsWith("board_")){
+                    if(boardAttempt||!task.optBoolean("ready",true)||!BoardDownloadQueue.isActive(context,group))continue;
+                    synchronized(HANDOFF_LOCK){if(resolvingBoard!=null||boardInFlight(context,group))continue;resolvingBoard=key;}
+                    boardAttempt=true;
+                }
+                boolean video=task.optBoolean("video");
                 boolean quality=task.getBoolean("hq") && task.getInt("attempt")==0;
-                PinImageResolver.Result selected=PinImageResolver.resolve(context,task.getString("source"),task.getInt("width"),task.getInt("height"),quality);
+                PinImageResolver.Result selected=video?null:PinImageResolver.resolve(context,task.getString("source"),task.getInt("width"),task.getInt("height"),quality);
+                JSONObject selectedData=video?new JSONObject().put("url",task.getString("source")).put("ext","mp4").put("mime","video/mp4").put("original",false).put("width",0).put("height",0):selected.json();
                 if(!active.get()) return true;
-                if(task.getInt("attempt")>0) PinImageResolver.fallbackChosen(context,task.getString("source"),task.getInt("width"),task.getInt("height"),task.getBoolean("hq"),selected);
+                if(!video&&task.getInt("attempt")>0) PinImageResolver.fallbackChosen(context,task.getString("source"),task.getInt("width"),task.getInt("height"),task.getBoolean("hq"),selected);
                 DownloadManager manager=(DownloadManager)context.getSystemService(Context.DOWNLOAD_SERVICE);
                 if(manager==null) throw new java.io.IOException("DownloadManager unavailable");
-                String filename=task.getString("id")+"."+selected.extension;
+                String filename=task.getString("id")+"."+selectedData.getString("ext");
                 String target = DownloadLocation.queuedDirectory(task.optString("directory", null), task.getString("folder"));
                 java.io.File directory=DownloadLocation.directory(target);
                 java.io.File existing=new java.io.File(directory,filename);
-                if(!"Pins".equals(task.getString("folder")) && existing.isFile()) {
+                if(!video && !"Pins".equals(task.getString("folder")) && existing.isFile()) {
                     BitmapFactory.Options bounds=new BitmapFactory.Options();bounds.inJustDecodeBounds=true;
                     BitmapFactory.decodeFile(existing.getAbsolutePath(),bounds);
                     if(bounds.outWidth>=selected.width && bounds.outHeight>=selected.height) {
-                        prefs(context).edit().remove(key).commit();continue;
+                        finish(context,key,task,true);continue;
                     }
                 }
                 long managerId;
                 synchronized (HANDOFF_LOCK) {
                     int suffix=1;
                     while(new java.io.File(directory,filename).exists() || reserved(context,target,filename))
-                        filename=task.getString("id")+" ("+(suffix++)+")."+selected.extension;
-                    DownloadManager.Request request=new DownloadManager.Request(Uri.parse(selected.url));
+                        filename=task.getString("id")+" ("+(suffix++)+")."+selectedData.getString("ext");
+                    DownloadManager.Request request=new DownloadManager.Request(Uri.parse(selectedData.getString("url")));
                     request.setTitle(filename).setDescription(DownloadLocation.displayPath(target));
-                    request.setMimeType(selected.mime).setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE);
+                    request.setMimeType(video?"video/mp4":selected.mime).setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE);
                     request.setDestinationInExternalPublicDir(DownloadLocation.publicRoot(target),
                             DownloadLocation.relativePath(target).isEmpty() ? filename
                                     : DownloadLocation.relativePath(target)+"/"+filename);
                     managerId=manager.enqueue(request);
-                    task.put("manager",managerId).put("filename",filename).put("selected",selected.json());
-                    prefs(context).edit().putString(key,task.toString()).commit();
+                    task.put("manager",managerId).put("filename",filename).put("selected",selectedData);
+                    if(!prefs(context).edit().putString(key,task.toString()).commit()){
+                        manager.remove(managerId);task.put("manager",0);
+                        throw new java.io.IOException("Cannot persist system transfer");
+                    }
                 }
-                MorpheLog.i(MorpheLog.BOARD,"system image download "+managerId+" "+selected.describe()+" original="+selected.original);
-                if(!selected.original && task.getBoolean("hq") && "Pins".equals(task.getString("folder"))) toast(context,MorpheStrings.get(MorpheStrings.IMAGE_DOWNLOAD_FALLBACK));
+                MorpheLog.i(MorpheLog.BOARD,"system media transfer queued");
+                if(!video && !selected.original && task.getBoolean("hq") && "Pins".equals(task.getString("folder"))) toast(context,MorpheStrings.get(MorpheStrings.IMAGE_DOWNLOAD_FALLBACK));
             } catch(Exception error) {
                 int failures=task==null?3:task.optInt("failures",0)+1;
                 if(task!=null && failures<3) {
@@ -164,12 +183,13 @@ final class PinDownloadQueue {
                 } else {
                     finish(context, key, task, false);
                     CALLBACKS.remove(key);
-                    if (task != null && "Pins".equals(task.optString("folder")))
+                    if (task != null && task.optString("batch").isEmpty() && "Pins".equals(task.optString("folder")))
                         DownloadFeedback.failed(context, key, PinterestUtils.getString("download_failed"));
-                    else toast(context,PinterestUtils.getString("download_failed"));
+                    else if(task==null||task.optString("batch").isEmpty()) toast(context,PinterestUtils.getString("download_failed"));
                 }
                 MorpheLog.w(MorpheLog.BOARD,"image queue resolution failed (attempt "+failures+")",error);
             } finally {
+                synchronized(HANDOFF_LOCK){if(key.equals(resolvingBoard))resolvingBoard=null;}
                 ACTIVE_REQUESTS.remove(key);
             }
         }
@@ -208,10 +228,12 @@ final class PinDownloadQueue {
         if(valid) try {
             byte[] magic=new byte[12];
             try(ParcelFileDescriptor.AutoCloseInputStream input=new ParcelFileDescriptor.AutoCloseInputStream(manager.openDownloadedFile(id))) {
-                if(input.read(magic)<12 || !selected.getString("ext").equals(PinImageResolver.format(magic))) valid=false;
+                if(input.read(magic)<12)valid=false;
+                else if(task.optBoolean("video"))valid=magic[4]=='f'&&magic[5]=='t'&&magic[6]=='y'&&magic[7]=='p';
+                else if(!selected.getString("ext").equals(PinImageResolver.format(magic))) valid=false;
             }
             // Reopen because the stream above owns/closes its file descriptor.
-            if(valid) try(ParcelFileDescriptor boundsFile=manager.openDownloadedFile(id)) {
+            if(valid&&!task.optBoolean("video")) try(ParcelFileDescriptor boundsFile=manager.openDownloadedFile(id)) {
                 BitmapFactory.Options bounds=new BitmapFactory.Options();bounds.inJustDecodeBounds=true;
                 BitmapFactory.decodeFileDescriptor(boundsFile.getFileDescriptor(),null,bounds);
                 valid=bounds.outWidth==selected.getInt("width") && bounds.outHeight==selected.getInt("height");
@@ -221,7 +243,7 @@ final class PinDownloadQueue {
             finish(context, key, task, true);
             MorpheLog.i(MorpheLog.BOARD,"system image saved "+selected.getInt("width")+"x"+selected.getInt("height")+" "+selected.getString("ext"));
             Runnable callback=CALLBACKS.remove(key);
-            if ("Pins".equals(task.getString("folder"))) {
+            if (task.optString("batch").isEmpty() && "Pins".equals(task.getString("folder"))) {
                 String directory = DownloadLocation.queuedDirectory(task.optString("directory", null), task.getString("folder"));
                 new android.os.Handler(android.os.Looper.getMainLooper()).post(
                         () -> DownloadFeedback.completed(context, key, directory, callback));
@@ -229,8 +251,8 @@ final class PinDownloadQueue {
             return;
         }
         manager.remove(id); // Never retain an HTML response or failed image as a successful download.
-        PinImageResolver.invalidate(context,task.getString("source"),task.getInt("width"),task.getInt("height"),task.getBoolean("hq"));
-        if(task.getInt("attempt")==0 && selected.getBoolean("original")) {
+        if(!task.optBoolean("video")) PinImageResolver.invalidate(context,task.getString("source"),task.getInt("width"),task.getInt("height"),task.getBoolean("hq"));
+        if(!task.optBoolean("video")&&task.getInt("attempt")==0 && selected.getBoolean("original")) {
             task.put("attempt",1).put("manager",0);
             prefs(context).edit().putString(key,task.toString()).commit();
             toast(context,MorpheStrings.get(MorpheStrings.IMAGE_DOWNLOAD_FALLBACK));
@@ -238,9 +260,9 @@ final class PinDownloadQueue {
         } else {
             finish(context, key, task, false);
             CALLBACKS.remove(key);
-            if ("Pins".equals(task.getString("folder")))
+            if (task.optString("batch").isEmpty() && "Pins".equals(task.getString("folder")))
                 DownloadFeedback.failed(context, key, PinterestUtils.getString("download_failed"));
-            else toast(context,PinterestUtils.getString("download_failed"));
+            else if(task==null||task.optString("batch").isEmpty()) toast(context,PinterestUtils.getString("download_failed"));
         }
     }
     static final class HistoryEntry {
@@ -295,6 +317,8 @@ final class PinDownloadQueue {
         task.remove("saved");
         task.remove("selected");
         task.remove("filename");
+        task.remove("batch");
+        task.remove("ready");
         task.put("attempt", 0).put("failures", 0).put("manager", 0);
         String key = "task_" + entry.key.substring("history_".length());
         if (!store.edit().remove(entry.key).putString(key, task.toString()).commit()) {
@@ -319,7 +343,10 @@ final class PinDownloadQueue {
                 MorpheLog.w(MorpheLog.BOARD, "could not record download status", invalid);
             }
         }
-        edit.commit();
+        if (edit.commit() && task != null) {
+            DownloadMonitor.mark(context,task.optString("batch"),key,saved);
+            if(task.optString("batch").startsWith("board_"))kickBoard(context);
+        }
     }
 
     private static boolean reserved(Context context,String directory,String filename) {
@@ -336,4 +363,44 @@ final class PinDownloadQueue {
     private static void toast(Context context,String message) {
         new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> android.widget.Toast.makeText(context,message,android.widget.Toast.LENGTH_SHORT).show());
     }
+    static void persistBoardMedia(Context c,org.json.JSONArray media,String folder,String directory,boolean hq,String batch)throws Exception{
+        SharedPreferences store=prefs(c);SharedPreferences.Editor edit=store.edit();
+        for(int i=0;i<media.length();i++){
+            String suffix=batch+"_"+i,key="task_"+suffix;
+            if(store.getString(key,null)!=null||store.getString("history_"+suffix,null)!=null)continue;
+            JSONObject item=media.getJSONObject(i);
+            JSONObject task=new JSONObject(item.toString()).put("folder",folder).put("directory",directory).put("batch",batch)
+                    .put("hq",hq&&!item.optBoolean("video")).put("attempt",0).put("manager",0).put("ready",false);
+            edit.putString(key,task.toString());
+        }
+        if(!edit.commit())throw new java.io.IOException("Cannot persist board transfers");
+    }
+    static void activateBoard(Context c,String batch)throws Exception{
+        SharedPreferences.Editor edit=prefs(c).edit();
+        for(Map.Entry<String,?> entry:prefs(c).getAll().entrySet())if(entry.getKey().startsWith("task_")&&entry.getValue() instanceof String){
+            JSONObject task=new JSONObject((String)entry.getValue());
+            if(batch.equals(task.optString("batch"))&&!task.optBoolean("ready",true))edit.putString(entry.getKey(),task.put("ready",true).toString());
+        }
+        if(!edit.commit())throw new java.io.IOException("Cannot activate board transfers");
+        schedule(c);
+    }
+    static void reconcileBoardHistory(Context c,String batch)throws Exception{
+        for(Map.Entry<String,?> entry:prefs(c).getAll().entrySet())if(entry.getKey().startsWith("history_")&&entry.getValue() instanceof String){
+            JSONObject task=new JSONObject((String)entry.getValue());
+            if(batch.equals(task.optString("batch")))DownloadMonitor.mark(c,batch,"task_"+entry.getKey().substring(8),task.optBoolean("saved"));
+        }
+    }
+    private static boolean boardInFlight(Context c,String group)throws Exception{
+        for(Map.Entry<String,?> entry:prefs(c).getAll().entrySet())if(entry.getKey().startsWith("task_")&&entry.getValue() instanceof String){
+            JSONObject task=new JSONObject((String)entry.getValue());if(group.equals(task.optString("batch"))&&task.optLong("manager",0)!=0)return true;
+        }
+        return false;
+    }
+    static void kickBoard(Context c){
+        if(!BOARD_WAKE.compareAndSet(false,true))return;
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+            BOARD_WAKE.set(false);INTERACTIVE.execute(() -> {try{if(drain(c,()->true,null))schedule(c);}catch(Exception failure){MorpheLog.w(MorpheLog.BOARD,"board transfer wake failed",failure);}});
+        },250);
+    }
+
 }

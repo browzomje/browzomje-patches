@@ -32,6 +32,7 @@ public final class MorpheSettingsStore {
     public static final String KEY_HIDE_COMMENT_BUTTON = "hide_comment_button";
     public static final String KEY_INFO_REPLACE = "image_info_replace_actions";
     public static final String KEY_IMAGE_INFO = "image_info";
+    public static final String KEY_IMAGE_DOWNLOAD_BUTTON = "image_download_button";
     public static final String KEY_HIGH_QUALITY_IMAGES = "high_quality_images";
     public static final String KEY_HIDE_AI_PINS = "hide_ai_pins";
     public static final String KEY_HIDE_VIDEO_PINS = "hide_video_pins";
@@ -67,6 +68,7 @@ public final class MorpheSettingsStore {
         KEY_HIDE_COMMENT_BUTTON,
         KEY_INFO_REPLACE,
         KEY_HIGH_QUALITY_IMAGES,
+        KEY_IMAGE_DOWNLOAD_BUTTON,
         KEY_HIDE_SEARCH_BUTTON,
         KEY_HIDE_CREATE_BUTTON,
         KEY_HIDE_NOTIFICATIONS_BUTTON,

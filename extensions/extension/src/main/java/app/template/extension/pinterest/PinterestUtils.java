@@ -367,7 +367,7 @@ public final class PinterestUtils {
      * rimuove i contenuti sponsorizzati dalle liste che l'oggetto appena costruito contiene.
      */
     public static void filterSponsoredPinsFromFeed(Object feedPage) {
-        if (feedPage == null) {
+        if (feedPage == null || NativeBoardPager.reading()) {
             return;
         }
         MorpheLog.hookFired(MorpheLog.ADS, "response " + feedPage.getClass().getName());
@@ -441,6 +441,7 @@ public final class PinterestUtils {
      * ed è lo stesso istante in cui interviene l'hook sul costruttore.
      */
     public static void filterSponsoredPinsFromList(Object list) {
+        if (NativeBoardPager.reading()) return;
         if (!(list instanceof List)) {
             return;
         }
@@ -516,8 +517,8 @@ public final class PinterestUtils {
                 int matching = 0;
                 int contentMatches = 0;
                 for (Object item : items) {
-                    boolean content = (removeVideos && AdDetector.isVideoPin(item))
-                            || (removeAi && AdDetector.isAiLabeledPin(item)) || words.matches(item);
+                    boolean content = !AdDetector.isViewerOwnedPin(item) && ((removeVideos && AdDetector.isVideoPin(item))
+                            || (removeAi && AdDetector.isAiLabeledPin(item)) || words.matches(item));
                     if (content) contentMatches++;
                     if (content || isAd(item, removeAds) || isShoppingPin(item, removeShopping)
                             || isSearchModule(item, removeSearchModules)) {
@@ -551,10 +552,10 @@ public final class PinterestUtils {
                     Object item = iterator.next();
                     boolean ad = isAd(item, removeAds);
                     boolean module = !ad && isSearchModule(item, removeSearchModules);
-                    boolean video = !ad && !module && removeVideos && AdDetector.isVideoPin(item);
-                    boolean ai = !ad && !module && !video && removeAi && AdDetector.isAiLabeledPin(item);
+                    boolean video = !ad && !module && !AdDetector.isViewerOwnedPin(item) && removeVideos && AdDetector.isVideoPin(item);
+                    boolean ai = !ad && !module && !video && !AdDetector.isViewerOwnedPin(item) && removeAi && AdDetector.isAiLabeledPin(item);
                     boolean shoppingPin = !ad && !module && !video && !ai && isShoppingPin(item, removeShopping);
-                    if (!ad && !module && !video && !ai && !shoppingPin && !words.matches(item)) {
+                    if (!ad && !module && !video && !ai && !shoppingPin && (AdDetector.isViewerOwnedPin(item) || !words.matches(item))) {
                         continue;
                     }
                     try {
@@ -611,6 +612,7 @@ public final class PinterestUtils {
 
     /** @param enabled se false non si guarda nemmeno il modello: l'opzione è spenta. */
     private static boolean isShoppingPin(Object item, boolean enabled) {
+        if (AdDetector.isViewerOwnedPin(item)) return false;
         return enabled && AdDetector.isShoppingPin(item);
     }
 

@@ -110,6 +110,11 @@ val highestQualityImagePatch = bytecodePatch(
         // Select the native success/cleanup branch; the other branch schedules a share upsell.
         success.replaceInstruction(gate, "const/4 v$result, 0x1")
         PatchLog.hooked("Download images in highest available quality", success, "native image success without share upsell")
+        success.addInstructions(0,"invoke-static/range {p0 .. p0}, Lapp/browzomje/extension/pinterest/DownloadFeedback;->finishAttempt(Ljava/lang/Object;)V")
+        mutableClassDefBy(native.definingClass).methods.filter {
+            it.returnType=="V" && it.accessFlags and 8 == 0 && it.parameterTypes.map(CharSequence::toString)==listOf("Ljava/lang/Throwable;") && it.implementation!=null
+        }.forEach { it.addInstructions(0,"invoke-static/range {p0 .. p0}, Lapp/browzomje/extension/pinterest/DownloadFeedback;->finishAttempt(Ljava/lang/Object;)V") }
+
         NativeImageDownloadConstructorFingerprint.method.addInstructionsAfterSuperConstructor(
             "invoke-static/range { p0 .. p2 }, " +
                 "Lapp/browzomje/extension/pinterest/NativeImageDownload;->capture(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;)V",

@@ -180,6 +180,8 @@ public final class MorpheSettingsActivity extends Activity {
                 MorpheSettingsStore.KEY_HIGH_QUALITY_IMAGES,
                 MorpheSettingsStore.effective(MorpheSettingsStore.KEY_HIGH_QUALITY_IMAGES));
 
+        if(ImageDownloadButton.available()) addToggleRow(root,MorpheStrings.get("image_download_button_title"),MorpheStrings.get("image_download_button_description"),
+                MorpheSettingsStore.KEY_IMAGE_DOWNLOAD_BUTTON,MorpheSettingsStore.effective(MorpheSettingsStore.KEY_IMAGE_DOWNLOAD_BUTTON));
         addSettingsAction(root, MorpheStrings.get("download_folder_title"),
                 DownloadLocation.displayPath(DownloadLocation.imageDirectory()),
                 this::showDownloadFolder);

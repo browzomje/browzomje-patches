@@ -55,7 +55,11 @@ class CheckDownloadFeedbackDex {
             for(int n=0;n<old.size();n++) {
                 if(old.get(n).getOpcode()!=Opcode.IGET_BOOLEAN||!(old.get(n) instanceof ReferenceInstruction r)||!(r.getReference() instanceof FieldReference f)||!f.getDefiningClass().equals(handler))continue;
                 gates++;
-                var patched=CheckRegressionDex.method(after,type.getType(),method.getName(),method.getParameterTypes().toString());var code=CheckRegressionDex.code(patched);
+                var patched=CheckRegressionDex.method(after,type.getType(),method.getName(),method.getParameterTypes().toString());var full=CheckRegressionDex.code(patched);
+                CheckRegressionDex.check(CheckRegressionDex.ref(full.get(0)).equals(EXT+"finishAttempt(Ljava/lang/Object;)V"),"native success cleans immediate progress");
+                var cleanup=(RegisterRangeInstruction)full.get(0);
+                CheckRegressionDex.check(cleanup.getRegisterCount()==1&&cleanup.getStartRegister()==patched.getImplementation().getRegisterCount()-2,"cleanup receives native handler receiver");
+                var code=full.subList(1,full.size());
                 CheckRegressionDex.check(old.size()==code.size()&&method.getImplementation().getRegisterCount()==patched.getImplementation().getRegisterCount(),"native success frame and instruction count preserved");
                 CheckRegressionDex.check(code.get(n).getOpcode()==Opcode.CONST_4&&((NarrowLiteralInstruction)code.get(n)).getNarrowLiteral()==1&&((OneRegisterInstruction)code.get(n)).getRegisterA()==((OneRegisterInstruction)old.get(n)).getRegisterA(),"native success/cleanup branch selected without promotion");
                 for(int at=0;at<old.size();at++)if(at!=n)CheckRegressionDex.check(CheckRegressionDex.shape(old.get(at)).equals(CheckRegressionDex.shape(code.get(at))),"native success cleanup and callbacks retained");

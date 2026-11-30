@@ -37,6 +37,7 @@ import java.lang.annotation.*;import java.util.*;
 public class VideoTest {
 @Retention(RetentionPolicy.RUNTIME)public @interface Wire {String value();}
 static class Pin { @Wire("is_video") private Object renamed; @Wire("is_promoted") boolean ad;
+ @Wire("is_owned_by_viewer") boolean owned;
  @Wire("images") Object thumbnail=new Object(); Pin(Object value){renamed=value;} }
 enum Vendor { META_AUDIENCE_NETWORK, GOOGLE_MOBILE_ADS }
 enum SourceType { DETECTED_TRAINED_ALGORITHMIC_MEDIA, UNKNOWN }
@@ -44,6 +45,13 @@ static class Inherited extends Pin {Inherited(){super(true);}}
 static class Gif {@Wire("is_animated") boolean animated=true; @Wire("videos") Object videos=new Object();}
 static void check(boolean ok,String message){if(!ok)throw new AssertionError(message);}
 public static void main(String[] args){
+ Pin savedVideo=new Pin(true);savedVideo.owned=true;
+ MorpheSettingsStore.video=true;MorpheSettingsStore.shopping=true;
+ check(VideoFeedFilter.filter(List.of(savedVideo)).equals(List.of(savedVideo)),"viewer saved video retained in grid");
+ java.util.List<Pin> savedFeed=new java.util.ArrayList<>(List.of(savedVideo,new Pin(false)));
+ FilterHarness.filter(savedFeed);
+ check(savedFeed.contains(savedVideo),"viewer saved video retained in feed");
+ MorpheSettingsStore.video=false;MorpheSettingsStore.shopping=false;
  Pin image=new Pin(false),video=new Pin(true);Gif gif=new Gif();
  check(!FilterHarness.denyMetaAdsConsent(Vendor.META_AUDIENCE_NETWORK),"ads off uses native Meta consent");
  MorpheSettingsStore.ads=true;
@@ -90,6 +98,10 @@ public static void main(String[] args){
  List<Object> aiItems=List.of(labeled,legacy,unknown,label,image);
  check(VideoFeedFilter.filter(aiItems)==aiItems,"AI opt-in preserves the page by default");
  MorpheSettingsStore.ai=true;
+ Object savedAi=Map.of("is_owned_by_viewer",true,"digital_media_source_type",SourceType.DETECTED_TRAINED_ALGORITHMIC_MEDIA);
+ check(VideoFeedFilter.filter(List.of(savedAi,image)).equals(List.of(savedAi,image)),"saved AI Pin retained in grid");
+ List<Object> savedAiFeed=new ArrayList<>(List.of(savedAi,image));FilterHarness.filter(savedAiFeed);
+ check(savedAiFeed.equals(List.of(savedAi,image)),"saved AI Pin retained in feed");
  check(VideoFeedFilter.filter(aiItems).equals(List.of(unknown,image)),"AI grid and search honor disclosed labels only");
  List<Object> aiFeed=new ArrayList<>(aiItems);FilterHarness.filter(aiFeed);
  check(aiFeed.equals(List.of(unknown,image)),"AI feed path agrees with grid filter");

@@ -7,7 +7,8 @@ public final class PinDownloadReceiver extends android.content.BroadcastReceiver
         if(id<0) return;
         PendingResult pending=goAsync();
         new Thread(() -> {
-            try { PinDownloadQueue.completed(context.getApplicationContext(),id); }
+            try { PinDownloadQueue.completed(context.getApplicationContext(),id);
+                DownloadMonitor.reconcile(context.getApplicationContext()); }
             finally { pending.finish(); }
         },"morphe-image-completed").start();
     }

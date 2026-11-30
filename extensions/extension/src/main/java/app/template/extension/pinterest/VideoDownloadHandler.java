@@ -310,8 +310,8 @@ class VideoDownloadHandler {
                 "User-Agent",
                 "Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 (KHTML, like Gecko) "
                     + "Chrome/120.0.0.0 Mobile Safari/537.36");
-            dm.enqueue(request);
-            PinterestUtils.showNativeToast(context, PinterestUtils.getString("video_download_started"));
+            long managerId = dm.enqueue(request);
+            DownloadMonitor.video(context,managerId,destination);
         } catch (Throwable t) {
             Log.e(TAG, "video download failed", t);
             PinterestUtils.showNativeToast(context, PinterestUtils.getString("download_failed"));

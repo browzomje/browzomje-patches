@@ -73,6 +73,7 @@ def main():
 
     applied = Counter(re.findall(r"^INFO: Applied: (.+?)\s*$", log, re.MULTILINE))
     expected = Counter(PATCHES)
+    if targets[0] in {"14.44.0","14.45.0"}: expected["Show image download button"] = 1
     latest = targets[0] == "14.45.0"
     if targets[0] in {"14.44.0", "14.45.0"}:
         expected["Hide repeat Save in saved pin menus"] = 1
@@ -91,6 +92,7 @@ def main():
     hooks = [line for line in log.splitlines() if "[morphe]" in line and ": hooked to " in line]
     expected_hooks = {**HOOKS, "restore the Firebase Installations certificate header": int(args.firebase_registration)}
     expected_hooks["route credential provider and messaging to microG-RE"] = int(args.microg)
+    expected_hooks["bind responsive image download action"] = int(targets[0] in {"14.44.0", "14.45.0"})
     expected_hooks["long-press menu items"] = 1
     expected_hooks["bind the native long-press selection"] = int(targets[0] in {"14.44.0", "14.45.0"})
     for marker in ("native board option icons",

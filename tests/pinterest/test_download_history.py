@@ -13,6 +13,8 @@ import java.util.*;
 import org.json.JSONObject;
 
 class DownloadHistoryTest {
+    static void kickBoard(Context c) {}
+    static class DownloadMonitor {static void mark(Context c,String b,String i,boolean ok){}}
     static class DownloadLocation {
         static String queuedDirectory(String snapshot,String folder) { return snapshot == null || snapshot.isEmpty() ? "Pinterest/"+folder : snapshot; }
         static String displayPath(String directory) { return directory.startsWith("primary:") ? directory.substring(8) : "Download/"+directory; }
@@ -60,7 +62,7 @@ class DownloadHistoryTest {
         context.store.values.clear();
         context.store.values.put("task_one", task().toString());
         check(history(context).get(0).pending(), "legacy task remains visible");
-        finish(context, "task_one", task(), false);
+        finish(context, "task_one", task().put("batch", "board_finished").put("ready", true), false);
         HistoryEntry failed = history(context).get(0);
         check(!failed.pending() && !failed.saved(), "terminal failure");
         context.store.fail = true;
@@ -77,6 +79,7 @@ class DownloadHistoryTest {
                 "retry schedules one fresh task");
         check(pending.task.getInt("attempt") == 0 && pending.task.getInt("failures") == 0
                 && pending.task.has("source"), "retry retains source and resets counters");
+        check(!pending.task.has("batch")&&!pending.task.has("ready"), "retry detaches from terminal board batch");
         finish(context, "task_one", task(), true);
         HistoryEntry saved = history(context).get(0);
         check(saved.saved() && saved.managerId() == 4 && !saved.task.has("source"),

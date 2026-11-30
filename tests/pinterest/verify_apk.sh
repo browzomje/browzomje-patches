@@ -43,8 +43,12 @@ for check in CheckHomeRefreshDex CheckSaveTooltipDex CheckStartupTabDex CheckVid
 done
 dex_classes=$(mktemp -d)
 trap 'rm -rf -- "$dex_classes"' EXIT
-javac -cp "$cli" -d "$dex_classes" "$checks/CheckRegressionDex.java" "$checks/CheckDownloadFeedbackDex.java"
+javac -cp "$cli" -d "$dex_classes" "$checks/CheckRegressionDex.java" "$checks/CheckDownloadFeedbackDex.java" "$checks/CheckBoardPagingDex.java" "$checks/CheckImageDownloadButtonDex.java"
 java -cp "$cli:$dex_classes" CheckDownloadFeedbackDex "$original" "$patched"
+if [[ "$version" == 14.44.0 || "$version" == 14.45.0 ]]; then
+    java -cp "$cli:$dex_classes" CheckBoardPagingDex "$original" "$patched"
+    java -cp "$cli:$dex_classes" CheckImageDownloadButtonDex "$original" "$patched"
+fi
 if [[ ${#quick[@]} != 0 ]]; then
     java -cp "$cli" "$checks/CheckRegressionDex.java" "$original" "$patched" "$version"
 fi

@@ -16,24 +16,9 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * "Scarica tutta la bacheca": salva in blocco le immagini e i video di una bacheca.
- *
- * <h2>Da dove arrivano i pin</h2>
- * Non c'è modo di interrogare l'API di Pinterest per conto nostro (servirebbero i token di
- * sessione). Si sfrutta invece il fatto che le patch pubblicità intercettano già <em>tutte</em>
- * le risposte del feed; da lì i pin vengono raggruppati per bacheca di appartenenza (ogni pin
- * dichiara la propria) e messi da parte.
- *
- * <p>La conseguenza — detta esplicitamente all'utente nella schermata impostazioni e nel
- * messaggio finale — è che si scarica <b>quello che è già stato caricato</b>: i pin che l'app
- * ha scaricato mentre si scorreva. Per prendere una bacheca lunga per intero bisogna prima
- * scorrerla fino in fondo.
- *
- * <h2>Video</h2>
- * I video con un MP4 diretto vengono scaricati come le immagini. Quelli disponibili solo in
- * streaming (HLS/DASH) non sono scaricabili con DownloadManager: vengono contati e segnalati
- * nella snackbar finale, senza interrompere il resto.
+/** Board downloads use every native API page on supported paging targets.
+ * Older targets retain the loaded-Pins fallback. Transfers and terminal batch
+ * accounting run independently of the menu and preserve their selected directory.
  */
 final class BoardDownloadHandler {
 
@@ -353,127 +338,34 @@ final class BoardDownloadHandler {
 
     /** Avvia il download di tutti i pin catturati per la bacheca corrente. */
     static void downloadCurrentBoard(final Context context) {
-        final String boardId = currentBoardId;
-        if (boardId == null) {
-            PinterestUtils.showNativeToast(context, PinterestUtils.getString("board_no_pins"));
-            MorpheLog.w(MorpheLog.BOARD, "no board in memory");
-            return;
-        }
+        downloadBoard(context, currentBoardId);
+    }
 
-        final List<CapturedPin> pins;
-        synchronized (BOARDS) {
-            Map<String, CapturedPin> board = BOARDS.get(boardId);
-            if (board == null || board.isEmpty()) {
-                // "Non presente" e "presente ma vuota" hanno cause diverse: la prima è uno
-                // sfratto, la seconda una bacheca di cui non è ancora arrivato nessun pin.
-                MorpheLog.w(MorpheLog.BOARD, "board " + boardId
-                        + (board == null ? " not in memory" : " in memory but empty")
-                        + " (boards in memory: " + BOARDS.size() + ")");
-                PinterestUtils.showNativeToast(context, PinterestUtils.getString("board_no_pins"));
-                return;
+    static void downloadBoard(final Context context, final String boardId) {
+        if(boardId==null){PinterestUtils.showNativeToast(context,PinterestUtils.getString("download_failed"));return;}
+        try{BoardDownloadQueue.enqueue(context,boardId);}
+        catch(Exception failure){MorpheLog.w(MorpheLog.BOARD,"cannot queue board",failure);PinterestUtils.showNativeToast(context,PinterestUtils.getString("download_failed"));}
+    }
+
+    /** Called only for the FIFO head. No queued board performs API or media I/O. */
+    static void prepareQueuedBoard(Context context, org.json.JSONObject job) throws Exception {
+        String boardId=job.getString("board");
+        final List<CapturedPin> pins=new ArrayList<>();
+        if(NativeBoardPager.enabled()){
+            for(Object model:NativeBoardPager.all(boardId)){
+                CapturedPin pin=capture(model);if(pin!=null){pin.boardId=boardId;pins.add(pin);}
             }
-            pins = new ArrayList<>(board.values());
+        }else synchronized(BOARDS){Map<String,CapturedPin> cached=BOARDS.get(boardId);if(cached!=null)pins.addAll(cached.values());}
+        if(pins.isEmpty())throw new IllegalStateException("Board has no downloadable Pins");
+        String name=null;for(CapturedPin pin:pins)if(pin.boardName!=null&&!pin.boardName.isEmpty()){name=pin.boardName;break;}
+        String folder=safe(name==null?boardId:name);org.json.JSONArray media=new org.json.JSONArray();int skipped=0;
+        for(CapturedPin pin:pins){
+            String url=pin.videoUrl!=null?pin.videoUrl:pin.imageUrl;
+            if((pin.videoOnlyStreaming&&pin.videoUrl==null)||url==null){skipped++;continue;}
+            media.put(new org.json.JSONObject().put("id",pin.id).put("source",url).put("width",pin.imageWidth)
+                    .put("height",pin.imageHeight).put("video",pin.videoUrl!=null));
         }
-        MorpheLog.i(MorpheLog.BOARD, "starting download of " + pins.size()
-                + " pins of board " + boardId);
-
-        // Nome leggibile della bacheca per la cartella di destinazione; se manca si ripiega
-        // sull'id, che c'è sempre.
-        String name = null;
-        for (CapturedPin pin : pins) {
-            if (pin.boardName != null && !pin.boardName.isEmpty()) {
-                name = pin.boardName;
-                break;
-            }
-        }
-        final String folder = name != null ? name : boardId;
-        final String selectedFolder = MorpheSettingsStore.downloadFolder();
-        final String directory = DownloadLocation.boardDirectory(safe(folder), selectedFolder);
-
-        MorpheLog.i(MorpheLog.BOARD, "starting download of " + pins.size()
-                + " pins from board \"" + folder + "\" (" + boardId + ")");
-        // Il nome della bacheca nel messaggio non è un vezzo: la bacheca "corrente" è dedotta da
-        // quale bacheca domina le ultime risposte di rete, quindi passando in fretta da una
-        // bacheca all'altra può non essere quella che si ha davanti. Scrivendola, se la deduzione
-        // sbaglia lo si vede subito invece di scoprirlo dai file scaricati.
-        PinterestUtils.showNativeToast(context, folder + " — "
-                + PinterestUtils.getString("board_download_started").replace("%d", MorpheStrings.number(pins.size())));
-
-        // Persist the entire image batch before starting any network work.
-        if (android.os.Build.VERSION.SDK_INT >= 29) {
-            java.util.List<String[]> batch = new java.util.ArrayList<>();
-            for (CapturedPin pin : pins) if (pin.videoUrl == null && !pin.videoOnlyStreaming && pin.imageUrl != null)
-                batch.add(new String[] { pin.id, pin.imageUrl, String.valueOf(pin.imageWidth), String.valueOf(pin.imageHeight) });
-            try { PinDownloadQueue.addBoard(context.getApplicationContext(), batch, folder,
-                    MorpheSettingsStore.effective(MorpheSettingsStore.KEY_HIGH_QUALITY_IMAGES), selectedFolder); }
-            catch (Exception failure) {
-                MorpheLog.w(MorpheLog.BOARD, "could not persist board image downloads", failure);
-                PinterestUtils.showNativeToast(context, PinterestUtils.getString("download_failed"));
-                return;
-            }
-        }
-
-        // Il download vero e proprio è delegato a DownloadManager (che lavora in background),
-        // ma le chiamate di accodamento vengono fatte fuori dal main thread: con bacheche
-        // grandi sono centinaia di IPC e bloccherebbero la UI.
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                int images = 0;
-                int videos = 0;
-                int streamingSkipped = 0;
-                int alreadyThere = 0;
-                int failed = 0;
-
-                DownloadManager manager =
-                        (DownloadManager) context.getSystemService(Context.DOWNLOAD_SERVICE);
-                if (manager == null) {
-                    MorpheLog.e(MorpheLog.BOARD, "DownloadManager not available");
-                    return;
-                }
-
-                for (CapturedPin pin : pins) {
-                    try {
-                        if (pin.videoUrl != null) {
-                            if (alreadyDownloaded(directory, pin.id + ".mp4")) {
-                                alreadyThere++;
-                                continue;
-                            }
-                            enqueue(manager, pin.videoUrl, folder, pin.id + ".mp4", directory);
-                            videos++;
-                        } else if (pin.videoOnlyStreaming) {
-                            // Video solo in streaming: DownloadManager non sa gestire un
-                            // manifest HLS/DASH. Lo si conta e lo si segnala alla fine.
-                            streamingSkipped++;
-                            MorpheLog.d(MorpheLog.BOARD,
-                                    "pin " + pin.id + ": streaming only, skipped");
-                        } else if (pin.imageUrl != null) {
-                            String fileName = pin.id + extensionOf(pin.imageUrl);
-                            if (android.os.Build.VERSION.SDK_INT < 29 && alreadyDownloaded(directory, fileName)) {
-                                alreadyThere++;
-                                continue;
-                            }
-                            if (android.os.Build.VERSION.SDK_INT < 29)
-                                enqueue(manager, pin.imageUrl, folder, fileName, directory);
-                            images++;
-                        }
-                    } catch (Throwable t) {
-                        failed++;
-                        MorpheLog.w(MorpheLog.BOARD, "download of pin " + pin.id + " failed", t);
-                    }
-                }
-
-                final String summary =
-                        buildSummary(images, videos, streamingSkipped, alreadyThere, failed);
-                MorpheLog.ok(MorpheLog.BOARD, summary);
-                new Handler(Looper.getMainLooper()).post(new Runnable() {
-                    @Override
-                    public void run() {
-                        PinterestUtils.showNativeToast(context, summary);
-                    }
-                });
-            }
-        }, "morphe-board-download").start();
+        BoardDownloadQueue.prepared(context,job,folder,media,skipped);
     }
 
     /**
@@ -520,7 +412,7 @@ final class BoardDownloadHandler {
         }
     }
 
-    private static void enqueue(DownloadManager manager, String url, String folder, String name, String directory) {
+    private static long enqueue(DownloadManager manager, String url, String folder, String name, String directory) {
         DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
         request.setTitle(name);
         request.setDescription("Pinterest — " + folder);
@@ -536,8 +428,8 @@ final class BoardDownloadHandler {
         // Una sottocartella per bacheca, così i file non si mescolano fra loro né con il
         // resto dei download.
         request.setDestinationInExternalPublicDir(
-                Environment.DIRECTORY_DOWNLOADS, directory + "/" + safe(name));
-        manager.enqueue(request);
+                DownloadLocation.publicRoot(directory), DownloadLocation.relativePath(directory) + "/" + safe(name));
+        return manager.enqueue(request);
     }
 
     private static String extensionOf(String url) {
@@ -568,8 +460,7 @@ final class BoardDownloadHandler {
     private static boolean alreadyDownloaded(String directory, String name) {
         try {
             File destination = new File(
-                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-                    directory + "/" + safe(name));
+                    DownloadLocation.directory(directory), safe(name));
             return destination.exists();
         } catch (Throwable t) {
             // Non potendo controllare, si scarica: un doppione è meno grave di un pin mancante.

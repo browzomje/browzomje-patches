@@ -19,6 +19,8 @@ import java.util.List;
 import java.util.Map;
 
 class ScheduleTest {
+    static class BoardDownloadQueue {static void resume(Context c){}}
+    static class DownloadMonitor {static void resume(Context c){}}
     static final int JOB_ID = 123;
     static final Map<String, Runnable> CALLBACKS = new java.util.HashMap<>();
     static final java.util.Queue<Runnable> work = new java.util.ArrayDeque<>();
