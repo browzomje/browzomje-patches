@@ -26,7 +26,7 @@
   "download_failed": "Descărcarea a eșuat.",
   "download_folder_default": "Folosește implicit",
   "download_folder_failed": "Dosarul nu a putut fi salvat.",
-  "download_folder_hint": "Dosar în Download pentru imagini și videoclipuri directe. Gol păstrează căile implicite. Fișierele existente rămân pe loc.",
+  "download_folder_hint": "Dosar în Download / Pictures / DCIM pentru imagini și videoclipuri directe. Gol păstrează căile implicite. Fișierele existente rămân pe loc.",
   "download_folder_invalid": "Introduceți un dosar relativ valid, fără dosare ascunse sau referințe la dosarul părinte.",
   "download_folder_title": "Dosar de descărcare",
   "download_image_label": "Descărcare",

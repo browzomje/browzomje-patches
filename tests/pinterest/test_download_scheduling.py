@@ -175,7 +175,7 @@ with tempfile.TemporaryDirectory() as work:
     environment=Path(work)/"Environment.java"
     environment.write_text('package android.os;public class Environment {public static final String DIRECTORY_DOWNLOADS="Download";public static java.io.File getExternalStoragePublicDirectory(String d){return new java.io.File(d);}}')
     store=Path(work)/"MorpheSettingsStore.java"
-    store.write_text('package app.browzomje.extension.pinterest;class MorpheSettingsStore {static String folder="";static String downloadFolder(){return folder;}}')
+    store.write_text('package app.browzomje.extension.pinterest;class MorpheSettingsStore {static String folder="";static String downloadFolder(){return folder;}static String normalizeDownloadFolder(String value){return value;}}')
     location=source.with_name("DownloadLocation.java")
     subprocess.run(["javac","-d",work,str(java),str(environment),str(store),str(location)],check=True)
     subprocess.run(["java","-cp",work,"app.browzomje.extension.pinterest.ScheduleTest"], check=True, timeout=20)

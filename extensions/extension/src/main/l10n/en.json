@@ -26,7 +26,7 @@
   "download_failed": "Download failed.",
   "download_folder_default": "Use default",
   "download_folder_failed": "Could not save the folder.",
-  "download_folder_hint": "Folder inside Download for images and direct videos. Empty keeps defaults. Existing files stay in place.",
+  "download_folder_hint": "Folder inside Download / Pictures / DCIM for images and direct videos. Empty keeps defaults. Existing files stay in place.",
   "download_folder_invalid": "Enter a valid relative folder without hidden folders or parent traversal.",
   "download_folder_title": "Download folder",
   "download_image_label": "Download",

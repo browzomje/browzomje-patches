@@ -26,7 +26,7 @@
   "download_failed": "Unduh gagal.",
   "download_folder_default": "Gunakan bawaan",
   "download_folder_failed": "Tidak dapat menyimpan folder.",
-  "download_folder_hint": "Folder di dalam Download untuk gambar dan video langsung. Kosong mempertahankan jalur bawaan. File yang ada tetap di tempatnya.",
+  "download_folder_hint": "Folder di dalam Download / Pictures / DCIM untuk gambar dan video langsung. Kosong mempertahankan jalur bawaan. File yang ada tetap di tempatnya.",
   "download_folder_invalid": "Masukkan folder relatif yang valid tanpa folder tersembunyi atau rujukan ke folder induk.",
   "download_folder_title": "Folder unduhan",
   "download_image_label": "Unduh",

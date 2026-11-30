@@ -26,7 +26,7 @@
   "download_failed": "Nedladdningen misslyckades.",
   "download_folder_default": "Använd standard",
   "download_folder_failed": "Det gick inte att spara mappen.",
-  "download_folder_hint": "Mapp i Download för bilder och direkta videor. Tomt fält behåller standardsökvägarna. Befintliga filer ligger kvar.",
+  "download_folder_hint": "Mapp i Download / Pictures / DCIM för bilder och direkta videor. Tomt fält behåller standardsökvägarna. Befintliga filer ligger kvar.",
   "download_folder_invalid": "Ange en giltig relativ mapp utan dolda mappar eller hänvisningar till överordnade mappar.",
   "download_folder_title": "Nedladdningsmapp",
   "download_image_label": "Ladda ner",

@@ -83,10 +83,14 @@ public class FolderStorageInstrumentation extends Instrumentation {
    MorpheSettingsStore.setDownloadFolder("FolderFixture/Pins");
    image(resolver,"Download/FolderFixture/Pins");
    check(DownloadLocation.videoPath("fixture.mp4").equals("FolderFixture/Pins/fixture.mp4"),"direct video route");
+   MorpheSettingsStore.setDownloadFolder(DownloadLocation.fromDocumentId("primary:Pictures/FolderFixture/Pins"));
+   image(resolver,"Pictures/FolderFixture/Pins");
+   MorpheSettingsStore.setDownloadFolder(DownloadLocation.fromDocumentId("primary:DCIM/FolderFixture/Pins"));
+   image(resolver,"DCIM/FolderFixture/Pins");
    MorpheSettingsStore.setDownloadFolder("");
    check(DownloadLocation.videoPath("fixture.mp4").equals("fixture.mp4"),"default video path restored");
    image(resolver,"Download/Pinterest/Pins");
-   report.putString("stream","\\nPASS native Android storage: default/custom/reset paths, image bytes and metadata\\n");
+   report.putString("stream","\\nPASS native Android storage: Download/Pictures/DCIM/default/reset paths, image bytes and metadata\\n");
    result=Activity.RESULT_OK;
   } catch(Throwable error) {
    report.putString("stream","\\nFAIL native Android storage: "+error+"\\n");
@@ -145,7 +149,7 @@ try:
                   PACKAGE + '/app.browzomje.extension.pinterest.FolderStorageInstrumentation'])
     if 'PASS native Android storage:' not in result:
         raise RuntimeError(f'Android storage assertions failed; details retained in {log}')
-    print('PASS Android API', sdk_level, 'MediaStore default/custom/reset paths, image bytes and metadata')
+    print('PASS Android API', sdk_level, 'MediaStore Download/Pictures/DCIM/default/reset paths, image bytes and metadata')
 finally:
     if installed:
         run([*adb, 'uninstall', '--user', '0', PACKAGE])

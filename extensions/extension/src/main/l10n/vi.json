@@ -26,7 +26,7 @@
   "download_failed": "Tải về thất bại.",
   "download_folder_default": "Dùng mặc định",
   "download_folder_failed": "Không thể lưu thư mục.",
-  "download_folder_hint": "Thư mục trong Download cho ảnh và video trực tiếp. Để trống để giữ đường dẫn mặc định. Tệp hiện có giữ nguyên vị trí.",
+  "download_folder_hint": "Thư mục trong Download / Pictures / DCIM cho ảnh và video trực tiếp. Để trống để giữ đường dẫn mặc định. Tệp hiện có giữ nguyên vị trí.",
   "download_folder_invalid": "Nhập thư mục tương đối hợp lệ, không có thư mục ẩn hoặc tham chiếu đến thư mục cha.",
   "download_folder_title": "Thư mục tải xuống",
   "download_image_label": "Tải về",

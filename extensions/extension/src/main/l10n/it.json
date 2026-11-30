@@ -26,7 +26,7 @@
   "download_failed": "Download non riuscito.",
   "download_folder_default": "Usa predefinito",
   "download_folder_failed": "Impossibile salvare la cartella.",
-  "download_folder_hint": "Cartella dentro Download per immagini e video diretti. Vuoto mantiene i percorsi predefiniti. I file esistenti restano dove sono.",
+  "download_folder_hint": "Cartella dentro Download / Pictures / DCIM per immagini e video diretti. Vuoto mantiene i percorsi predefiniti. I file esistenti restano dove sono.",
   "download_folder_invalid": "Inserisci una cartella relativa valida, senza cartelle nascoste o risalite.",
   "download_folder_title": "Cartella download",
   "download_image_label": "Scarica",

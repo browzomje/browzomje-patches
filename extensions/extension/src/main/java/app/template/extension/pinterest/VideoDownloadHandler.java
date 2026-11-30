@@ -301,8 +301,9 @@ class VideoDownloadHandler {
             request.setMimeType("video/mp4");
             request.setNotificationVisibility(
                 android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            String destination = DownloadLocation.videoPath(fileName);
             request.setDestinationInExternalPublicDir(
-                android.os.Environment.DIRECTORY_DOWNLOADS, DownloadLocation.videoPath(fileName));
+                DownloadLocation.publicRoot(destination), DownloadLocation.relativePath(destination));
             request.setAllowedOverMetered(true);
             request.setAllowedOverRoaming(true);
             request.addRequestHeader(

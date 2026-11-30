@@ -26,7 +26,7 @@
   "download_failed": "下載失敗。",
   "download_folder_default": "使用預設值",
   "download_folder_failed": "無法儲存資料夾。",
-  "download_folder_hint": "用於圖片和直接下載影片的 Download 子資料夾。留空可保留預設路徑。現有檔案不會移動。",
+  "download_folder_hint": "用於圖片和直接下載影片的 Download / Pictures / DCIM 子資料夾。留空可保留預設路徑。現有檔案不會移動。",
   "download_folder_invalid": "請輸入有效的相對資料夾，不含隱藏資料夾或上層目錄參照。",
   "download_folder_title": "下載資料夾",
   "download_image_label": "下載",

@@ -123,7 +123,16 @@ public final class MorpheSettingsStore {
         if (path.startsWith("/") || path.endsWith("/") || path.contains("\\")
                 || path.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 200)
             throw new IllegalArgumentException("Invalid download folder");
-        for (String segment : path.split("/", -1)) {
+        String checked = path;
+        if (path.startsWith("primary:")) {
+            int slash = path.indexOf('/');
+            String root = slash < 0 ? path.substring(8) : path.substring(8, slash);
+            if (!root.equals("Download") && !root.equals("Pictures") && !root.equals("DCIM"))
+                throw new IllegalArgumentException("Unsupported public directory");
+            checked = slash < 0 ? "" : path.substring(slash + 1);
+            if (checked.isEmpty()) return path;
+        }
+        for (String segment : checked.split("/", -1)) {
             if (segment.isEmpty() || segment.startsWith(".")
                     || !segment.equals(segment.trim()) || segment.matches("(?s).*[:*?\"<>|\\p{Cntrl}].*"))
                 throw new IllegalArgumentException("Invalid download folder");

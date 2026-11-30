@@ -26,7 +26,7 @@
   "download_failed": "Overførslen mislykkedes.",
   "download_folder_default": "Brug standard",
   "download_folder_failed": "Mappen kunne ikke gemmes.",
-  "download_folder_hint": "Mappe i Download til billeder og direkte videoer. Tomt felt bevarer standarderne. Eksisterende filer bliver liggende.",
+  "download_folder_hint": "Mappe i Download / Pictures / DCIM til billeder og direkte videoer. Tomt felt bevarer standarderne. Eksisterende filer bliver liggende.",
   "download_folder_invalid": "Angiv en gyldig relativ mappe uden skjulte mapper eller henvisninger til overordnede mapper.",
   "download_folder_title": "Downloadmappe",
   "download_image_label": "Hent",

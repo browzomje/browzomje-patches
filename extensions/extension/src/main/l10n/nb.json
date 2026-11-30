@@ -26,7 +26,7 @@
   "download_failed": "Nedlasting mislyktes.",
   "download_folder_default": "Bruk standard",
   "download_folder_failed": "Kunne ikke lagre mappen.",
-  "download_folder_hint": "Mappe under Download for bilder og direkte videoer. Tomt felt beholder standardbanene. Eksisterende filer blir liggende.",
+  "download_folder_hint": "Mappe under Download / Pictures / DCIM for bilder og direkte videoer. Tomt felt beholder standardbanene. Eksisterende filer blir liggende.",
   "download_folder_invalid": "Skriv inn en gyldig relativ mappe uten skjulte mapper eller referanser til overordnet mappe.",
   "download_folder_title": "Nedlastingsmappe",
   "download_image_label": "Last ned",

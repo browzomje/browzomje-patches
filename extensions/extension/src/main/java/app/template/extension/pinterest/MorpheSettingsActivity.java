@@ -181,7 +181,7 @@ public final class MorpheSettingsActivity extends Activity {
                 MorpheSettingsStore.effective(MorpheSettingsStore.KEY_HIGH_QUALITY_IMAGES));
 
         addSettingsAction(root, MorpheStrings.get("download_folder_title"),
-                android.os.Environment.DIRECTORY_DOWNLOADS + "/" + DownloadLocation.imageDirectory(),
+                DownloadLocation.displayPath(DownloadLocation.imageDirectory()),
                 this::showDownloadFolder);
         addSettingsAction(root, MorpheStrings.get("image_download_history"), null, this::showImageDownloadHistory);
 
@@ -828,8 +828,9 @@ public final class MorpheSettingsActivity extends Activity {
         input.setInputType(android.text.InputType.TYPE_CLASS_TEXT
                 | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(200)});
-        input.setText(MorpheSettingsStore.downloadFolder());
-        input.setHint("Pinterest/Pins");
+        input.setTag(MorpheSettingsStore.downloadFolder());
+        input.setText(DownloadLocation.inputText(MorpheSettingsStore.downloadFolder()));
+        input.setHint("Download/Pinterest/Pins");
         input.setTextColor(TEXT_PRIMARY);
         input.setHintTextColor(TEXT_SECONDARY);
         input.setTypeface(fontRegular != null ? fontRegular : Typeface.DEFAULT);
@@ -849,7 +850,16 @@ public final class MorpheSettingsActivity extends Activity {
             if (current.isEmpty()) {
                 current = DownloadLocation.imageDirectory();
             }
-            String docId = current.isEmpty() ? "primary:Download" : "primary:Download/" + current;
+            String selected;
+            try {
+                String previous = (String) input.getTag();
+                selected = current.equals(DownloadLocation.inputText(previous))
+                        ? previous : DownloadLocation.fromInput(current);
+            } catch (IllegalArgumentException invalid) {
+                input.setError(MorpheStrings.get("download_folder_invalid"));
+                return;
+            }
+            String docId = "primary:" + DownloadLocation.displayPath(selected);
             intent.putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI,
                     android.provider.DocumentsContract.buildDocumentUri(
                             "com.android.externalstorage.documents", docId));
@@ -857,7 +867,10 @@ public final class MorpheSettingsActivity extends Activity {
         });
         Runnable save = () -> {
             try {
-                MorpheSettingsStore.setDownloadFolder(input.getText().toString());
+                String entered = input.getText().toString();
+                String previous = (String) input.getTag();
+                MorpheSettingsStore.setDownloadFolder(entered.equals(DownloadLocation.inputText(previous))
+                        ? previous : DownloadLocation.fromInput(entered));
                 dialog.dismiss();
                 recreate();
             } catch (IllegalArgumentException invalid) {
@@ -1284,22 +1297,21 @@ public final class MorpheSettingsActivity extends Activity {
     }
 
     private void finishDownloadFolderPick(Uri uri) {
-        String docId = android.provider.DocumentsContract.getTreeDocumentId(uri);
-        String relative = null;
-        if ("primary:Download".equalsIgnoreCase(docId) || "primary:Downloads".equalsIgnoreCase(docId)) {
-            relative = "";
-        } else if (docId != null && docId.regionMatches(true, 0, "primary:Download/", 0, 17)) {
-            relative = docId.substring(17);
-        } else if (docId != null && docId.regionMatches(true, 0, "primary:Downloads/", 0, 18)) {
-            relative = docId.substring(18);
-        }
-        if (relative == null) {
+        String relative;
+        try {
+            if (!"com.android.externalstorage.documents".equals(uri.getAuthority()))
+                throw new IllegalArgumentException("Unsupported folder provider");
+            relative = DownloadLocation.fromDocumentId(
+                    android.provider.DocumentsContract.getTreeDocumentId(uri));
+        } catch (IllegalArgumentException invalid) {
             Toast.makeText(this, MorpheStrings.get("download_folder_invalid"), Toast.LENGTH_SHORT).show();
             return;
         }
         if (pendingDownloadFolderInput != null) {
-            pendingDownloadFolderInput.setText(relative);
-            pendingDownloadFolderInput.setSelection(relative.length());
+            pendingDownloadFolderInput.setTag(relative);
+            String text = DownloadLocation.inputText(relative);
+            pendingDownloadFolderInput.setText(text);
+            pendingDownloadFolderInput.setSelection(text.length());
         }
     }
 

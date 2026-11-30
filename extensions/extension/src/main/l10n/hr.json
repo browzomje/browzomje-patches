@@ -26,7 +26,7 @@
   "download_failed": "Preuzimanje nije uspjelo.",
   "download_folder_default": "Koristi zadano",
   "download_folder_failed": "Mapu nije moguće spremiti.",
-  "download_folder_hint": "Mapa unutar Download za slike i izravne videozapise. Prazno zadržava zadane putanje. Postojeće datoteke ostaju na mjestu.",
+  "download_folder_hint": "Mapa unutar Download / Pictures / DCIM za slike i izravne videozapise. Prazno zadržava zadane putanje. Postojeće datoteke ostaju na mjestu.",
   "download_folder_invalid": "Unesite valjanu relativnu mapu bez skrivenih mapa ili upućivanja na nadređenu mapu.",
   "download_folder_title": "Mapa preuzimanja",
   "download_image_label": "Preuzimanje",

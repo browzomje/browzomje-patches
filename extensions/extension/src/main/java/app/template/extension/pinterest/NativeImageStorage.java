@@ -22,9 +22,11 @@ public final class NativeImageStorage {
             // The Images collection rejects Download as a top-level directory.
             // Copy the values so native retry/cleanup state is never changed in place.
             values = new ContentValues(values);
+            String destination = DownloadLocation.imageDirectory();
             values.put(MediaStore.MediaColumns.RELATIVE_PATH,
-                    Environment.DIRECTORY_DOWNLOADS + "/" + DownloadLocation.imageDirectory());
-            collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
+                    DownloadLocation.displayPath(destination));
+            collection = DownloadLocation.publicRoot(destination).equals(Environment.DIRECTORY_DOWNLOADS)
+                    ? MediaStore.Downloads.EXTERNAL_CONTENT_URI : MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
         }
         return resolver.insert(collection, values);
     }

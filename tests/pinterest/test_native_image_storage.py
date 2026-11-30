@@ -25,6 +25,7 @@ public class ContentResolver {
     'android/provider/MediaStore.java': '''package android.provider;
 public class MediaStore {
  public static class MediaColumns { public static final String RELATIVE_PATH="relative_path"; }
+ public static class Images { public static class Media { public static final android.net.Uri EXTERNAL_CONTENT_URI=new android.net.Uri("images"); } }
  public static class Downloads { public static final android.net.Uri EXTERNAL_CONTENT_URI=new android.net.Uri("downloads"); }
 }''',
     'app/browzomje/extension/pinterest/MorpheSettingsStore.java': 'package app.browzomje.extension.pinterest;public class MorpheSettingsStore {public static String folder="";static String downloadFolder(){return folder;}static String normalizeDownloadFolder(String value){return value;}}',
@@ -50,6 +51,10 @@ class StorageTest {
   ContentValues custom=new ContentValues();custom.put("relative_path","Pictures/100PINT/Pins");
   NativeImageStorage.insert(resolver,images,custom);
   check(resolver.values.get("relative_path").equals("Download/My albums/Pins"),"native fallback uses the selected folder");
+  app.browzomje.extension.pinterest.MorpheSettingsStore.folder="primary:Pictures/100PINT/Pins";
+  NativeImageStorage.insert(resolver,images,custom);
+  check(resolver.values.get("relative_path").equals("Pictures/100PINT/Pins"),"Pictures path has no Download prefix");
+  check(resolver.collection.value().equals("images"),"Pictures uses Images collection");
   app.browzomje.extension.pinterest.MorpheSettingsStore.folder="";
   for(String path:new String[]{"Pictures/Other","Pictures/100PINT/Pins/Other","Download/Pinterest/Pins","Pictures/100PINT/Pins-copy"}) {
    ContentValues values=new ContentValues();values.put("relative_path",path);

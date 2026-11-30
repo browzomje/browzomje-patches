@@ -1,6 +1,6 @@
 # Download folders
 
-Morphe settings → Downloads → Download folder optionally chooses a folder inside the public `Download` directory. Enter a relative path, for example `My Pins`, to save individual images and direct videos in `Download/My Pins`. Board downloads keep a subfolder for each board. External video download apps use their own destination settings.
+Morphe settings → Downloads → Download folder chooses a folder in public `Download`, `Pictures` or `DCIM` on primary storage. Select it with the folder picker or enter a path such as `Pictures/My Pins`. Relative paths such as `My Pins` retain their original meaning, `Download/My Pins`. Older saved preferences retain their destinations. Other storage volumes and document providers are currently unsupported. Board downloads keep a subfolder for each board. External video download apps use their own destination settings.
 
 An empty value or **Use default** restores the established paths:
 
@@ -32,3 +32,5 @@ python3 tests/pinterest/android_download_location_smoke.py --serial DEVICE --sdk
 ```
 
 It builds a separate fixture app from the production routing code, inserts tiny owned images, checks their actual MediaStore paths and contents, and removes its rows and test package. It does not access Pinterest accounts or existing media. Use `--adb-server-port` when testing through a separate ADB server. All generated files remain in the ignored build directory.
+
+The folder picker preserves the selected public root. Pictures and DCIM native images use the Images collection; Download images use the Downloads collection. Both queued downloads and completion messages retain the request’s captured root after settings change. Existing files are never moved.

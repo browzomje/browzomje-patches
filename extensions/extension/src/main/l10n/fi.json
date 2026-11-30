@@ -26,7 +26,7 @@
   "download_failed": "Lataus epäonnistui.",
   "download_folder_default": "Käytä oletusta",
   "download_folder_failed": "Kansiota ei voitu tallentaa.",
-  "download_folder_hint": "Download-kansion alikansio kuville ja suorille videoille. Tyhjä säilyttää oletuspolut. Nykyiset tiedostot pysyvät paikoillaan.",
+  "download_folder_hint": "Download / Pictures / DCIM-kansion alikansio kuville ja suorille videoille. Tyhjä säilyttää oletuspolut. Nykyiset tiedostot pysyvät paikoillaan.",
   "download_folder_invalid": "Anna kelvollinen suhteellinen kansio ilman piilokansioita tai viittauksia yläkansioon.",
   "download_folder_title": "Latauskansio",
   "download_image_label": "Lataa",

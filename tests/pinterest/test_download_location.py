@@ -48,6 +48,25 @@ class LocationTest {
    catch(IllegalArgumentException expected){}
    check(MorpheSettingsStore.downloadFolder().equals("Other/Pins"),"invalid input preserves selection");
   }
+  check(DownloadLocation.fromInput("Pictures/100PINT/Pins").equals("primary:Pictures/100PINT/Pins"),"typed public path");
+  check(DownloadLocation.fromInput("Download/My Pins").equals("primary:Download/My Pins"),"typed Download root");
+  check(DownloadLocation.fromInput("My Pins").equals("My Pins"),"typed relative path retains old meaning");
+  check(DownloadLocation.inputText("primary:Pictures/100PINT/Pins").equals("Pictures/100PINT/Pins"),"UI hides storage encoding");
+  String picked = DownloadLocation.fromDocumentId("primary:Pictures/100PINT/Pins");
+  MorpheSettingsStore.setDownloadFolder(picked);
+  check(DownloadLocation.displayPath(DownloadLocation.imageDirectory()).equals("Pictures/100PINT/Pins"),"picker retains Pictures root");
+  check(DownloadLocation.publicRoot(DownloadLocation.videoPath("fixture.mp4")).equals("Pictures"),"video public root");
+  check(DownloadLocation.relativePath(DownloadLocation.videoPath("fixture.mp4")).equals("100PINT/Pins/fixture.mp4"),"video relative path");
+  check(DownloadLocation.directory(DownloadLocation.imageDirectory()).equals(new java.io.File("public/Pictures/100PINT/Pins")),"queue filesystem root");
+  check(DownloadLocation.legacyDirectory(original).equals(new java.io.File("public/Pictures/100PINT/Pins")),"legacy Pictures root");
+  check(DownloadLocation.queuedDirectory(picked,"Pins").equals(picked),"qualified queue snapshot retained");
+  check(DownloadLocation.boardDirectory("Board").equals(picked+"/Board"),"qualified board child");
+  check(DownloadLocation.fromDocumentId("primary:Downloads/Test").equals("primary:Download/Test"),"Downloads alias");
+  check(DownloadLocation.displayPath(DownloadLocation.fromDocumentId("primary:Pictures")).equals("Pictures"),"public Pictures root");
+  for(String invalid:new String[]{"secondary:Pictures/Test","primary:Android/data","primary:Pictures/../outside","primary:Pictures/.hidden","primary:Pictures//Test"}) {
+   try {DownloadLocation.fromDocumentId(invalid);throw new AssertionError("accepted unsafe picker result");}
+   catch(IllegalArgumentException expected){}
+  }
   MorpheSettingsStore.setDownloadFolder("相片/Été 2026");
   check(DownloadLocation.imageDirectory().equals("相片/Été 2026"),"Unicode and spaces supported");
   MorpheSettingsStore.setDownloadFolder("");

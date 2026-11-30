@@ -26,7 +26,7 @@
   "download_failed": "Ang pag-download ay nabigo.",
   "download_folder_default": "Gamitin ang default",
   "download_folder_failed": "Hindi ma-save ang folder.",
-  "download_folder_hint": "Folder sa loob ng Download para sa mga larawan at direktang video. Panatilihing blangko para sa default. Hindi ililipat ang mga kasalukuyang file.",
+  "download_folder_hint": "Folder sa loob ng Download / Pictures / DCIM para sa mga larawan at direktang video. Panatilihing blangko para sa default. Hindi ililipat ang mga kasalukuyang file.",
   "download_folder_invalid": "Maglagay ng wastong relatibong folder na walang nakatagong folder o pagbalik sa parent folder.",
   "download_folder_title": "Folder ng download",
   "download_image_label": "I-download",

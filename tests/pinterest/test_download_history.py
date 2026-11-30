@@ -7,12 +7,16 @@ import tempfile
 
 source = (Path(__file__).resolve().parents[2] /
           "extensions/extension/src/main/java/app/template/extension/pinterest/PinDownloadQueue.java").read_text()
-history = source[source.index("    static final class HistoryEntry"):source.index("    private static boolean reserved")]
+history = source[source.index("    static final class HistoryEntry"):source.index("    private static String safe")]
 fixture = """
 import java.util.*;
 import org.json.JSONObject;
 
 class DownloadHistoryTest {
+    static class DownloadLocation {
+        static String queuedDirectory(String snapshot,String folder) { return snapshot == null || snapshot.isEmpty() ? "Pinterest/"+folder : snapshot; }
+        static String displayPath(String directory) { return directory.startsWith("primary:") ? directory.substring(8) : "Download/"+directory; }
+    }
     static class Context {
         final SharedPreferences store = new SharedPreferences();
         boolean scheduled;
@@ -49,6 +53,11 @@ class DownloadHistoryTest {
     }
     public static void main(String[] args) throws Exception {
         Context context = new Context();
+        context.store.values.put("task_reserved", task().put("directory", "Pinterest/Pins").put("filename", "fixture.jpg").toString());
+        check(reserved(context,"primary:Download/Pinterest/Pins","fixture.jpg"),"qualified Download selection respects old queued reservations");
+        check(!reserved(context,"primary:Pictures/Pinterest/Pins","fixture.jpg"),"different public roots do not reserve each other");
+        check(!reserved(context,"primary:Download/Pinterest/Pins","other.jpg"),"different filenames remain available");
+        context.store.values.clear();
         context.store.values.put("task_one", task().toString());
         check(history(context).get(0).pending(), "legacy task remains visible");
         finish(context, "task_one", task(), false);

@@ -26,7 +26,7 @@
   "download_failed": "Pobieranie nie powiodło się.",
   "download_folder_default": "Użyj domyślnego",
   "download_folder_failed": "Nie udało się zapisać folderu.",
-  "download_folder_hint": "Folder w Download na obrazy i bezpośrednie filmy. Puste pole zachowuje domyślne ścieżki. Istniejące pliki pozostają na miejscu.",
+  "download_folder_hint": "Folder w Download / Pictures / DCIM na obrazy i bezpośrednie filmy. Puste pole zachowuje domyślne ścieżki. Istniejące pliki pozostają na miejscu.",
   "download_folder_invalid": "Wpisz poprawny folder względny bez ukrytych folderów i odwołań do folderu nadrzędnego.",
   "download_folder_title": "Folder pobierania",
   "download_image_label": "Pobierz",

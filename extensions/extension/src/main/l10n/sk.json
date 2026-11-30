@@ -26,7 +26,7 @@
   "download_failed": "Sťahovanie zlyhalo.",
   "download_folder_default": "Použiť predvolené",
   "download_folder_failed": "Priečinok sa nepodarilo uložiť.",
-  "download_folder_hint": "Priečinok v Download pre obrázky a priame videá. Prázdne pole zachová predvolené cesty. Existujúce súbory zostanú na mieste.",
+  "download_folder_hint": "Priečinok v Download / Pictures / DCIM pre obrázky a priame videá. Prázdne pole zachová predvolené cesty. Existujúce súbory zostanú na mieste.",
   "download_folder_invalid": "Zadajte platný relatívny priečinok bez skrytých priečinkov a odkazov na nadradený priečinok.",
   "download_folder_title": "Priečinok sťahovania",
   "download_image_label": "Stiahnuť",

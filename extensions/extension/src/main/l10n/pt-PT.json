@@ -26,7 +26,7 @@
   "download_failed": "Não foi possível descarregar.",
   "download_folder_default": "Usar predefinição",
   "download_folder_failed": "Não foi possível guardar a pasta.",
-  "download_folder_hint": "Pasta dentro de Download para imagens e vídeos diretos. Vazio mantém os caminhos predefinidos. Os ficheiros existentes não serão movidos.",
+  "download_folder_hint": "Pasta dentro de Download / Pictures / DCIM para imagens e vídeos diretos. Vazio mantém os caminhos predefinidos. Os ficheiros existentes não serão movidos.",
   "download_folder_invalid": "Introduza uma pasta relativa válida, sem pastas ocultas ou referências à pasta superior.",
   "download_folder_title": "Pasta de transferências",
   "download_image_label": "Descarregar",

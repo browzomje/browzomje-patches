@@ -52,8 +52,42 @@ class CheckRegressionDex {
         for(var f:types.get(owner).getFields()) if(f.getName().equals(name) && (descriptor==null||f.getType().equals(descriptor))) return;
         throw new AssertionError("runtime field " + owner + name);
     }
+    static void storage(Map<String,ClassDef> before, Map<String,ClassDef> after) {
+        String nativeInsert="Landroid/content/ContentResolver;->insert(Landroid/net/Uri;Landroid/content/ContentValues;)Landroid/net/Uri;";
+        int storageHooks=0;
+        for(var type:after.values()) {if(type.getType().startsWith(EXT))continue;for(var m:type.getMethods()) {var code=code(m);for(int n=0;n<code.size();n++)if(ref(code.get(n)).startsWith(EXT+"NativeImageStorage;->insert")) {
+            storageHooks++;var old=code(method(before,type.getType(),m.getName(),m.getParameterTypes().toString()));
+            check(old.size()==code.size()&&ref(old.get(n)).equals(nativeInsert),"native insert replaced in place");
+            var a=(FiveRegisterInstruction)old.get(n);var b=(FiveRegisterInstruction)code.get(n);
+            check(a.getRegisterC()==b.getRegisterC()&&a.getRegisterD()==b.getRegisterD()&&a.getRegisterE()==b.getRegisterE(),"native insert values preserved");
+            for(int j=0;j<old.size();j++) if(j!=n)check(shape(old.get(j)).equals(shape(code.get(j))),"native writer callbacks and surrounding code preserved");
+        }}}
+        check(storageHooks==1,"one required native image destination hook");
+        int legacyHooks=0;
+        for(var type:after.values()) {if(type.getType().startsWith(EXT))continue;for(var m:type.getMethods()) {
+            var instructions=code(m);
+            for(int n=0;n<instructions.size();n++)if(ref(instructions.get(n)).startsWith(EXT+"NativeImageStorage;->legacyDirectory")) {
+                legacyHooks++;
+                check(n>0&&ref(instructions.get(n-1)).equals("Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V"),"legacy hook follows the native directory constructor");
+                var ctor=(FiveRegisterInstruction)instructions.get(n-1);
+                var hook=(RegisterRangeInstruction)instructions.get(n);
+                check(hook.getRegisterCount()==1&&hook.getStartRegister()==ctor.getRegisterC(),"legacy native File receiver preserved");
+                check(instructions.get(n+1).getOpcode()==Opcode.MOVE_RESULT_OBJECT&&((OneRegisterInstruction)instructions.get(n+1)).getRegisterA()==ctor.getRegisterC(),"legacy directory result retained");
+                var starts=new HashSet<Integer>();int pc=0;
+                for(var i:instructions){starts.add(pc);pc+=i.getCodeUnits();}
+                pc=0;for(var i:instructions){if(i instanceof OffsetInstruction branch)check(starts.contains(pc+branch.getCodeOffset()),"legacy branch reaches an instruction boundary");pc+=i.getCodeUnits();}
+            }
+        }}
+        check(legacyHooks==1,"one required legacy image destination hook");
+    }
+
     public static void main(String[] args) throws Exception {
         var before = read(args[0]); var after = read(args[1]); boolean modern = args[2].equals("14.45.0");
+        if (args.length > 3 && args[3].equals("--storage-only")) {
+            storage(before, after);
+            System.out.println("PASS native image storage hooks, arguments, callbacks and branch boundaries");
+            return;
+        }
         String pin = modern ? "Lcom/pinterest/api/model/uu;" : "Lcom/pinterest/api/model/pe;";
         String binder = modern ? "Leg1/e1;" : "Lmd1/a1;";
         String config = modern ? "Lia3/s0;" : "Le33/u0;";
@@ -92,32 +126,7 @@ class CheckRegressionDex {
         var saved=code(method(after,config,"<init>",null));
         int gate=-1; for(int n=0;n<saved.size();n++) if(ref(saved.get(n)).startsWith(EXT+"SavedPinMenu;->canRepin"))gate=n;
         check(gate>=0&&saved.get(gate-1).getOpcode()==Opcode.IGET_BOOLEAN&&saved.get(gate+1).getOpcode()==Opcode.MOVE_RESULT&&saved.get(gate+2).getOpcode()==Opcode.IPUT_BOOLEAN,"saved menu branch-free capability transformation");
-        String nativeInsert="Landroid/content/ContentResolver;->insert(Landroid/net/Uri;Landroid/content/ContentValues;)Landroid/net/Uri;";
-        int storageHooks=0;
-        for(var type:after.values()) {if(type.getType().startsWith(EXT))continue;for(var m:type.getMethods()) {var code=code(m);for(int n=0;n<code.size();n++)if(ref(code.get(n)).startsWith(EXT+"NativeImageStorage;->insert")) {
-            storageHooks++;var old=code(method(before,type.getType(),m.getName(),m.getParameterTypes().toString()));
-            check(old.size()==code.size()&&ref(old.get(n)).equals(nativeInsert),"native insert replaced in place");
-            var a=(FiveRegisterInstruction)old.get(n);var b=(FiveRegisterInstruction)code.get(n);
-            check(a.getRegisterC()==b.getRegisterC()&&a.getRegisterD()==b.getRegisterD()&&a.getRegisterE()==b.getRegisterE(),"native insert values preserved");
-            for(int j=0;j<old.size();j++) if(j!=n)check(shape(old.get(j)).equals(shape(code.get(j))),"native writer callbacks and surrounding code preserved");
-        }}}
-        check(storageHooks==1,"one required native image destination hook");
-        int legacyHooks=0;
-        for(var type:after.values()) {if(type.getType().startsWith(EXT))continue;for(var m:type.getMethods()) {
-            var instructions=code(m);
-            for(int n=0;n<instructions.size();n++)if(ref(instructions.get(n)).startsWith(EXT+"NativeImageStorage;->legacyDirectory")) {
-                legacyHooks++;
-                check(n>0&&ref(instructions.get(n-1)).equals("Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V"),"legacy hook follows the native directory constructor");
-                var ctor=(FiveRegisterInstruction)instructions.get(n-1);
-                var hook=(RegisterRangeInstruction)instructions.get(n);
-                check(hook.getRegisterCount()==1&&hook.getStartRegister()==ctor.getRegisterC(),"legacy native File receiver preserved");
-                check(instructions.get(n+1).getOpcode()==Opcode.MOVE_RESULT_OBJECT&&((OneRegisterInstruction)instructions.get(n+1)).getRegisterA()==ctor.getRegisterC(),"legacy directory result retained");
-                var starts=new HashSet<Integer>();int pc=0;
-                for(var i:instructions){starts.add(pc);pc+=i.getCodeUnits();}
-                pc=0;for(var i:instructions){if(i instanceof OffsetInstruction branch)check(starts.contains(pc+branch.getCodeOffset()),"legacy branch reaches an instruction boundary");pc+=i.getCodeUnits();}
-            }
-        }}
-        check(legacyHooks==1,"one required legacy image destination hook");
+        storage(before, after);
         // Protect the entire native account operation and its coroutine state classes.
         var owners=new HashSet<String>();
         for(var type:before.values())for(var m:type.getMethods())if(m.getReturnType().equals("Z") && m.getParameterTypes().isEmpty() && code(m).stream().anyMatch(i->i instanceof ReferenceInstruction r && r.getReference() instanceof StringReference text && text.getString().equals("android_identity_account_switch_suspend")))owners.add(type.getType().substring(0,type.getType().lastIndexOf('/')+1));

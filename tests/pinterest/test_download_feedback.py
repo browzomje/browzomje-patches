@@ -7,6 +7,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'extensions/extension/src/main/java/app/template/extension/pinterest/DownloadFeedback.java'
 STUBS = {
+ 'app/browzomje/extension/pinterest/MorpheSettingsStore.java': 'package app.browzomje.extension.pinterest;class MorpheSettingsStore {static String downloadFolder(){return "";}static String normalizeDownloadFolder(String value){return value;}}',
  'android/content/res/Resources.java': '''package android.content.res;
  public class Resources {
   public int getIdentifier(String name,String type,String pkg){return name.equals("pin_image_download_success")?7:0;}
@@ -44,6 +45,7 @@ STUBS = {
  }''',
  'android/os/Environment.java': '''package android.os;public class Environment {
  public static final String DIRECTORY_DOWNLOADS="Download";
+ public static java.io.File getExternalStoragePublicDirectory(String root){return new java.io.File(root);}
  public static java.io.File getExternalStorageDirectory(){return new java.io.File("/storage/fixture");}
  }''',
  'app/browzomje/extension/pinterest/PinterestUtils.java': '''package app.browzomje.extension.pinterest;
@@ -60,6 +62,8 @@ public class FeedbackTest {
  static String last(){return PinterestReflection.messages.getLast();}
  public static void main(String[] args)throws Exception {
   check(message().equals("Image downloaded!"),"unrelated native success retained");
+  DownloadFeedback.completed(context,"pictures","primary:Pictures/100PINT/Pins",null);
+  check(last().equals("Image downloaded!<br>Pictures/100PINT/Pins"),"Pictures confirmation has actual root");
   DownloadFeedback.completed(context,"no_callback","Pinterest/Pins",null);
   check(last().equals("Image downloaded!<br>Download/Pinterest/Pins"),"no-callback completion shown");
   int count=PinterestReflection.messages.size();
@@ -121,5 +125,5 @@ with tempfile.TemporaryDirectory(prefix='pinterest-feedback-') as temp:
  files=[]
  for name,content in STUBS.items():
   path=Path(temp)/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_text(content);files.append(str(path))
- subprocess.run(['javac','-d',temp,*files,str(SOURCE)],check=True)
+ subprocess.run(['javac','-d',temp,*files,str(SOURCE), str(SOURCE.with_name('DownloadLocation.java'))],check=True)
  subprocess.run(['java','-cp',temp,'app.browzomje.extension.pinterest.FeedbackTest'],check=True)

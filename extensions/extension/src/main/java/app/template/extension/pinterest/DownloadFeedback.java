@@ -61,7 +61,7 @@ public final class DownloadFeedback {
 
     static void completed(Context context, String key, String directory, Runnable callback) {
         finishProgress(key);
-        Completion completion = new Completion(Environment.DIRECTORY_DOWNLOADS + "/" + directory);
+        Completion completion = new Completion(DownloadLocation.displayPath(directory));
         try {
             scoped(completion, () -> {
                 if (callback != null) callback.run();
