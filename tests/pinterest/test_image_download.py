@@ -7,6 +7,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 PRODUCTION = ROOT / 'extensions/extension/src/main/java/app/template/extension/pinterest/PinImageDownloader.java'
 SOURCES = {
+'app/browzomje/extension/pinterest/DownloadFeedback.java': 'package app.browzomje.extension.pinterest;class DownloadFeedback {static void started(android.content.Context c,String key){}}',
 'android/annotation/TargetApi.java': 'package android.annotation; public @interface TargetApi { int value(); }',
 'android/net/Uri.java': 'package android.net; public class Uri {}',
 'android/content/ContentValues.java': 'package android.content; public class ContentValues extends java.util.HashMap<String,Object> {}',
@@ -73,7 +74,7 @@ SOURCES.update({
  public JSONObject put(String k,Object v){values.put(k,v);return this;}public String getString(String k){return (String)values.get(k);}public int getInt(String k){return ((Number)values.get(k)).intValue();}public long optLong(String k,long d){Object v=values.get(k);return v instanceof Number?((Number)v).longValue():d;}public long getLong(String k){return ((Number)values.get(k)).longValue();}public boolean getBoolean(String k){return (Boolean)values.get(k);}
  public String toString(){String id=java.util.UUID.randomUUID().toString();objects.put(id,this);return id;}
 }""",
-'app/browzomje/extension/pinterest/PinDownloadQueue.java': """package app.browzomje.extension.pinterest;class PinDownloadQueue {static void add(android.content.Context c,String id,String source,int w,int h,String folder,boolean hq,Runnable completion){}}""",
+'app/browzomje/extension/pinterest/PinDownloadQueue.java': """package app.browzomje.extension.pinterest;class PinDownloadQueue {static String add(android.content.Context c,String id,String source,int w,int h,String folder,boolean hq,Runnable completion){return "task_fixture";}}""",
 'app/browzomje/extension/pinterest/MorpheSettingsStore.java': """package app.browzomje.extension.pinterest;class MorpheSettingsStore {static String KEY_HIGH_QUALITY_IMAGES="hq";static boolean effective(String k){return true;}}""",
 'app/browzomje/extension/pinterest/DownloaderTest.java': r'''package app.browzomje.extension.pinterest;
 import java.io.*;import java.net.*;import java.util.*;

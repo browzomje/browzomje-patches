@@ -7,7 +7,7 @@ import tempfile
 source = (Path(__file__).resolve().parents[2]
           / "extensions/extension/src/main/java/app/template/extension/pinterest/PinDownloadQueue.java")
 text = source.read_text()
-enqueue = text[text.index("    static void add("):text.index("    static void resume(")]
+enqueue = text[text.index("    static String add("):text.index("    static void resume(")]
 methods = text[text.index("    static void resume("):text.index("    static boolean drain(")]
 
 methods += text[text.index("    private static boolean hasPendingDownloads("):

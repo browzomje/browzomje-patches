@@ -38,10 +38,9 @@ public final class PinImageDownloader {
     static void queue(Context context,String id,String source,int width,int height,String folder,Runnable completion) {
         if(context==null || source==null || !source.startsWith("https://")) return;
         try {
-            PinDownloadQueue.add(context.getApplicationContext(),id,source,width,height,folder,
+            String key = PinDownloadQueue.add(context.getApplicationContext(),id,source,width,height,folder,
                     MorpheSettingsStore.effective(MorpheSettingsStore.KEY_HIGH_QUALITY_IMAGES),completion);
-            if("Pins".equals(folder)) PinterestUtils.showNativeToast(context,
-                    PinterestUtils.getString("download_image_started"));
+            if("Pins".equals(folder)) DownloadFeedback.started(context, key);
         } catch(Exception failure) {
             MorpheLog.w(MorpheLog.BOARD,"could not queue image download",failure);
             PinterestUtils.showNativeToast(context,PinterestUtils.getString("download_failed"));

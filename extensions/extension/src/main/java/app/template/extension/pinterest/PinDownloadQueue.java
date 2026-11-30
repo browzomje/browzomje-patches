@@ -29,7 +29,7 @@ final class PinDownloadQueue {
     interface Active { boolean get(); }
     private PinDownloadQueue() {}
     private static SharedPreferences prefs(Context context) { return context.getSharedPreferences("morphe_image_queue",0); }
-    static void add(Context context,String id,String source,int width,int height,String folder,boolean hq,Runnable completion) throws Exception {
+    static String add(Context context,String id,String source,int width,int height,String folder,boolean hq,Runnable completion) throws Exception {
         String key="task_"+java.util.UUID.randomUUID();
         JSONObject task=new JSONObject().put("id",id!=null && id.matches("[0-9]+")?id:"pin")
                 .put("source",source).put("width",width).put("height",height).put("folder",safe(folder))
@@ -45,6 +45,7 @@ final class PinDownloadQueue {
             INTERACTIVE.execute(() -> drain(application, () -> true, key));
         }
         MorpheLog.i(MorpheLog.BOARD,"durable image request queued");
+        return key;
     }
     static void addBoard(Context context,java.util.List<String[]> images,String folder,boolean hq) throws Exception {
         addBoard(context, images, folder, hq, MorpheSettingsStore.downloadFolder());
@@ -143,7 +144,7 @@ final class PinDownloadQueue {
                     while(new java.io.File(directory,filename).exists() || reserved(context,target,filename))
                         filename=task.getString("id")+" ("+(suffix++)+")."+selected.extension;
                     DownloadManager.Request request=new DownloadManager.Request(Uri.parse(selected.url));
-                    request.setTitle(filename).setDescription("Pinterest — "+task.getString("folder"));
+                    request.setTitle(filename).setDescription(Environment.DIRECTORY_DOWNLOADS + "/" + target);
                     request.setMimeType(selected.mime).setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE);
                     request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS,
                             target+"/"+filename);
@@ -162,7 +163,9 @@ final class PinDownloadQueue {
                 } else {
                     finish(context, key, task, false);
                     CALLBACKS.remove(key);
-                    toast(context,PinterestUtils.getString("download_failed"));
+                    if (task != null && "Pins".equals(task.optString("folder")))
+                        DownloadFeedback.failed(context, key, PinterestUtils.getString("download_failed"));
+                    else toast(context,PinterestUtils.getString("download_failed"));
                 }
                 MorpheLog.w(MorpheLog.BOARD,"image queue resolution failed (attempt "+failures+")",error);
             } finally {
@@ -217,7 +220,11 @@ final class PinDownloadQueue {
             finish(context, key, task, true);
             MorpheLog.i(MorpheLog.BOARD,"system image saved "+selected.getInt("width")+"x"+selected.getInt("height")+" "+selected.getString("ext"));
             Runnable callback=CALLBACKS.remove(key);
-            if(callback!=null) new android.os.Handler(android.os.Looper.getMainLooper()).post(callback);
+            if ("Pins".equals(task.getString("folder"))) {
+                String directory = DownloadLocation.queuedDirectory(task.optString("directory", null), task.getString("folder"));
+                new android.os.Handler(android.os.Looper.getMainLooper()).post(
+                        () -> DownloadFeedback.completed(context, key, directory, callback));
+            } else if(callback!=null) new android.os.Handler(android.os.Looper.getMainLooper()).post(callback);
             return;
         }
         manager.remove(id); // Never retain an HTML response or failed image as a successful download.
@@ -230,7 +237,9 @@ final class PinDownloadQueue {
         } else {
             finish(context, key, task, false);
             CALLBACKS.remove(key);
-            toast(context,PinterestUtils.getString("download_failed"));
+            if ("Pins".equals(task.getString("folder")))
+                DownloadFeedback.failed(context, key, PinterestUtils.getString("download_failed"));
+            else toast(context,PinterestUtils.getString("download_failed"));
         }
     }
     static final class HistoryEntry {

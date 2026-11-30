@@ -87,6 +87,7 @@ with tempfile.TemporaryDirectory(prefix='pinterest-targets-') as temp:
             'Downloader': '''
 .class public Lfixture/ImageRequest;
 .super Ljava/lang/Object;
+.field public normalSuccess:Z
 .method public constructor <init>(Ljava/lang/String;Ljava/lang/String;)V
  .registers 3
  invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -95,6 +96,22 @@ with tempfile.TemporaryDirectory(prefix='pinterest-targets-') as temp:
 .method public c(Landroid/content/Context;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;)V
  .registers 5
  sget-object v0, Lfixture/Analytics;->PIN_DOWNLOAD_BUTTON:Ljava/lang/Object;
+ return-void
+.end method
+''',
+            'ImageSuccess': '''
+.class public Lfixture/ImageSuccess;
+.super Ljava/lang/Object;
+.method public completed(Landroid/net/Uri;)V
+ .registers 4
+ const/4 v0, 0x0
+ check-cast v0, Lfixture/ImageRequest;
+ iget-boolean v1, v0, Lfixture/ImageRequest;->normalSuccess:Z
+ sget v0, Lfixture/Strings;->pin_image_download_success:I
+ if-eqz v1, :upsell
+ return-void
+ :upsell
+ invoke-static {}, Lfixture/Share;->offer()V
  return-void
 .end method
 ''',
@@ -109,6 +126,29 @@ with tempfile.TemporaryDirectory(prefix='pinterest-targets-') as temp:
  const-string v3, "Pins"
  invoke-direct {v1, v2, v3}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
  return-object v1
+.end method
+''',
+            'Writer': '''
+.class public Lfixture/ImageWriter;
+.super Ljava/lang/Object;
+.method public static save(Landroid/content/Context;Ljava/io/InputStream;Ljava/lang/String;ZLfixture/Result;)V
+ .registers 22
+ const-string v0, "100PINT%s%s"
+ return-void
+.end method
+''',
+            'Presenter': '''
+.class public Lfixture/ToastPresenter;
+.super Ljava/lang/Object;
+.method public show(Lcom/pinterest/gestalt/toast/GestaltToast;)V
+ .registers 2
+ return-void
+.end method
+.method public text(Landroid/content/res/Resources;I)Ljava/lang/String;
+ .registers 4
+ invoke-virtual {p1, p2}, Landroid/content/res/Resources;->getString(I)Ljava/lang/String;
+ move-result-object v0
+ return-object v0
 .end method
 ''',
             'Storage': '''
@@ -146,7 +186,7 @@ with tempfile.TemporaryDirectory(prefix='pinterest-targets-') as temp:
         for name in names:
             if f'Applied: {name}' not in log:
                 raise AssertionError(f'{version}: required patch not applied: {name}\n{log}')
-        for marker in ['bind profile toggle and board picker', 'bind profile toggle to legacy close-up modules', 'bind profile toggle to radial pin', 'shared saved pin long-press options', 'unify native image destination', 'configurable legacy image destination']:
+        for marker in ['bind profile toggle and board picker', 'bind profile toggle to legacy close-up modules', 'bind profile toggle to radial pin', 'shared saved pin long-press options', 'unify native image destination', 'configurable legacy image destination', 'native image completion destination', 'image success message destination', 'native image success without share upsell']:
             if marker not in log:
                 raise AssertionError(f'{version}: required hook missing: {marker}\n{log}')
         print(f'PASS {version}: production fingerprints and injections on a synthetic APK')

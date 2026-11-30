@@ -13,6 +13,8 @@ An empty value or **Use default** restores the established paths:
 
 Selecting a folder affects new requests. Already queued images and retries keep their recorded destination, including requests created before the option existed. Changing the folder or restoring the default does not move existing files. Applying the recommended preset preserves a folder selected explicitly. Settings export/import includes the folder; older backups leave it unchanged.
 
+After an individual image finishes downloading, its confirmation shows the localized success text on the first line and the destination, for example `Download/Pinterest/Pins`, on the next line. The matching in-progress message is dismissed before the success message appears. Each completed image gets a fresh confirmation, including consecutive downloads to the same folder. Image completion does not open the sharing suggestion; the explicit Share action remains available. The message uses that request's recorded folder. The system download description also includes it. Supported native image saves read the destination from the saved media entry; if Android cannot provide it, the original confirmation is retained. The displayed path is text and does not open a folder.
+
 ## Existing gallery albums
 
 Gallery labels alone cannot identify a download destination. For example, `Pictures/100PINT/Pins` and `Download/Pinterest/Pins` have the same final folder name. Older native downloads can also be under `DCIM/100PINT/Pin`. Android computes media bucket names and IDs automatically; a gallery can present these as separate albums.
