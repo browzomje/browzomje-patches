@@ -1,3 +1,9 @@
+## [1.21.4-dev.1](https://github.com/browzomje/browzomje-patches/compare/v1.21.3...v1.21.4-dev.1) (2026-11-30)
+
+### 🐛 Bug Fixes
+
+* **Pinterest:** preserve public roots in download destinations ([194b412](https://github.com/browzomje/browzomje-patches/commit/194b412bc2e5e32b6b27840a3165f591309a57eb)), closes [#73](https://github.com/browzomje/browzomje-patches/issues/73) [#77](https://github.com/browzomje/browzomje-patches/issues/77)
+
 ## [1.21.3](https://github.com/browzomje/browzomje-patches/compare/v1.21.2...v1.21.3) (2026-11-30)
 
 ### 🐛 Bug Fixes
