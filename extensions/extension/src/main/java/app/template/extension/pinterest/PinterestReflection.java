@@ -367,29 +367,40 @@ final class PinterestReflection {
      * @return false se il toast nativo non è utilizzabile: il chiamante disegna il suo.
      */
     static boolean showGestaltToast(Context context, String message, int durationMs) {
+        return showCancelableToast(context, message, durationMs) != null;
+    }
+
+    /** Show a native model and retain a cancellation handle for that model only. */
+    static Runnable showCancelableToast(Context context, String message, int durationMs) {
+        return showCancelableToast(context, message, durationMs, false);
+    }
+
+    static Runnable showCancelableToast(Context context, String message, int durationMs, boolean required) {
         String modelClassName = MorpheRuntimeNames.textToastClass;
         if (modelClassName == null || modelClassName.isEmpty()) {
             MorpheLog.w(MorpheLog.REFLECTION, "TOAST: the patch did not deliver a toast class "
                     + "(is \"Morphe runtime names\" enabled?) — drawing our own");
-            return false;
+            return null;
         }
 
         try {
             Activity activity = PinterestUtils.activityOf(context);
             if (activity == null) {
                 MorpheLog.w(MorpheLog.REFLECTION, "TOAST: no Activity — drawing our own");
-                return false;
+                return null;
             }
 
             Object model = Class.forName(modelClassName)
                     .getConstructor(String.class, int.class)
                     .newInstance(message, durationMs);
 
+            if (required && !requireToastDelivery(model)) return null;
+
             Method show = findShowToastMethod(activity.getClass(), model);
             if (show == null) {
                 MorpheLog.w(MorpheLog.REFLECTION, "TOAST: " + activity.getClass().getName()
                         + " has no " + SHOW_TOAST + "(<toast model>) — drawing our own");
-                return false;
+                return null;
             }
 
             show.setAccessible(true);
@@ -397,11 +408,92 @@ final class PinterestReflection {
             MorpheLog.i(MorpheLog.REFLECTION, "TOAST: shown with Pinterest's own toast ("
                     + modelClassName + " -> " + activity.getClass().getSimpleName() + "."
                     + show.getName() + ")");
-            return true;
+            java.lang.ref.WeakReference<Activity> owner = new java.lang.ref.WeakReference<>(activity);
+            return () -> dismissOwnedToast(owner.get(), model);
         } catch (Throwable t) {
             MorpheLog.w(MorpheLog.REFLECTION, "TOAST: native toast failed — drawing our own", t);
-            return false;
+            return null;
         }
+    }
+
+    private static void dismissOwnedToast(Activity activity, Object model) {
+        if (activity == null) return;
+        dismissOwnedToastIn(activity.getWindow().getDecorView(), model);
+    }
+
+    private static void dismissOwnedToastIn(View view, Object model) {
+        if (!(view instanceof ViewGroup)) return;
+        ViewGroup group = (ViewGroup) view;
+        Class<?> container = null;
+        for (Class<?> type = view.getClass(); type != null; type = type.getSuperclass()) {
+            if (type.getName().equals("com.pinterest.gestalt.toast.PinterestToastContainer")) {
+                container = type;
+                break;
+            }
+        }
+        if (container != null) {
+            try {
+                // A native model can still be waiting for a display slot. Remove only ours.
+                for (Field field : container.getDeclaredFields()) {
+                    if (!java.util.Collection.class.isAssignableFrom(field.getType())) continue;
+                    field.setAccessible(true);
+                    java.util.Collection<?> queued = (java.util.Collection<?>) field.get(view);
+                    if (queued != null) {
+                        java.util.Iterator<?> pending = queued.iterator();
+                        while (pending.hasNext()) if (pending.next() == model) pending.remove();
+                    }
+                }
+                View toast = findTaggedToast(group, model);
+                if (toast == null) return;
+                for (Method method : container.getDeclaredMethods()) {
+                    if (!java.lang.reflect.Modifier.isStatic(method.getModifiers())
+                            && method.getReturnType() == boolean.class
+                            && java.util.Arrays.equals(method.getParameterTypes(), new Class<?>[] { View.class })) {
+                        method.setAccessible(true);
+                        // Use native dismissal bookkeeping; hide immediately before the next toast.
+                        method.invoke(view, toast);
+                        toast.setVisibility(View.GONE);
+                        return;
+                    }
+                }
+            } catch (ReflectiveOperationException | RuntimeException unavailable) {
+                MorpheLog.d(MorpheLog.REFLECTION, "owned download toast dismissal unavailable");
+            }
+            return;
+        }
+        for (int index = 0; index < group.getChildCount(); index++) {
+            dismissOwnedToastIn(group.getChildAt(index), model);
+        }
+    }
+
+    private static View findTaggedToast(View view, Object model) {
+        if (view.getTag() == model) return view;
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int index = 0; index < group.getChildCount(); index++) {
+                View result = findTaggedToast(group.getChildAt(index), model);
+                if (result != null) return result;
+            }
+        }
+        return null;
+    }
+
+    private static boolean requireToastDelivery(Object model) throws ReflectiveOperationException {
+        Method delivery = null;
+        for (Class<?> type = model.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
+            for (Method method : type.getDeclaredMethods()) {
+                if (method.getReturnType() != void.class || method.getParameterTypes().length != 0
+                        || java.lang.reflect.Modifier.isStatic(method.getModifiers())) continue;
+                if (delivery != null) return false;
+                delivery = method;
+            }
+        }
+        if (delivery == null) return false;
+        // The text model's inherited no-argument setter bypasses BaseActivity's
+        // eight-second repeated-text filter. Resolve its shape, not an obfuscated name.
+        delivery.setAccessible(true);
+        delivery.invoke(model);
+        return true;
     }
 
     /**

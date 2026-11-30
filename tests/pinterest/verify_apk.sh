@@ -41,6 +41,10 @@ printf 'PASS APK signature\n'
 for check in CheckHomeRefreshDex CheckSaveTooltipDex CheckStartupTabDex CheckVideoFeedDex; do
     java -cp "$cli" "$checks/$check.java" "$original" "$patched" "$version"
 done
+dex_classes=$(mktemp -d)
+trap 'rm -rf -- "$dex_classes"' EXIT
+javac -cp "$cli" -d "$dex_classes" "$checks/CheckRegressionDex.java" "$checks/CheckDownloadFeedbackDex.java"
+java -cp "$cli:$dex_classes" CheckDownloadFeedbackDex "$original" "$patched"
 if [[ ${#quick[@]} != 0 ]]; then
     java -cp "$cli" "$checks/CheckRegressionDex.java" "$original" "$patched" "$version"
 fi

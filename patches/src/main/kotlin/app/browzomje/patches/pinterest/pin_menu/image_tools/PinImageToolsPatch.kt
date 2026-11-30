@@ -12,6 +12,8 @@ import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 
 @Suppress("unused")
 val pinImageInfoPatch = bytecodePatch(
@@ -41,6 +43,33 @@ val highestQualityImagePatch = bytecodePatch(
     dependsOn(pinImageInfoPatch)
     extendWith("extensions/extension.mpe")
     execute {
+        val writer = NativeImageWriterFingerprint.method
+        val callbackType = writer.parameterTypes.last()
+        writer.addInstructions(0,
+            "invoke-static/range {p0 .. p4}, " +
+                "Lapp/browzomje/extension/pinterest/DownloadFeedback;->nativeCallback(Landroid/content/Context;Ljava/io/InputStream;Ljava/lang/String;ZLjava/lang/Object;)Ljava/lang/Object;\n" +
+                "move-result-object p4\ncheck-cast p4, $callbackType",
+        )
+        PatchLog.hooked("Download images in highest available quality", writer, "native image completion destination")
+        val presenter = NativeToastPresenterFingerprint.classDef
+        var lookups = 0
+        presenter.methods.forEach { method ->
+            method.implementation?.instructions?.toList()?.forEachIndexed { at, instruction ->
+                val ref = (instruction as? ReferenceInstruction)?.reference as? MethodReference
+                if (ref?.toString() == "Landroid/content/res/Resources;->getString(I)Ljava/lang/String;") {
+                    val call = instruction as FiveRegisterInstruction
+                    check(call.registerCount == 2)
+                    method.replaceInstruction(at,
+                        "invoke-static {v${call.registerC}, v${call.registerD}}, " +
+                            "Lapp/browzomje/extension/pinterest/DownloadFeedback;->getString(Landroid/content/res/Resources;I)Ljava/lang/String;",
+                    )
+                    lookups++
+                }
+            }
+        }
+        check(lookups > 0) { "Missing native toast resource lookup" }
+        PatchLog.hooked("Download images in highest available quality", NativeToastPresenterFingerprint.method,
+            "image success message destination")
         val storage = NativeImageInsertFingerprint.method
         val inserts = storage.implementation!!.instructions.mapIndexedNotNull { index, instruction ->
             val ref = (instruction as? ReferenceInstruction)?.reference as? MethodReference
@@ -70,6 +99,17 @@ val highestQualityImagePatch = bytecodePatch(
         )
         PatchLog.hooked("Download images in highest available quality", legacy, "configurable legacy image destination")
         val native = NativeImageDownloadFingerprint.method
+        val success = nativeImageSuccessFingerprint(native.definingClass).method
+        val gates = success.implementation!!.instructions.mapIndexedNotNull { at, instruction ->
+            val field = (instruction as? ReferenceInstruction)?.reference as? FieldReference
+            if (instruction.opcode == Opcode.IGET_BOOLEAN && field?.definingClass == native.definingClass) at else null
+        }
+        check(gates.size == 1) { "Expected one native image success presentation gate" }
+        val gate = gates.single()
+        val result = (success.implementation!!.instructions[gate] as OneRegisterInstruction).registerA
+        // Select the native success/cleanup branch; the other branch schedules a share upsell.
+        success.replaceInstruction(gate, "const/4 v$result, 0x1")
+        PatchLog.hooked("Download images in highest available quality", success, "native image success without share upsell")
         NativeImageDownloadConstructorFingerprint.method.addInstructionsAfterSuperConstructor(
             "invoke-static/range { p0 .. p2 }, " +
                 "Lapp/browzomje/extension/pinterest/NativeImageDownload;->capture(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;)V",
