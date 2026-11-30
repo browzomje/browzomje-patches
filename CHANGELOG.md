@@ -1,3 +1,9 @@
+## [1.21.4-dev.3](https://github.com/browzomje/browzomje-patches/compare/v1.21.4-dev.2...v1.21.4-dev.3) (2026-11-30)
+
+### 🐛 Bug Fixes
+
+* **Pinterest:** unify download feedback and serialize board transfers ([14b61a9](https://github.com/browzomje/browzomje-patches/commit/14b61a9af9acfff6bd63074ba0e50107d0482543))
+
 ## [1.21.4-dev.2](https://github.com/browzomje/browzomje-patches/compare/v1.21.4-dev.1...v1.21.4-dev.2) (2026-11-30)
 
 ### 🐛 Bug Fixes

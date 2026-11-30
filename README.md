@@ -7,9 +7,9 @@
 ## Patch list
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.21.4-dev.2](https://github.com/browzomje/browzomje-patches/releases/tag/v1.21.4-dev.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;45 patches total
+> **[v1.21.4-dev.3](https://github.com/browzomje/browzomje-patches/releases/tag/v1.21.4-dev.3)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;46 patches total
 <details open>
-<summary>📦 Pinterest&nbsp;&nbsp;•&nbsp;&nbsp;40 patches</summary>
+<summary>📦 Pinterest&nbsp;&nbsp;•&nbsp;&nbsp;41 patches</summary>
 <br>
 
 **🎯 Supported versions:**
@@ -57,6 +57,7 @@
 | [Set pin as wallpaper](#set-pin-as-wallpaper) | Adds a "Set as wallpaper" option to the pin menu, which downloads the image and sets it as the device wallpaper. |  |
 | [Show Create in the bottom bar](#show-create-in-the-bottom-bar) | Moves Pinterest's Create button from the Home header to the bottom navigation. |  |
 | [Show Messages in the bottom bar](#show-messages-in-the-bottom-bar) | Moves Pinterest's Inbox from the Home header to the bottom navigation. |  |
+| [Show image download button](#show-image-download-button) | Adds an image download action before Save, with a separate row when space is limited. |  |
 | [Show pin image information](#show-pin-image-information) | Shows optional image dimensions and format below the image or instead of like/comment actions. |  |
 | [Use the system share sheet](#use-the-system-share-sheet) | Opens the Android system share sheet instead of Pinterest's in-app share sheet, when the matching Morphe setting is enabled. |  |
 
