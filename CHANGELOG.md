@@ -1,3 +1,9 @@
+## [1.21.3](https://github.com/browzomje/browzomje-patches/compare/v1.21.2...v1.21.3) (2026-11-30)
+
+### 🐛 Bug Fixes
+
+* **Pinterest:** make image download confirmations reliable ([90522d7](https://github.com/browzomje/browzomje-patches/commit/90522d73611ba78c8a84d93243baed4c8f7ef651))
+
 ## [1.21.2](https://github.com/browzomje/browzomje-patches/compare/v1.21.1...v1.21.2) (2026-11-29)
 
 ### 🐛 Bug Fixes
