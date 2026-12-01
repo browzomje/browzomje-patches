@@ -1,3 +1,9 @@
+## [1.21.4-dev.5](https://github.com/browzomje/browzomje-patches/compare/v1.21.4-dev.4...v1.21.4-dev.5) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **Pinterest:** polish settings actions and localization ([39163c5](https://github.com/browzomje/browzomje-patches/commit/39163c53d0403ebb0213c540cfa2e913f628a84c))
+
 ## [1.21.4-dev.4](https://github.com/browzomje/browzomje-patches/compare/v1.21.4-dev.3...v1.21.4-dev.4) (2026-12-01)
 
 ### 🐛 Bug Fixes
