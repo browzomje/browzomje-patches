@@ -1,3 +1,9 @@
+## [1.21.5](https://github.com/browzomje/browzomje-patches/compare/v1.21.4...v1.21.5) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **Pinterest:** retire unmaintained app compatibility targets ([3fe40a3](https://github.com/browzomje/browzomje-patches/commit/3fe40a3774ed12675dd92bf7c31213ea8fb643f7))
+
 ## [1.21.4](https://github.com/browzomje/browzomje-patches/compare/v1.21.3...v1.21.4) (2026-12-01)
 
 ### 🐛 Bug Fixes
