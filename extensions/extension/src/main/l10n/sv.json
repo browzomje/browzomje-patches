@@ -139,5 +139,9 @@
   "download_batch_done": "Klart: Sparade %1/%2 · Misslyckade %3 · Överhoppade %4",
   "board_download_queued": "Anslagstavla i kö · plats %d",
   "image_download_button_title": "Visa nedladdningsknapp",
-  "image_download_button_description": "Visa en knapp för bildnedladdning bredvid Spara. Använd en separat rad när utrymmet är begränsat."
+  "image_download_button_description": "Visa en knapp för bildnedladdning bredvid Spara. Använd en separat rad när utrymmet är begränsat.",
+  "download_folder_choose": "Välj mapp",
+  "muted_pin_words_placeholder": "Exempel: spoiler",
+  "button_back": "Tillbaka",
+  "button_clear": "Rensa"
 }

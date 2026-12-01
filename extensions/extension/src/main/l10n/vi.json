@@ -139,5 +139,9 @@
   "download_batch_done": "Hoàn tất: Đã lưu %1/%2 · Lỗi %3 · Đã bỏ qua %4",
   "board_download_queued": "Bảng đã xếp hàng · vị trí %d",
   "image_download_button_title": "Hiện nút tải xuống",
-  "image_download_button_description": "Hiện nút tải ảnh xuống cạnh Lưu. Dùng hàng riêng khi không đủ chỗ."
+  "image_download_button_description": "Hiện nút tải ảnh xuống cạnh Lưu. Dùng hàng riêng khi không đủ chỗ.",
+  "download_folder_choose": "Chọn thư mục",
+  "muted_pin_words_placeholder": "Ví dụ: tiết lộ nội dung",
+  "button_back": "Quay lại",
+  "button_clear": "Xóa"
 }

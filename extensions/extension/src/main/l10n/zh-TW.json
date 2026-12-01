@@ -139,5 +139,9 @@
   "download_batch_done": "已完成: 已儲存 %1/%2 · 失敗 %3 · 已略過 %4",
   "board_download_queued": "圖版已加入佇列 · 第 %d 位",
   "image_download_button_title": "顯示下載按鈕",
-  "image_download_button_description": "在儲存旁邊顯示圖片下載按鈕。空間不足時使用獨立一行。"
+  "image_download_button_description": "在儲存旁邊顯示圖片下載按鈕。空間不足時使用獨立一行。",
+  "download_folder_choose": "選擇資料夾",
+  "muted_pin_words_placeholder": "例如：劇透",
+  "button_back": "返回",
+  "button_clear": "清除"
 }

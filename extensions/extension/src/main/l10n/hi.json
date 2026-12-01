@@ -139,5 +139,9 @@
   "download_batch_done": "पूरा हुआ: सहेजे गए %1/%2 · विफल %3 · छोड़े गए %4",
   "board_download_queued": "बोर्ड कतार में है · स्थान %d",
   "image_download_button_title": "डाउनलोड बटन दिखाएँ",
-  "image_download_button_description": "सेव के पास तस्वीर डाउनलोड करने का बटन दिखाएँ। जगह कम होने पर अलग पंक्ति का उपयोग करें।"
+  "image_download_button_description": "सेव के पास तस्वीर डाउनलोड करने का बटन दिखाएँ। जगह कम होने पर अलग पंक्ति का उपयोग करें।",
+  "download_folder_choose": "फ़ोल्डर चुनें",
+  "muted_pin_words_placeholder": "उदाहरण: स्पॉइलर",
+  "button_back": "वापस",
+  "button_clear": "मिटाएँ"
 }

@@ -139,5 +139,9 @@
   "download_batch_done": "Завершено: Збережено %1/%2 · Помилки %3 · Пропущено %4",
   "board_download_queued": "Дошка в черзі · позиція %d",
   "image_download_button_title": "Показувати кнопку завантаження",
-  "image_download_button_description": "Показує кнопку завантаження зображення поруч зі Зберегти. За браку місця використовує окремий рядок."
+  "image_download_button_description": "Показує кнопку завантаження зображення поруч зі Зберегти. За браку місця використовує окремий рядок.",
+  "download_folder_choose": "Вибрати папку",
+  "muted_pin_words_placeholder": "Приклад: спойлер",
+  "button_back": "Назад",
+  "button_clear": "Очистити"
 }

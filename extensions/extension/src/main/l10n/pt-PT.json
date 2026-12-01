@@ -139,5 +139,9 @@
   "download_batch_done": "Concluído: guardados %1/%2 · Falhas %3 · Ignorados %4",
   "board_download_queued": "Álbum em fila · posição %d",
   "image_download_button_title": "Mostrar botão de transferência",
-  "image_download_button_description": "Mostra um botão para transferir imagens ao lado de Guardar. Usa uma linha separada quando falta espaço."
+  "image_download_button_description": "Mostra um botão para transferir imagens ao lado de Guardar. Usa uma linha separada quando falta espaço.",
+  "download_folder_choose": "Escolher pasta",
+  "muted_pin_words_placeholder": "Exemplo: spoiler",
+  "button_back": "Voltar",
+  "button_clear": "Limpar"
 }

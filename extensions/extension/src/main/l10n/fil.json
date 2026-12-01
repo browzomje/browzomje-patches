@@ -139,5 +139,9 @@
   "download_batch_done": "Tapos na: Na-save %1/%2 · Nabigo %3 · Nilaktawan %4",
   "board_download_queued": "Nakapila ang board · posisyon %d",
   "image_download_button_title": "Ipakita ang button na Download",
-  "image_download_button_description": "Magpakita ng button para mag-download ng larawan sa tabi ng Save. Gumamit ng hiwalay na hilera kapag kulang ang espasyo."
+  "image_download_button_description": "Magpakita ng button para mag-download ng larawan sa tabi ng Save. Gumamit ng hiwalay na hilera kapag kulang ang espasyo.",
+  "download_folder_choose": "Pumili ng folder",
+  "muted_pin_words_placeholder": "Halimbawa: spoiler",
+  "button_back": "Bumalik",
+  "button_clear": "Burahin"
 }

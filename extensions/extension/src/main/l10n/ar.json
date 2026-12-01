@@ -139,5 +139,9 @@
   "download_batch_done": "اكتمل: تم الحفظ %1/%2 · أخطاء %3 · تم التخطي %4",
   "board_download_queued": "اللوحة في قائمة الانتظار · الموضع %d",
   "image_download_button_title": "إظهار زر التنزيل",
-  "image_download_button_description": "إظهار زر لتنزيل الصورة بجانب الحفظ. يُستخدم صف منفصل عند ضيق المساحة."
+  "image_download_button_description": "إظهار زر لتنزيل الصورة بجانب الحفظ. يُستخدم صف منفصل عند ضيق المساحة.",
+  "download_folder_choose": "اختيار مجلد",
+  "muted_pin_words_placeholder": "مثال: حرق الأحداث",
+  "button_back": "رجوع",
+  "button_clear": "مسح"
 }

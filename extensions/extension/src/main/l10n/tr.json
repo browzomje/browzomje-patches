@@ -139,5 +139,9 @@
   "download_batch_done": "Tamamlandı: Kaydedilen %1/%2 · Başarısız %3 · Atlanan %4",
   "board_download_queued": "Pano sıraya alındı · konum %d",
   "image_download_button_title": "İndirme düğmesini göster",
-  "image_download_button_description": "Kaydet yanında resim indirme düğmesi gösterir. Alan sınırlıysa ayrı bir satır kullanır."
+  "image_download_button_description": "Kaydet yanında resim indirme düğmesi gösterir. Alan sınırlıysa ayrı bir satır kullanır.",
+  "download_folder_choose": "Klasör seç",
+  "muted_pin_words_placeholder": "Örnek: spoiler",
+  "button_back": "Geri",
+  "button_clear": "Temizle"
 }

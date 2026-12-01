@@ -139,5 +139,9 @@
   "download_batch_done": "Selesai: Disimpan %1/%2 · Gagal %3 · Dilangkau %4",
   "board_download_queued": "Papan dalam baris gilir · kedudukan %d",
   "image_download_button_title": "Tunjukkan butang muat turun",
-  "image_download_button_description": "Tunjukkan butang muat turun imej di sebelah Simpan. Gunakan baris berasingan jika ruang terhad."
+  "image_download_button_description": "Tunjukkan butang muat turun imej di sebelah Simpan. Gunakan baris berasingan jika ruang terhad.",
+  "download_folder_choose": "Pilih folder",
+  "muted_pin_words_placeholder": "Contoh: spoiler",
+  "button_back": "Kembali",
+  "button_clear": "Kosongkan"
 }

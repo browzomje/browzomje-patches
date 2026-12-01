@@ -139,5 +139,9 @@
   "download_batch_done": "Fullført: Lagret %1/%2 · Feil %3 · Hoppet over %4",
   "board_download_queued": "Tavle i kø · plass %d",
   "image_download_button_title": "Vis nedlastingsknapp",
-  "image_download_button_description": "Vis en knapp for bildenedlasting ved siden av Lagre. Bruk en egen rad når det er lite plass."
+  "image_download_button_description": "Vis en knapp for bildenedlasting ved siden av Lagre. Bruk en egen rad når det er lite plass.",
+  "download_folder_choose": "Velg mappe",
+  "muted_pin_words_placeholder": "Eksempel: spoiler",
+  "button_back": "Tilbake",
+  "button_clear": "Tøm"
 }

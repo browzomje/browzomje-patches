@@ -139,5 +139,9 @@
   "download_batch_done": "Terminé: enregistrées %1/%2 · Échecs %3 · Ignorées %4",
   "board_download_queued": "Tableau en attente · position %d",
   "image_download_button_title": "Afficher le bouton Télécharger",
-  "image_download_button_description": "Affiche un bouton de téléchargement d’image à côté d’Enregistrer. Utilise une ligne séparée si l’espace manque."
+  "image_download_button_description": "Affiche un bouton de téléchargement d’image à côté d’Enregistrer. Utilise une ligne séparée si l’espace manque.",
+  "download_folder_choose": "Choisir un dossier",
+  "muted_pin_words_placeholder": "Exemple : spoiler",
+  "button_back": "Retour",
+  "button_clear": "Effacer"
 }

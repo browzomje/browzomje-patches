@@ -139,5 +139,9 @@
   "download_batch_done": "Dokončené: Uložené %1/%2 · Chyby %3 · Preskočené %4",
   "board_download_queued": "Nástenka vo fronte · pozícia %d",
   "image_download_button_title": "Zobraziť tlačidlo Stiahnuť",
-  "image_download_button_description": "Zobrazí tlačidlo na stiahnutie obrázka vedľa Uložiť. Pri nedostatku miesta použije samostatný riadok."
+  "image_download_button_description": "Zobrazí tlačidlo na stiahnutie obrázka vedľa Uložiť. Pri nedostatku miesta použije samostatný riadok.",
+  "download_folder_choose": "Vybrať priečinok",
+  "muted_pin_words_placeholder": "Príklad: spojler",
+  "button_back": "Späť",
+  "button_clear": "Vymazať"
 }

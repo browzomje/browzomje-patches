@@ -139,5 +139,9 @@
   "download_batch_done": "সম্পন্ন: সংরক্ষিত %1/%2 · ত্রুটি %3 · বাদ দেওয়া %4",
   "board_download_queued": "বোর্ড সারিতে আছে · অবস্থান %d",
   "image_download_button_title": "ডাউনলোড বোতাম দেখান",
-  "image_download_button_description": "সেভের পাশে ছবি ডাউনলোডের বোতাম দেখায়। জায়গা কম থাকলে আলাদা সারি ব্যবহার করে।"
+  "image_download_button_description": "সেভের পাশে ছবি ডাউনলোডের বোতাম দেখায়। জায়গা কম থাকলে আলাদা সারি ব্যবহার করে।",
+  "download_folder_choose": "ফোল্ডার বাছুন",
+  "muted_pin_words_placeholder": "উদাহরণ: স্পয়লার",
+  "button_back": "ফিরে যান",
+  "button_clear": "মুছুন"
 }

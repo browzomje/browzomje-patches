@@ -139,5 +139,9 @@
   "download_batch_done": "Færdig: Gemt %1/%2 · Fejl %3 · Sprunget over %4",
   "board_download_queued": "Opslagstavle i kø · plads %d",
   "image_download_button_title": "Vis downloadknap",
-  "image_download_button_description": "Vis en knap til billeddownload ved siden af Gem. Brug en separat række, når pladsen er begrænset."
+  "image_download_button_description": "Vis en knap til billeddownload ved siden af Gem. Brug en separat række, når pladsen er begrænset.",
+  "download_folder_choose": "Vælg mappe",
+  "muted_pin_words_placeholder": "Eksempel: spoiler",
+  "button_back": "Tilbage",
+  "button_clear": "Ryd"
 }

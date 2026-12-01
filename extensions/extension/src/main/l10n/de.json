@@ -139,5 +139,9 @@
   "download_batch_done": "Abgeschlossen: Gespeichert %1/%2 · Fehler %3 · Übersprungen %4",
   "board_download_queued": "Pinnwand eingereiht · Position %d",
   "image_download_button_title": "Download-Schaltfläche anzeigen",
-  "image_download_button_description": "Zeigt eine Schaltfläche zum Herunterladen von Bildern neben Speichern. Bei wenig Platz wird eine eigene Zeile verwendet."
+  "image_download_button_description": "Zeigt eine Schaltfläche zum Herunterladen von Bildern neben Speichern. Bei wenig Platz wird eine eigene Zeile verwendet.",
+  "download_folder_choose": "Ordner auswählen",
+  "muted_pin_words_placeholder": "Beispiel: Spoiler",
+  "button_back": "Zurück",
+  "button_clear": "Leeren"
 }

@@ -139,5 +139,9 @@
   "download_batch_done": "Finalizat: Salvate %1/%2 · Erori %3 · Omise %4",
   "board_download_queued": "Panou în coadă · poziția %d",
   "image_download_button_title": "Afișează butonul de descărcare",
-  "image_download_button_description": "Afișează un buton de descărcare a imaginilor lângă Salvare. Folosește un rând separat când spațiul este limitat."
+  "image_download_button_description": "Afișează un buton de descărcare a imaginilor lângă Salvare. Folosește un rând separat când spațiul este limitat.",
+  "download_folder_choose": "Alege dosarul",
+  "muted_pin_words_placeholder": "Exemplu: spoiler",
+  "button_back": "Înapoi",
+  "button_clear": "Șterge"
 }

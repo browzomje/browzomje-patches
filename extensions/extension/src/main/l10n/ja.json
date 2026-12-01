@@ -139,5 +139,9 @@
   "download_batch_done": "完了: 保存済み %1/%2 · 失敗 %3 · スキップ %4",
   "board_download_queued": "ボードをキューに追加 · %d 番目",
   "image_download_button_title": "ダウンロードボタンを表示",
-  "image_download_button_description": "保存の横に画像のダウンロードボタンを表示します。スペースが足りない場合は別の行を使用します。"
+  "image_download_button_description": "保存の横に画像のダウンロードボタンを表示します。スペースが足りない場合は別の行を使用します。",
+  "download_folder_choose": "フォルダを選択",
+  "muted_pin_words_placeholder": "例：ネタバレ",
+  "button_back": "戻る",
+  "button_clear": "消去"
 }

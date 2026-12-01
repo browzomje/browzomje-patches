@@ -139,5 +139,9 @@
   "download_batch_done": "Completato: salvati %1/%2 · Errori %3 · Saltati %4",
   "board_download_queued": "Bacheca in coda · posizione %d",
   "image_download_button_title": "Mostra il pulsante Download",
-  "image_download_button_description": "Mostra un pulsante per scaricare immagini accanto a Salva. Se manca spazio, usa una riga separata."
+  "image_download_button_description": "Mostra un pulsante per scaricare immagini accanto a Salva. Se manca spazio, usa una riga separata.",
+  "download_folder_choose": "Scegli cartella",
+  "muted_pin_words_placeholder": "Esempio: spoiler",
+  "button_back": "Indietro",
+  "button_clear": "Cancella"
 }

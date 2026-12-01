@@ -139,5 +139,9 @@
   "download_batch_done": "Finished: saved %1/%2 · Failed %3 · Skipped %4",
   "board_download_queued": "Board queued · position %d",
   "image_download_button_title": "Show Download button",
-  "image_download_button_description": "Show an image download button beside Save. Use a separate row when space is limited."
+  "image_download_button_description": "Show an image download button beside Save. Use a separate row when space is limited.",
+  "download_folder_choose": "Choose folder",
+  "muted_pin_words_placeholder": "Example: spoiler",
+  "button_back": "Back",
+  "button_clear": "Clear"
 }

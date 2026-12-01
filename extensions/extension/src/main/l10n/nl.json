@@ -139,5 +139,9 @@
   "download_batch_done": "Voltooid: Opgeslagen %1/%2 · Mislukt %3 · Overgeslagen %4",
   "board_download_queued": "Bord in wachtrij · positie %d",
   "image_download_button_title": "Downloadknop tonen",
-  "image_download_button_description": "Toon een knop om afbeeldingen te downloaden naast Opslaan. Gebruik een aparte rij bij weinig ruimte."
+  "image_download_button_description": "Toon een knop om afbeeldingen te downloaden naast Opslaan. Gebruik een aparte rij bij weinig ruimte.",
+  "download_folder_choose": "Map kiezen",
+  "muted_pin_words_placeholder": "Voorbeeld: spoiler",
+  "button_back": "Terug",
+  "button_clear": "Wissen"
 }

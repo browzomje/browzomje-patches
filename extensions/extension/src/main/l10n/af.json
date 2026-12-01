@@ -139,5 +139,9 @@
   "download_batch_done": "Voltooi: Gestoor %1/%2 · Foute %3 · Oorgeslaan %4",
   "board_download_queued": "Bord in die tou · posisie %d",
   "image_download_button_title": "Wys aflaaiknoppie",
-  "image_download_button_description": "Wys ’n beeldaflaaiknoppie langs Stoor. Gebruik ’n aparte ry as ruimte beperk is."
+  "image_download_button_description": "Wys ’n beeldaflaaiknoppie langs Stoor. Gebruik ’n aparte ry as ruimte beperk is.",
+  "download_folder_choose": "Kies vouer",
+  "muted_pin_words_placeholder": "Voorbeeld: bederwer",
+  "button_back": "Terug",
+  "button_clear": "Vee uit"
 }

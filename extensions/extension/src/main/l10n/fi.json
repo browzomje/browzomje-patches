@@ -139,5 +139,9 @@
   "download_batch_done": "Valmis: Tallennettu %1/%2 · Virheitä %3 · Ohitettu %4",
   "board_download_queued": "Taulu jonossa · sija %d",
   "image_download_button_title": "Näytä latauspainike",
-  "image_download_button_description": "Näyttää kuvan latauspainikkeen Tallenna-painikkeen vieressä. Käyttää erillistä riviä, jos tilaa on vähän."
+  "image_download_button_description": "Näyttää kuvan latauspainikkeen Tallenna-painikkeen vieressä. Käyttää erillistä riviä, jos tilaa on vähän.",
+  "download_folder_choose": "Valitse kansio",
+  "muted_pin_words_placeholder": "Esimerkki: juonipaljastus",
+  "button_back": "Takaisin",
+  "button_clear": "Tyhjennä"
 }

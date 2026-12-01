@@ -139,5 +139,9 @@
   "download_batch_done": "Завершено: Сохранено %1/%2 · Ошибки %3 · Пропущено %4",
   "board_download_queued": "Доска в очереди · позиция %d",
   "image_download_button_title": "Показывать кнопку скачивания",
-  "image_download_button_description": "Показывает кнопку скачивания изображения рядом с Сохранить. При нехватке места использует отдельную строку."
+  "image_download_button_description": "Показывает кнопку скачивания изображения рядом с Сохранить. При нехватке места использует отдельную строку.",
+  "download_folder_choose": "Выбрать папку",
+  "muted_pin_words_placeholder": "Пример: спойлер",
+  "button_back": "Назад",
+  "button_clear": "Очистить"
 }

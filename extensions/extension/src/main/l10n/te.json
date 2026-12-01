@@ -139,5 +139,9 @@
   "download_batch_done": "పూర్తయింది: సేవ్ అయినవి %1/%2 · విఫలమైనవి %3 · దాటవేసినవి %4",
   "board_download_queued": "బోర్డు క్యూలో ఉంది · స్థానం %d",
   "image_download_button_title": "డౌన్‌లోడ్ బటన్ చూపించు",
-  "image_download_button_description": "సేవ్ పక్కన చిత్రం డౌన్‌లోడ్ బటన్ చూపిస్తుంది. స్థలం తక్కువగా ఉంటే ప్రత్యేక వరుసను ఉపయోగిస్తుంది."
+  "image_download_button_description": "సేవ్ పక్కన చిత్రం డౌన్‌లోడ్ బటన్ చూపిస్తుంది. స్థలం తక్కువగా ఉంటే ప్రత్యేక వరుసను ఉపయోగిస్తుంది.",
+  "download_folder_choose": "ఫోల్డర్ ఎంచుకోండి",
+  "muted_pin_words_placeholder": "ఉదాహరణ: స్పాయిలర్",
+  "button_back": "వెనుకకు",
+  "button_clear": "క్లియర్ చేయి"
 }

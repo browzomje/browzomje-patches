@@ -139,5 +139,9 @@
   "download_batch_done": "Ukończono: Zapisano %1/%2 · Błędy %3 · Pominięto %4",
   "board_download_queued": "Tablica w kolejce · pozycja %d",
   "image_download_button_title": "Pokaż przycisk pobierania",
-  "image_download_button_description": "Pokazuje przycisk pobierania obrazu obok Zapisz. Przy małej ilości miejsca używa osobnego wiersza."
+  "image_download_button_description": "Pokazuje przycisk pobierania obrazu obok Zapisz. Przy małej ilości miejsca używa osobnego wiersza.",
+  "download_folder_choose": "Wybierz folder",
+  "muted_pin_words_placeholder": "Przykład: spoiler",
+  "button_back": "Wstecz",
+  "button_clear": "Wyczyść"
 }

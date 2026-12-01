@@ -1,8 +1,8 @@
 # Download folders
 
-Morphe settings → Downloads → Download folder chooses a folder in public `Download`, `Pictures` or `DCIM` on primary storage. Select it with the folder picker or enter a path such as `Pictures/My Pins`. Relative paths such as `My Pins` retain their original meaning, `Download/My Pins`. Older saved preferences retain their destinations. Other storage volumes and document providers are currently unsupported. Board downloads keep a subfolder for each board. External video download apps use their own destination settings.
+Morphe settings → Downloads → Download folder chooses a folder in public `Download`, `Pictures` or `DCIM` on primary storage. The path is read-only and can be copied. **Choose folder** opens the system folder picker; Save applies that selection and Cancel discards it. Long paths use smaller text and wrap when necessary. Older relative paths such as `My Pins` retain their original meaning, `Download/My Pins`. Older saved preferences retain their destinations. Other storage volumes and document providers are currently unsupported. Board downloads keep a subfolder for each board. External video download apps use their own destination settings.
 
-An empty value or **Use default** restores the established paths:
+**Use default** restores the established paths:
 
 | Download | Default destination |
 | --- | --- |

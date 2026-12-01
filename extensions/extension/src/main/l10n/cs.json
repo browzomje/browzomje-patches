@@ -139,5 +139,9 @@
   "download_batch_done": "Dokončeno: Uloženo %1/%2 · Chyby %3 · Přeskočeno %4",
   "board_download_queued": "Nástěnka ve frontě · pozice %d",
   "image_download_button_title": "Zobrazit tlačítko Stáhnout",
-  "image_download_button_description": "Zobrazí tlačítko pro stažení obrázku vedle Uložit. Při nedostatku místa použije samostatný řádek."
+  "image_download_button_description": "Zobrazí tlačítko pro stažení obrázku vedle Uložit. Při nedostatku místa použije samostatný řádek.",
+  "download_folder_choose": "Vybrat složku",
+  "muted_pin_words_placeholder": "Příklad: spoiler",
+  "button_back": "Zpět",
+  "button_clear": "Vymazat"
 }

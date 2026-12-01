@@ -139,5 +139,9 @@
   "download_batch_done": "Finalizado: guardados %1/%2 · Errores %3 · Omitidos %4",
   "board_download_queued": "Tablero en cola · posición %d",
   "image_download_button_title": "Mostrar botón de descarga",
-  "image_download_button_description": "Muestra un botón para descargar imágenes junto a Guardar. Usa una fila aparte si falta espacio."
+  "image_download_button_description": "Muestra un botón para descargar imágenes junto a Guardar. Usa una fila aparte si falta espacio.",
+  "download_folder_choose": "Elegir carpeta",
+  "muted_pin_words_placeholder": "Ejemplo: spoiler",
+  "button_back": "Atrás",
+  "button_clear": "Borrar"
 }

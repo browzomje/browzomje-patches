@@ -61,7 +61,7 @@ public final class MorpheSettingsActivity extends Activity {
     private static final int REQUEST_EXPORT = 4701;
     private static final int REQUEST_IMPORT = 4702;
     private static final int REQUEST_DOWNLOAD_FOLDER = 4703;
-    private EditText pendingDownloadFolderInput;
+    private TextView pendingDownloadFolderInput;
 
     private final java.util.Map<String, Switch> settingToggles = new java.util.HashMap<>();
     private boolean refreshingDependencies;
@@ -103,6 +103,7 @@ public final class MorpheSettingsActivity extends Activity {
         }
 
         Button recommended = newButton(MorpheStrings.get(MorpheStrings.SETTINGS_RECOMMENDED));
+        setSheetActionIcon(recommended, "ic_vr_arrow_counter_clockwise_gestalt");
         LinearLayout.LayoutParams presetParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         presetParams.topMargin = dp(12);
@@ -720,18 +721,18 @@ public final class MorpheSettingsActivity extends Activity {
             }
             list.addView(row);
         }
-        int clearLabel = getResources().getIdentifier("clear", "string", getPackageName());
-        Button clear = addHistoryAction(card, clearLabel != 0 ? getString(clearLabel) : "Clear", "ic_vr_trash_can_gestalt", () -> {
+        LinearLayout actions = addSheetActionsRow(card);
+        addPairedSheetAction(actions, MorpheStrings.get("button_back"), "ic_vr_arrow_left_gestalt", dialog::dismiss, false);
+        Button clear = addPairedSheetAction(actions, MorpheStrings.get("button_clear"), "ic_vr_trash_can_gestalt", () -> {
             if (PinDownloadQueue.clearHistory(this)) {
                 dialog.dismiss();
                 showImageDownloadHistory();
             } else {
                 Toast.makeText(this, PinterestUtils.getString("download_failed"), Toast.LENGTH_SHORT).show();
             }
-        });
+        }, true);
         clear.setEnabled(hasHistory);
         clear.setAlpha(clear.isEnabled() ? 1f : 0.5f);
-        addHistoryAction(card, MorpheStrings.get(MorpheStrings.BUTTON_CANCEL), "ic_vr_close_gestalt", dialog::dismiss);
         showSettingsSheet(dialog, card, ViewGroup.LayoutParams.MATCH_PARENT);
         if (android.os.Build.VERSION.SDK_INT >= 29 && !previews.isEmpty()) {
             loadHistoryThumbnails(dialog, previews, thumbnails);
@@ -740,6 +741,11 @@ public final class MorpheSettingsActivity extends Activity {
 
     private Button addHistoryAction(LinearLayout card, String label, String iconName, Runnable action) {
         Button button = addSheetAction(card, label, action);
+        setSheetActionIcon(button, iconName);
+        return button;
+    }
+
+    private void setSheetActionIcon(Button button, String iconName) {
         Drawable icon = pinterestIcon(iconName);
         if (icon != null) {
             icon = icon.mutate();
@@ -748,7 +754,6 @@ public final class MorpheSettingsActivity extends Activity {
             button.setCompoundDrawablesRelative(icon, null, null, null);
         }
         button.setCompoundDrawablePadding(dp(8));
-        return button;
     }
 
     @android.annotation.TargetApi(29)
@@ -824,44 +829,57 @@ public final class MorpheSettingsActivity extends Activity {
         startActivity(Intent.createChooser(share, null));
     }
 
+    private LinearLayout addSheetActionsRow(LinearLayout card) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        params.topMargin = dp(8);
+        card.addView(row, params);
+        return row;
+    }
+
+    private Button addPairedSheetAction(LinearLayout row, String label, String icon, Runnable action, boolean trailing) {
+        Button button = addHistoryAction(row, label, icon, action);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, -2, 1f);
+        if(trailing) params.setMarginStart(dp(6)); else params.setMarginEnd(dp(6));
+        button.setLayoutParams(params);
+        return button;
+    }
+
+    private void fitFolderPath(TextView field) {
+        int available = field.getWidth() - field.getPaddingLeft() - field.getPaddingRight();
+        if(available <= 0 || field.length() == 0) return;
+        android.util.DisplayMetrics metrics = getResources().getDisplayMetrics();
+        float normal = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 16, metrics);
+        float minimum = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 12, metrics);
+        float measured = field.getPaint().measureText(field.getText().toString());
+        float size = Math.max(minimum, Math.min(normal, field.getTextSize() * available / Math.max(1f, measured)));
+        if(Math.abs(size - field.getTextSize()) > 0.5f) field.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size);
+    }
+
     private void showDownloadFolder() {
-        EditText input = new EditText(this);
-        input.setSingleLine(true);
-        input.setInputType(android.text.InputType.TYPE_CLASS_TEXT
-                | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(200)});
+        TextView input = new TextView(this);
+        input.setTextIsSelectable(true);
+        input.setTextSize(16);
         input.setTag(MorpheSettingsStore.downloadFolder());
-        input.setText(DownloadLocation.inputText(MorpheSettingsStore.downloadFolder()));
-        input.setHint("Download/Pinterest/Pins");
+        input.setText(DownloadLocation.displayPath(DownloadLocation.imageDirectory()));
         input.setTextColor(TEXT_PRIMARY);
-        input.setHintTextColor(TEXT_SECONDARY);
         input.setTypeface(fontRegular != null ? fontRegular : Typeface.DEFAULT);
         input.setPadding(dp(16), dp(12), dp(16), dp(12));
         GradientDrawable background = new GradientDrawable();
         background.setColor(BUTTON_BACKGROUND);
         background.setCornerRadius(dp(16));
         input.setBackground(background);
+        input.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob) -> fitFolderPath(input));
         android.app.Dialog dialog = new android.app.Dialog(this);
         LinearLayout card = newSettingsSheet(dialog, MorpheStrings.get("download_folder_title"));
         pendingDownloadFolderInput = input;
         dialog.setOnDismissListener(ignored -> pendingDownloadFolderInput = null);
         card.addView(input);
-        addHistoryAction(card, MorpheStrings.get("download_folder_title"), "ic_vr_folder_gestalt", () -> {
+        addHistoryAction(card, MorpheStrings.get("download_folder_choose"), "ic_vr_folder_gestalt", () -> {
             Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
-            String current = input.getText().toString().trim();
-            if (current.isEmpty()) {
-                current = DownloadLocation.imageDirectory();
-            }
-            String selected;
-            try {
-                String previous = (String) input.getTag();
-                selected = current.equals(DownloadLocation.inputText(previous))
-                        ? previous : DownloadLocation.fromInput(current);
-            } catch (IllegalArgumentException invalid) {
-                input.setError(MorpheStrings.get("download_folder_invalid"));
-                return;
-            }
-            String docId = "primary:" + DownloadLocation.displayPath(selected);
+            String selected = (String) input.getTag();
+            String docId = "primary:" + DownloadLocation.displayPath(selected.isEmpty() ? "Pinterest/Pins" : selected);
             intent.putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI,
                     android.provider.DocumentsContract.buildDocumentUri(
                             "com.android.externalstorage.documents", docId));
@@ -869,42 +887,21 @@ public final class MorpheSettingsActivity extends Activity {
         });
         Runnable save = () -> {
             try {
-                String entered = input.getText().toString();
-                String previous = (String) input.getTag();
-                MorpheSettingsStore.setDownloadFolder(entered.equals(DownloadLocation.inputText(previous))
-                        ? previous : DownloadLocation.fromInput(entered));
+                MorpheSettingsStore.setDownloadFolder((String) input.getTag());
                 dialog.dismiss();
                 recreate();
             } catch (IllegalArgumentException invalid) {
-                input.setError(MorpheStrings.get("download_folder_invalid"));
+                Toast.makeText(this, MorpheStrings.get("download_folder_invalid"), Toast.LENGTH_SHORT).show();
             } catch (java.io.IOException failure) {
                 Toast.makeText(this, MorpheStrings.get("download_folder_failed"),
                         Toast.LENGTH_SHORT).show();
             }
         };
-        LinearLayout actionsRow = new LinearLayout(this);
-        actionsRow.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        rowParams.topMargin = dp(8);
-        card.addView(actionsRow, rowParams);
-
-        Button cancelButton = addHistoryAction(actionsRow, MorpheStrings.get(MorpheStrings.BUTTON_CANCEL),
-                "ic_vr_close_gestalt", dialog::dismiss);
-        LinearLayout.LayoutParams cancelParams = new LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        cancelParams.setMarginEnd(dp(6));
-        cancelButton.setLayoutParams(cancelParams);
-
-        Button saveButton = addHistoryAction(actionsRow, MorpheStrings.get(MorpheStrings.BUTTON_SAVE),
-                "ic_vr_check_gestalt", save);
-        LinearLayout.LayoutParams saveParams = new LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        saveParams.setMarginStart(dp(6));
-        saveButton.setLayoutParams(saveParams);
-
+        LinearLayout actions = addSheetActionsRow(card);
+        addPairedSheetAction(actions, MorpheStrings.get(MorpheStrings.BUTTON_CANCEL), "ic_vr_close_gestalt", dialog::dismiss, false);
+        addPairedSheetAction(actions, MorpheStrings.get(MorpheStrings.BUTTON_SAVE), "ic_vr_check_gestalt", save, true);
         addHistoryAction(card, MorpheStrings.get("download_folder_default"),
-                "ic_vr_arrow_left_gestalt", () -> { input.setText(""); save.run(); });
+                "ic_vr_arrow_counter_clockwise_gestalt", () -> { input.setTag(""); save.run(); });
         card.setFocusableInTouchMode(true);
         card.requestFocus();
         showSettingsSheet(dialog, card);
@@ -917,7 +914,7 @@ public final class MorpheSettingsActivity extends Activity {
         input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(2048)});
         input.setMinLines(4);
         input.setText(MorpheSettingsStore.mutedPinWords());
-        input.setHint(MorpheStrings.get(MorpheStrings.MUTED_PIN_WORDS_HINT));
+        input.setHint(MorpheStrings.get("muted_pin_words_placeholder"));
         android.app.Dialog dialog = new android.app.Dialog(this);
         LinearLayout card = newSettingsSheet(dialog, MorpheStrings.get(MorpheStrings.MUTED_PIN_WORDS_TITLE));
         addNote(card, MorpheStrings.get(MorpheStrings.MUTED_PIN_WORDS_HINT));
@@ -931,12 +928,16 @@ public final class MorpheSettingsActivity extends Activity {
         field.setColor(BUTTON_BACKGROUND);
         field.setCornerRadius(dp(16));
         input.setBackground(field);
-        card.addView(input);
-        addSheetAction(card, MorpheStrings.get(MorpheStrings.BUTTON_SAVE), () -> {
+        LinearLayout.LayoutParams fieldParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        fieldParams.topMargin = dp(12);
+        card.addView(input, fieldParams);
+        LinearLayout actions = addSheetActionsRow(card);
+        addPairedSheetAction(actions, MorpheStrings.get(MorpheStrings.BUTTON_CANCEL), "ic_vr_close_gestalt", dialog::dismiss, false);
+        addPairedSheetAction(actions, MorpheStrings.get(MorpheStrings.BUTTON_SAVE), "ic_vr_check_gestalt", () -> {
             MorpheSettingsStore.setMutedPinWords(input.getText().toString());
             dialog.dismiss();
-        });
-        addSheetAction(card, MorpheStrings.get(MorpheStrings.BUTTON_CANCEL), dialog::dismiss);
+        }, true);
         card.setFocusableInTouchMode(true);
         card.requestFocus();
         showSettingsSheet(dialog, card);
@@ -1311,9 +1312,8 @@ public final class MorpheSettingsActivity extends Activity {
         }
         if (pendingDownloadFolderInput != null) {
             pendingDownloadFolderInput.setTag(relative);
-            String text = DownloadLocation.inputText(relative);
-            pendingDownloadFolderInput.setText(text);
-            pendingDownloadFolderInput.setSelection(text.length());
+            pendingDownloadFolderInput.setText(DownloadLocation.displayPath(relative));
+            pendingDownloadFolderInput.post(() -> { if(pendingDownloadFolderInput != null) fitFolderPath(pendingDownloadFolderInput); });
         }
     }
 

@@ -139,5 +139,9 @@
   "download_batch_done": "완료: 저장됨 %1/%2 · 실패 %3 · 건너뜀 %4",
   "board_download_queued": "보드 대기 중 · 순서 %d",
   "image_download_button_title": "다운로드 버튼 표시",
-  "image_download_button_description": "저장 옆에 이미지 다운로드 버튼을 표시합니다. 공간이 부족하면 별도 행을 사용합니다."
+  "image_download_button_description": "저장 옆에 이미지 다운로드 버튼을 표시합니다. 공간이 부족하면 별도 행을 사용합니다.",
+  "download_folder_choose": "폴더 선택",
+  "muted_pin_words_placeholder": "예: 스포일러",
+  "button_back": "뒤로",
+  "button_clear": "지우기"
 }

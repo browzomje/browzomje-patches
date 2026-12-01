@@ -139,5 +139,9 @@
   "download_batch_done": "הושלם: נשמרו %1/%2 · שגיאות %3 · דולגו %4",
   "board_download_queued": "הלוח בתור · מיקום %d",
   "image_download_button_title": "הצגת כפתור הורדה",
-  "image_download_button_description": "הצגת כפתור להורדת תמונה ליד שמירה. כשאין מספיק מקום נעשה שימוש בשורה נפרדת."
+  "image_download_button_description": "הצגת כפתור להורדת תמונה ליד שמירה. כשאין מספיק מקום נעשה שימוש בשורה נפרדת.",
+  "download_folder_choose": "בחירת תיקייה",
+  "muted_pin_words_placeholder": "לדוגמה: ספוילר",
+  "button_back": "חזרה",
+  "button_clear": "ניקוי"
 }

@@ -139,5 +139,9 @@
   "download_batch_done": "Završeno: Spremljeno %1/%2 · Pogreške %3 · Preskočeno %4",
   "board_download_queued": "Ploča je u redu · položaj %d",
   "image_download_button_title": "Prikaži gumb za preuzimanje",
-  "image_download_button_description": "Prikazuje gumb za preuzimanje slike uz Spremi. Ako nema dovoljno prostora, koristi zaseban redak."
+  "image_download_button_description": "Prikazuje gumb za preuzimanje slike uz Spremi. Ako nema dovoljno prostora, koristi zaseban redak.",
+  "download_folder_choose": "Odaberi mapu",
+  "muted_pin_words_placeholder": "Primjer: spojler",
+  "button_back": "Natrag",
+  "button_clear": "Obriši"
 }

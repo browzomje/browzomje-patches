@@ -139,5 +139,9 @@
   "download_batch_done": "Selesai: Disimpan %1/%2 · Gagal %3 · Dilewati %4",
   "board_download_queued": "Papan dalam antrean · posisi %d",
   "image_download_button_title": "Tampilkan tombol unduh",
-  "image_download_button_description": "Tampilkan tombol unduh gambar di samping Simpan. Gunakan baris terpisah jika ruang terbatas."
+  "image_download_button_description": "Tampilkan tombol unduh gambar di samping Simpan. Gunakan baris terpisah jika ruang terbatas.",
+  "download_folder_choose": "Pilih folder",
+  "muted_pin_words_placeholder": "Contoh: spoiler",
+  "button_back": "Kembali",
+  "button_clear": "Hapus"
 }

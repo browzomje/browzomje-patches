@@ -139,5 +139,9 @@
   "download_batch_done": "Завършено: Запазени %1/%2 · Грешки %3 · Пропуснати %4",
   "board_download_queued": "Дъската е на опашка · позиция %d",
   "image_download_button_title": "Показване на бутон за изтегляне",
-  "image_download_button_description": "Показва бутон за изтегляне на изображения до Запазване. При малко място използва отделен ред."
+  "image_download_button_description": "Показва бутон за изтегляне на изображения до Запазване. При малко място използва отделен ред.",
+  "download_folder_choose": "Избор на папка",
+  "muted_pin_words_placeholder": "Пример: спойлер",
+  "button_back": "Назад",
+  "button_clear": "Изчистване"
 }

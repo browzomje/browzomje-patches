@@ -139,5 +139,9 @@
   "download_batch_done": "已完成: 已保存 %1/%2 · 失败 %3 · 已跳过 %4",
   "board_download_queued": "画板已加入队列 · 第 %d 位",
   "image_download_button_title": "显示下载按钮",
-  "image_download_button_description": "在保存旁边显示图片下载按钮。空间不足时使用单独一行。"
+  "image_download_button_description": "在保存旁边显示图片下载按钮。空间不足时使用单独一行。",
+  "download_folder_choose": "选择文件夹",
+  "muted_pin_words_placeholder": "例如：剧透",
+  "button_back": "返回",
+  "button_clear": "清空"
 }

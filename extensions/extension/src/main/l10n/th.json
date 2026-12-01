@@ -139,5 +139,9 @@
   "download_batch_done": "เสร็จสิ้น: บันทึกแล้ว %1/%2 · ล้มเหลว %3 · ข้าม %4",
   "board_download_queued": "บอร์ดอยู่ในคิว · ลำดับ %d",
   "image_download_button_title": "แสดงปุ่มดาวน์โหลด",
-  "image_download_button_description": "แสดงปุ่มดาวน์โหลดรูปภาพข้างบันทึก หากพื้นที่ไม่พอจะใช้แถวแยกต่างหาก"
+  "image_download_button_description": "แสดงปุ่มดาวน์โหลดรูปภาพข้างบันทึก หากพื้นที่ไม่พอจะใช้แถวแยกต่างหาก",
+  "download_folder_choose": "เลือกโฟลเดอร์",
+  "muted_pin_words_placeholder": "ตัวอย่าง: สปอยล์",
+  "button_back": "ย้อนกลับ",
+  "button_clear": "ล้าง"
 }

@@ -139,5 +139,9 @@
   "download_batch_done": "Befejezve: Mentve %1/%2 · Hibák %3 · Kihagyva %4",
   "board_download_queued": "Tábla a sorban · hely %d",
   "image_download_button_title": "Letöltés gomb megjelenítése",
-  "image_download_button_description": "Képletöltési gombot jelenít meg a Mentés mellett. Kevés hely esetén külön sort használ."
+  "image_download_button_description": "Képletöltési gombot jelenít meg a Mentés mellett. Kevés hely esetén külön sort használ.",
+  "download_folder_choose": "Mappa kiválasztása",
+  "muted_pin_words_placeholder": "Példa: spoiler",
+  "button_back": "Vissza",
+  "button_clear": "Törlés"
 }
