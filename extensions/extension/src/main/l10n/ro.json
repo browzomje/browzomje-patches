@@ -14,8 +14,8 @@
   "board_no_pins": "Niciun pin încărcat: derulați panoul și încercați din nou",
   "button_cancel": "Anulează",
   "button_copy": "Copie",
-  "button_export": "Export",
-  "button_import": "Import",
+  "button_export": "Exportă",
+  "button_import": "Importă",
   "button_refresh": "Reîmprospătare",
   "button_save": "Salvează",
   "copy_link_label": "Copiază linkul direct",
@@ -27,7 +27,7 @@
   "download_folder_default": "Folosește implicit",
   "download_folder_failed": "Dosarul nu a putut fi salvat.",
   "download_folder_hint": "Dosar în Download / Pictures / DCIM pentru imagini și videoclipuri directe. Gol păstrează căile implicite. Fișierele existente rămân pe loc.",
-  "download_folder_invalid": "Introduceți un dosar relativ valid, fără dosare ascunse sau referințe la dosarul părinte.",
+  "download_folder_invalid": "Alege dosarul (Download / Pictures / DCIM).",
   "download_folder_title": "Dosar de descărcare",
   "download_image_label": "Descărcare",
   "download_image_started": "Se descarcă imaginea...",
@@ -143,5 +143,5 @@
   "download_folder_choose": "Alege dosarul",
   "muted_pin_words_placeholder": "Exemplu: spoiler",
   "button_back": "Înapoi",
-  "button_clear": "Șterge"
+  "button_clear": "Golește"
 }

@@ -27,7 +27,7 @@
   "download_folder_default": "ডিফল্ট ব্যবহার করুন",
   "download_folder_failed": "ফোল্ডার সংরক্ষণ করা যায়নি।",
   "download_folder_hint": "ছবি ও সরাসরি ভিডিওর জন্য Download / Pictures / DCIM-এর ভেতরের ফোল্ডার। খালি রাখলে ডিফল্ট থাকবে। আগের ফাইল সরানো হবে না।",
-  "download_folder_invalid": "লুকানো ফোল্ডার বা মূল ফোল্ডারে ফেরার অংশ ছাড়া বৈধ আপেক্ষিক ফোল্ডার লিখুন।",
+  "download_folder_invalid": "ফোল্ডার বাছুন (Download / Pictures / DCIM).",
   "download_folder_title": "ডাউনলোড ফোল্ডার",
   "download_image_label": "ডাউনলোড",
   "download_image_started": "ছবি ডাউনলোড করা হচ্ছে…",
@@ -143,5 +143,5 @@
   "download_folder_choose": "ফোল্ডার বাছুন",
   "muted_pin_words_placeholder": "উদাহরণ: স্পয়লার",
   "button_back": "ফিরে যান",
-  "button_clear": "মুছুন"
+  "button_clear": "খালি করুন"
 }

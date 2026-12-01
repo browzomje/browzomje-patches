@@ -27,7 +27,7 @@
   "download_folder_default": "Utiliser le défaut",
   "download_folder_failed": "Impossible d’enregistrer le dossier.",
   "download_folder_hint": "Dossier dans Download / Pictures / DCIM pour les images et vidéos directes. Vide conserve les chemins par défaut. Les fichiers existants restent en place.",
-  "download_folder_invalid": "Saisissez un dossier relatif valide, sans dossiers cachés ni références au dossier parent.",
+  "download_folder_invalid": "Choisir un dossier (Download / Pictures / DCIM).",
   "download_folder_title": "Dossier de téléchargement",
   "download_image_label": "Télécharger",
   "download_image_started": "Téléchargement de l'image…",
@@ -143,5 +143,5 @@
   "download_folder_choose": "Choisir un dossier",
   "muted_pin_words_placeholder": "Exemple : spoiler",
   "button_back": "Retour",
-  "button_clear": "Effacer"
+  "button_clear": "Vider"
 }

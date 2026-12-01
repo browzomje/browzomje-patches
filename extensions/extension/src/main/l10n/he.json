@@ -27,7 +27,7 @@
   "download_folder_default": "שימוש בברירת מחדל",
   "download_folder_failed": "לא ניתן לשמור את התיקייה.",
   "download_folder_hint": "תיקייה בתוך Download / Pictures / DCIM לתמונות ולסרטונים ישירים. שדה ריק שומר על ברירות המחדל. קבצים קיימים נשארים במקומם.",
-  "download_folder_invalid": "יש להזין תיקייה יחסית תקינה ללא תיקיות מוסתרות או הפניות לתיקיית אב.",
+  "download_folder_invalid": "בחירת תיקייה (Download / Pictures / DCIM).",
   "download_folder_title": "תיקיית הורדות",
   "download_image_label": "הורדה",
   "download_image_started": "הורדת תמונה...",
@@ -143,5 +143,5 @@
   "download_folder_choose": "בחירת תיקייה",
   "muted_pin_words_placeholder": "לדוגמה: ספוילר",
   "button_back": "חזרה",
-  "button_clear": "ניקוי"
+  "button_clear": "ריקון ההיסטוריה"
 }

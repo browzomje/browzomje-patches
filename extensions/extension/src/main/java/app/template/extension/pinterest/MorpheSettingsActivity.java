@@ -840,10 +840,22 @@ public final class MorpheSettingsActivity extends Activity {
 
     private Button addPairedSheetAction(LinearLayout row, String label, String icon, Runnable action, boolean trailing) {
         Button button = addHistoryAction(row, label, icon, action);
+        if ("ic_vr_check_gestalt".equals(icon)) {
+            stylePrimaryAction(button);
+            setSheetActionIcon(button, icon);
+        }
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, -2, 1f);
         if(trailing) params.setMarginStart(dp(6)); else params.setMarginEnd(dp(6));
         button.setLayoutParams(params);
         return button;
+    }
+
+    private void stylePrimaryAction(Button button) {
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(Color.WHITE);
+        background.setCornerRadius(dp(24));
+        button.setBackground(background);
+        button.setTextColor(Color.BLACK);
     }
 
     private void fitFolderPath(TextView field) {
@@ -867,7 +879,7 @@ public final class MorpheSettingsActivity extends Activity {
         input.setTypeface(fontRegular != null ? fontRegular : Typeface.DEFAULT);
         input.setPadding(dp(16), dp(12), dp(16), dp(12));
         GradientDrawable background = new GradientDrawable();
-        background.setColor(BUTTON_BACKGROUND);
+        background.setColor(Color.parseColor("#222222"));
         background.setCornerRadius(dp(16));
         input.setBackground(background);
         input.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob) -> fitFolderPath(input));
@@ -875,7 +887,9 @@ public final class MorpheSettingsActivity extends Activity {
         LinearLayout card = newSettingsSheet(dialog, MorpheStrings.get("download_folder_title"));
         pendingDownloadFolderInput = input;
         dialog.setOnDismissListener(ignored -> pendingDownloadFolderInput = null);
-        card.addView(input);
+        LinearLayout.LayoutParams pathParams = new LinearLayout.LayoutParams(-1, -2);
+        pathParams.topMargin = dp(12);
+        card.addView(input, pathParams);
         addHistoryAction(card, MorpheStrings.get("download_folder_choose"), "ic_vr_folder_gestalt", () -> {
             Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
             String selected = (String) input.getTag();
@@ -1043,6 +1057,8 @@ public final class MorpheSettingsActivity extends Activity {
         for (int index = 0; index < presetTitles.length; index++) {
             final int preset = index;
             Button button = newButton(MorpheStrings.get(presetTitles[index]));
+            String[] icons = { "ic_vr_eye_slash_gestalt", "ic_vr_eye_gestalt", "ic_vr_sparkle_gestalt" };
+            setSheetActionIcon(button, icons[index]);
             button.setOnClickListener(v -> {
                 java.util.Set<String> suggested = PinMenuFilter.recommended();
                 for (java.util.Map.Entry<String, android.widget.CheckBox> check : checks.entrySet())
@@ -1074,14 +1090,12 @@ public final class MorpheSettingsActivity extends Activity {
         actions.setGravity(Gravity.END);
         actions.setPadding(0, dp(20), 0, 0);
         Button cancel = newButton(MorpheStrings.get(MorpheStrings.BUTTON_CANCEL));
+        setSheetActionIcon(cancel, "ic_vr_close_gestalt");
         cancel.setOnClickListener(v -> dialog.dismiss());
         actions.addView(cancel);
         Button save = newButton(MorpheStrings.get(MorpheStrings.BUTTON_SAVE));
-        GradientDrawable saveBackground = new GradientDrawable();
-        saveBackground.setColor(TEXT_PRIMARY);
-        saveBackground.setCornerRadius(dp(24));
-        save.setBackground(saveBackground);
-        save.setTextColor(Color.BLACK);
+        stylePrimaryAction(save);
+        setSheetActionIcon(save, "ic_vr_check_gestalt");
         save.setOnClickListener(v -> {
             MorpheSettingsStore.setMenuFilter(PinMenuFilter.encode(selected));
             dialog.dismiss();

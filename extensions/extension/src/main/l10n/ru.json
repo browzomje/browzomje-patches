@@ -27,7 +27,7 @@
   "download_folder_default": "По умолчанию",
   "download_folder_failed": "Не удалось сохранить папку.",
   "download_folder_hint": "Папка внутри Download / Pictures / DCIM для изображений и прямых видео. Пустое поле сохраняет стандартные пути. Существующие файлы остаются на месте.",
-  "download_folder_invalid": "Введите допустимую относительную папку без скрытых папок и переходов к родительской папке.",
+  "download_folder_invalid": "Выбрать папку (Download / Pictures / DCIM).",
   "download_folder_title": "Папка загрузок",
   "download_image_label": "Скачать",
   "download_image_started": "Изображение загружается…",

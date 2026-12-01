@@ -27,7 +27,7 @@
   "download_folder_default": "Gunakan bawaan",
   "download_folder_failed": "Tidak dapat menyimpan folder.",
   "download_folder_hint": "Folder di dalam Download / Pictures / DCIM untuk gambar dan video langsung. Kosong mempertahankan jalur bawaan. File yang ada tetap di tempatnya.",
-  "download_folder_invalid": "Masukkan folder relatif yang valid tanpa folder tersembunyi atau rujukan ke folder induk.",
+  "download_folder_invalid": "Pilih folder (Download / Pictures / DCIM).",
   "download_folder_title": "Folder unduhan",
   "download_image_label": "Unduh",
   "download_image_started": "Mengunduh gambar…",
@@ -102,7 +102,7 @@
   "section_diagnostics": "Diagnostik",
   "section_download": "Unduh",
   "section_navbar": "Bar Navigasi",
-  "section_pin_menu": "Pin menu",
+  "section_pin_menu": "Menu Pin",
   "settings_recommended": "Gunakan pengaturan yang direkomendasikan",
   "settings_search": "Cari di pengaturan",
   "settings_search_empty": "Tidak ada pengaturan yang ditemukan",
@@ -143,5 +143,5 @@
   "download_folder_choose": "Pilih folder",
   "muted_pin_words_placeholder": "Contoh: spoiler",
   "button_back": "Kembali",
-  "button_clear": "Hapus"
+  "button_clear": "Kosongkan"
 }

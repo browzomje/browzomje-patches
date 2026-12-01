@@ -27,7 +27,7 @@
   "download_folder_default": "Standard verwenden",
   "download_folder_failed": "Der Ordner konnte nicht gespeichert werden.",
   "download_folder_hint": "Ordner unter Download / Pictures / DCIM für Bilder und direkte Videos. Leer lassen, um die Standardpfade beizubehalten. Vorhandene Dateien bleiben an ihrem Ort.",
-  "download_folder_invalid": "Gib einen gültigen relativen Ordner ohne versteckte Ordner oder übergeordnete Verweise ein.",
+  "download_folder_invalid": "Ordner auswählen (Download / Pictures / DCIM).",
   "download_folder_title": "Downloadordner",
   "download_image_label": "Herunterladen",
   "download_image_started": "Bild wird heruntergeladen…",

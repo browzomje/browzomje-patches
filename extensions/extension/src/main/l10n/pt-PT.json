@@ -27,7 +27,7 @@
   "download_folder_default": "Usar predefinição",
   "download_folder_failed": "Não foi possível guardar a pasta.",
   "download_folder_hint": "Pasta dentro de Download / Pictures / DCIM para imagens e vídeos diretos. Vazio mantém os caminhos predefinidos. Os ficheiros existentes não serão movidos.",
-  "download_folder_invalid": "Introduza uma pasta relativa válida, sem pastas ocultas ou referências à pasta superior.",
+  "download_folder_invalid": "Escolher pasta (Download / Pictures / DCIM).",
   "download_folder_title": "Pasta de transferências",
   "download_image_label": "Descarregar",
   "download_image_started": "A descarregar a imagem…",
@@ -100,7 +100,7 @@
   "section_backup": "Cópia de segurança",
   "section_content": "Conteúdo",
   "section_diagnostics": "Diagnóstico",
-  "section_download": "Download",
+  "section_download": "Transferências",
   "section_navbar": "Barra de navegação",
   "section_pin_menu": "Menu do Pin",
   "settings_recommended": "Usar configurações recomendadas",
@@ -143,5 +143,5 @@
   "download_folder_choose": "Escolher pasta",
   "muted_pin_words_placeholder": "Exemplo: spoiler",
   "button_back": "Voltar",
-  "button_clear": "Limpar"
+  "button_clear": "Esvaziar"
 }

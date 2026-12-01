@@ -27,7 +27,7 @@
   "download_folder_default": "使用默认值",
   "download_folder_failed": "无法保存文件夹。",
   "download_folder_hint": "用于图片和直接下载视频的 Download / Pictures / DCIM 子文件夹。留空可保留默认路径。现有文件不会移动。",
-  "download_folder_invalid": "请输入有效的相对文件夹，不含隐藏文件夹或上级目录引用。",
+  "download_folder_invalid": "选择文件夹 (Download / Pictures / DCIM).",
   "download_folder_title": "下载文件夹",
   "download_image_label": "下载",
   "download_image_started": "正在下载图片…",
@@ -143,5 +143,5 @@
   "download_folder_choose": "选择文件夹",
   "muted_pin_words_placeholder": "例如：剧透",
   "button_back": "返回",
-  "button_clear": "清空"
+  "button_clear": "清空记录"
 }

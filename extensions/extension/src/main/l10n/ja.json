@@ -27,7 +27,7 @@
   "download_folder_default": "既定値を使用",
   "download_folder_failed": "フォルダを保存できませんでした。",
   "download_folder_hint": "画像と直接ダウンロードする動画を保存するDownload / Pictures / DCIM内のフォルダです。空欄なら既定の保存先を使用します。既存のファイルは移動しません。",
-  "download_folder_invalid": "隠しフォルダや親フォルダへの参照を含まない、有効な相対フォルダを入力してください。",
+  "download_folder_invalid": "フォルダを選択 (Download / Pictures / DCIM).",
   "download_folder_title": "ダウンロード先フォルダ",
   "download_image_label": "ダウンロード",
   "download_image_started": "画像をダウンロード中…",
@@ -143,5 +143,5 @@
   "download_folder_choose": "フォルダを選択",
   "muted_pin_words_placeholder": "例：ネタバレ",
   "button_back": "戻る",
-  "button_clear": "消去"
+  "button_clear": "履歴を消去"
 }

@@ -14,7 +14,7 @@
   "board_no_pins": "Nenačítali sa žiadne špendlíky: posuňte nástenku a skúste to znova",
   "button_cancel": "Zrušiť",
   "button_copy": "Kopírovať",
-  "button_export": "Export",
+  "button_export": "Exportovať",
   "button_import": "Dovoz",
   "button_refresh": "Obnoviť",
   "button_save": "Uložiť",
@@ -27,7 +27,7 @@
   "download_folder_default": "Použiť predvolené",
   "download_folder_failed": "Priečinok sa nepodarilo uložiť.",
   "download_folder_hint": "Priečinok v Download / Pictures / DCIM pre obrázky a priame videá. Prázdne pole zachová predvolené cesty. Existujúce súbory zostanú na mieste.",
-  "download_folder_invalid": "Zadajte platný relatívny priečinok bez skrytých priečinkov a odkazov na nadradený priečinok.",
+  "download_folder_invalid": "Vybrať priečinok (Download / Pictures / DCIM).",
   "download_folder_title": "Priečinok sťahovania",
   "download_image_label": "Stiahnuť",
   "download_image_started": "Sťahovanie obrázku...",
@@ -143,5 +143,5 @@
   "download_folder_choose": "Vybrať priečinok",
   "muted_pin_words_placeholder": "Príklad: spojler",
   "button_back": "Späť",
-  "button_clear": "Vymazať"
+  "button_clear": "Vyprázdniť"
 }

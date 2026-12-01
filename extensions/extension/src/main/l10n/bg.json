@@ -27,7 +27,7 @@
   "download_folder_default": "По подразбиране",
   "download_folder_failed": "Папката не можа да бъде запазена.",
   "download_folder_hint": "Папка в Download / Pictures / DCIM за изображения и директни видеоклипове. Празно запазва настройките по подразбиране. Съществуващите файлове остават на място.",
-  "download_folder_invalid": "Въведете валидна относителна папка без скрити папки или връщане към родителска папка.",
+  "download_folder_invalid": "Избор на папка (Download / Pictures / DCIM).",
   "download_folder_title": "Папка за изтегляне",
   "download_image_label": "Изтегляне",
   "download_image_started": "Изтегляне на изображението…",
@@ -143,5 +143,5 @@
   "download_folder_choose": "Избор на папка",
   "muted_pin_words_placeholder": "Пример: спойлер",
   "button_back": "Назад",
-  "button_clear": "Изчистване"
+  "button_clear": "Изпразване"
 }

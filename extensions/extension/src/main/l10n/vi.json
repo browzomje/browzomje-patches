@@ -3,12 +3,12 @@
   "ads_title": "Tắt quảng cáo",
   "app_version_label": "Phiên bản ứng dụng",
   "backup_hint": "Việc gỡ cài đặt ứng dụng hay xóa dữ liệu của nó sẽ khôi phục thiết lập Morphe. Xuất chúng trước để khôi phục sau.",
-  "board_download_already": "Already downloaded (%d).",
+  "board_download_already": "Đã tải xuống (%d).",
   "board_download_description": "Đang tải tất cả Ghim…",
   "board_download_done": "Trong hàng đợi tải xuống: ảnh (%1), video (%2).",
   "board_download_failed": "Tải xuống thất bại (%d).",
   "board_download_label": "Tải xuống tất cả Ghim trên bảng",
-  "board_download_skipped": "Videos that need an external app (yt-dlp): %d.",
+  "board_download_skipped": "Video cần ứng dụng bên ngoài (yt-dlp): %d.",
   "board_download_started": "Đang tải Ghim xuống (%d)…",
   "board_download_title": "Tải xuống tất cả Ghim trên bảng",
   "board_no_pins": "Chưa có Ghim nào được tải. Hãy cuộn bảng và thử lại.",
@@ -27,7 +27,7 @@
   "download_folder_default": "Dùng mặc định",
   "download_folder_failed": "Không thể lưu thư mục.",
   "download_folder_hint": "Thư mục trong Download / Pictures / DCIM cho ảnh và video trực tiếp. Để trống để giữ đường dẫn mặc định. Tệp hiện có giữ nguyên vị trí.",
-  "download_folder_invalid": "Nhập thư mục tương đối hợp lệ, không có thư mục ẩn hoặc tham chiếu đến thư mục cha.",
+  "download_folder_invalid": "Chọn thư mục (Download / Pictures / DCIM).",
   "download_folder_title": "Thư mục tải xuống",
   "download_image_label": "Tải về",
   "download_image_started": "Đang tải về ảnh...",
@@ -143,5 +143,5 @@
   "download_folder_choose": "Chọn thư mục",
   "muted_pin_words_placeholder": "Ví dụ: tiết lộ nội dung",
   "button_back": "Quay lại",
-  "button_clear": "Xóa"
+  "button_clear": "Xóa lịch sử"
 }

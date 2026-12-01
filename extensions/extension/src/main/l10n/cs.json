@@ -14,8 +14,8 @@
   "board_no_pins": "Nebyly načteny žádné špendlíky: posuňte nástěnku a zkuste to znovu",
   "button_cancel": "Zrušit",
   "button_copy": "Kopírovat",
-  "button_export": "Export",
-  "button_import": "Import",
+  "button_export": "Exportovat",
+  "button_import": "Importovat",
   "button_refresh": "Obnovit",
   "button_save": "Uložit",
   "copy_link_label": "Kopírovat přímý odkaz",
@@ -27,7 +27,7 @@
   "download_folder_default": "Použít výchozí",
   "download_folder_failed": "Složku se nepodařilo uložit.",
   "download_folder_hint": "Složka uvnitř Download / Pictures / DCIM pro obrázky a přímá videa. Prázdné pole zachová výchozí cesty. Existující soubory zůstanou na místě.",
-  "download_folder_invalid": "Zadejte platnou relativní složku bez skrytých složek a odkazů na nadřazenou složku.",
+  "download_folder_invalid": "Vybrat složku (Download / Pictures / DCIM).",
   "download_folder_title": "Složka stahování",
   "download_image_label": "Ke stažení",
   "download_image_started": "Stahování obrázku...",
@@ -143,5 +143,5 @@
   "download_folder_choose": "Vybrat složku",
   "muted_pin_words_placeholder": "Příklad: spoiler",
   "button_back": "Zpět",
-  "button_clear": "Vymazat"
+  "button_clear": "Vyprázdnit"
 }
