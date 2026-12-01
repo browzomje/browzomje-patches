@@ -6,6 +6,7 @@ the Morphe CLI fat JAR, and an Android SDK (aapt and an android.jar platform).
 """
 import argparse
 import os
+import re
 from pathlib import Path
 import subprocess
 import tempfile
@@ -26,6 +27,17 @@ def run(command, **kwargs):
     if result.returncode:
         raise RuntimeError(f'{command[0]} failed:\n{result.stdout}\n{result.stderr}')
     return result
+
+
+# Inspect the built bundle, not generated catalog files that may be stale.
+listing = run(['java', '-jar', args.cli, 'list-patches', '--patches', args.bundle,
+               '-f', 'com.pinterest', '-p', '-v'])
+versions = set(re.findall(r'^\s+(14\.\d+\.\d+)\s*$', listing.stdout + listing.stderr, re.MULTILINE))
+expected_versions = {'14.39.0', '14.43.0', '14.44.0', '14.45.0'}
+if versions != expected_versions:
+    raise AssertionError(f'Unexpected Pinterest compatibility in built bundle: {sorted(versions)}; '
+                         f'expected {sorted(expected_versions)}')
+print('PASS built bundle advertises only the supported Pinterest versions')
 
 
 with tempfile.TemporaryDirectory(prefix='pinterest-targets-') as temp:
