@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-11-30T17:12:06",
-  "description": "## [1.21.4-dev.3](https://github.com/browzomje/browzomje-patches/compare/v1.21.4-dev.2...v1.21.4-dev.3) (2026-11-30)\n\n### 🐛 Bug Fixes\n\n* **Pinterest:** unify download feedback and serialize board transfers ([14b61a9](https://github.com/browzomje/browzomje-patches/commit/14b61a9af9acfff6bd63074ba0e50107d0482543))",
-  "download_url": "https://github.com/browzomje/browzomje-patches/releases/download/v1.21.4-dev.3/patches-1.21.4-dev.3.mpp",
+  "created_at": "2026-12-01T01:41:52",
+  "description": "## [1.21.4-dev.4](https://github.com/browzomje/browzomje-patches/compare/v1.21.4-dev.3...v1.21.4-dev.4) (2026-12-01)\n\n### 🐛 Bug Fixes\n\n* **Pinterest:** refine download and muted-word settings dialogs ([2155b39](https://github.com/browzomje/browzomje-patches/commit/2155b39237a02340745967a5c30ba83017766728))",
+  "download_url": "https://github.com/browzomje/browzomje-patches/releases/download/v1.21.4-dev.4/patches-1.21.4-dev.4.mpp",
   "signature_download_url": "",
-  "version": "1.21.4-dev.3"
+  "version": "1.21.4-dev.4"
 }

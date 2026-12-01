@@ -1,3 +1,9 @@
+## [1.21.4-dev.4](https://github.com/browzomje/browzomje-patches/compare/v1.21.4-dev.3...v1.21.4-dev.4) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **Pinterest:** refine download and muted-word settings dialogs ([2155b39](https://github.com/browzomje/browzomje-patches/commit/2155b39237a02340745967a5c30ba83017766728))
+
 ## [1.21.4-dev.3](https://github.com/browzomje/browzomje-patches/compare/v1.21.4-dev.2...v1.21.4-dev.3) (2026-11-30)
 
 ### 🐛 Bug Fixes
