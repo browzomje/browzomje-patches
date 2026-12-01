@@ -1,8 +1,9 @@
 package app.browzomje.extension.pinterest;
 
 import android.content.*;
-import android.graphics.Color;
-import android.graphics.drawable.GradientDrawable;
+import android.content.res.ColorStateList;
+import android.content.res.TypedArray;
+import android.graphics.drawable.Drawable;
 import android.view.*;
 import android.widget.*;
 import java.lang.reflect.Field;
@@ -44,20 +45,39 @@ public final class ImageDownloadButton {
     private static boolean hasAction(ViewGroup group,String name){int id=resource(group,name);return id!=0&&group.findViewById(id)!=null;}
     static boolean fits(int width,int occupied,int target){return width>0&&width-occupied>=target;}
     private static final class State {
-        final ViewGroup bar;final TextView button;final int originalBottom;final boolean originalClip;
+        final ViewGroup bar;final TextView button;Drawable icon;final int originalBottom;final boolean originalClip;
         Object pin;View save,observed;ViewGroup inline;
         final View.OnLayoutChangeListener changes=(v,l,t,r,b,ol,ot,or,ob)->schedule();
         int inlinePadding,assignedWidth,baseWidth,lastMode=-1;boolean posted,updating;
         State(ViewGroup root){
             bar=root;originalBottom=root.getPaddingBottom();originalClip=root.getClipToPadding();
-            button=new TextView(root.getContext());button.setGravity(Gravity.CENTER);button.setTextSize(14);button.setTextColor(Color.BLACK);
+            button=new TextView(root.getContext());button.setGravity(Gravity.CENTER);button.setTextSize(14);
             button.setContentDescription(MorpheStrings.get("download_image_label"));button.setMinHeight(dp(48));button.setMinWidth(dp(48));
-            GradientDrawable bg=new GradientDrawable();bg.setColor(0xffe2e2e2);bg.setCornerRadius(dp(24));button.setBackground(bg);
-            int icon=root.getResources().getIdentifier("ic_vr_download_gestalt","drawable","com.pinterest");
-            if(icon!=0){android.graphics.drawable.Drawable drawable=root.getContext().getDrawable(icon);if(drawable!=null){drawable=drawable.mutate();drawable.setTint(Color.BLACK);drawable.setBounds(0,0,dp(24),dp(24));button.setCompoundDrawables(drawable,null,null,null);}}
+            int iconId=root.getResources().getIdentifier("ic_vr_download_gestalt","drawable","com.pinterest");
+            if(iconId!=0){icon=root.getContext().getDrawable(iconId);if(icon!=null){icon=icon.mutate();icon.setBounds(0,0,dp(24),dp(24));button.setCompoundDrawables(icon,null,null,null);}}
             button.setCompoundDrawablePadding(dp(6));button.setPadding(dp(12),0,dp(12),0);button.setFocusable(true);
             button.setOnClickListener(v->download(v.getContext(),pin));
             bar.addOnLayoutChangeListener(changes);
+        }
+        // Read the native action tint on every bind/layout, including reused rows after a theme change.
+        void style(){
+            ColorStateList colors;
+            TypedArray theme=bar.getContext().obtainStyledAttributes(new int[]{android.R.attr.textColorPrimary});
+            try{colors=theme.getColorStateList(0);}finally{theme.recycle();}
+            ImageView nativeIcon=null;
+            for(String name:new String[]{"action_module_share_icon_sab","action_module_share_icon","action_module_overflow_icon","overflow_button"}){
+                int id=resource(bar,name);View action=id==0?null:bar.findViewById(id);
+                if(action!=null&&action.getVisibility()==View.VISIBLE)nativeIcon=findIcon(action);
+                if(nativeIcon!=null)break;
+            }
+            if(nativeIcon!=null&&nativeIcon.getImageTintList()!=null)colors=nativeIcon.getImageTintList();
+            if(colors!=null){button.setTextColor(colors);if(icon!=null)icon.setTintList(colors);}
+            if(icon!=null)icon.setColorFilter(nativeIcon==null?null:nativeIcon.getColorFilter());
+        }
+        ImageView findIcon(View view){
+            if(view instanceof ImageView)return (ImageView)view;
+            if(view instanceof ViewGroup){ViewGroup group=(ViewGroup)view;for(int i=0;i<group.getChildCount();i++){View child=group.getChildAt(i);if(child.getVisibility()!=View.VISIBLE)continue;ImageView found=findIcon(child);if(found!=null)return found;}}
+            return null;
         }
         void bind(View current,Object model){
             if(save!=current){if(save!=null)save.removeOnLayoutChangeListener(changes);save=current;save.addOnLayoutChangeListener(changes);}
@@ -80,6 +100,7 @@ public final class ImageDownloadButton {
                 boolean enabled=MorpheSettingsStore.effective(MorpheSettingsStore.KEY_IMAGE_DOWNLOAD_BUTTON);
                 Object image=PinImageMenu.bestImage(pin);
                 if(!enabled||pin==null||image==null||AdDetector.isVideoPin(pin)){remove();button.setVisibility(View.GONE);return;}
+                style();
                 ViewGroup cluster=save.getParent() instanceof ViewGroup?(ViewGroup)save.getParent():null;
                 int occupied=0;
                 for(int i=0;i<bar.getChildCount();i++){View child=bar.getChildAt(i);if(child!=button&&child.getVisibility()!=View.GONE)occupied+=child.getWidth();}
