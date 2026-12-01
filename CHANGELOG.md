@@ -1,3 +1,14 @@
+## [1.21.4](https://github.com/browzomje/browzomje-patches/compare/v1.21.3...v1.21.4) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **Pinterest:** match download action to native theme colors ([8217ed3](https://github.com/browzomje/browzomje-patches/commit/8217ed3208386e00ad2cad53490223c1f522ac86))
+* **Pinterest:** polish settings actions and localization ([39163c5](https://github.com/browzomje/browzomje-patches/commit/39163c53d0403ebb0213c540cfa2e913f628a84c))
+* **Pinterest:** preserve public roots in download destinations ([194b412](https://github.com/browzomje/browzomje-patches/commit/194b412bc2e5e32b6b27840a3165f591309a57eb)), closes [#73](https://github.com/browzomje/browzomje-patches/issues/73) [#77](https://github.com/browzomje/browzomje-patches/issues/77)
+* **Pinterest:** refine download and muted-word settings dialogs ([2155b39](https://github.com/browzomje/browzomje-patches/commit/2155b39237a02340745967a5c30ba83017766728))
+* **Pinterest:** unify download feedback and serialize board transfers ([14b61a9](https://github.com/browzomje/browzomje-patches/commit/14b61a9af9acfff6bd63074ba0e50107d0482543))
+* **release:** rebuild bundles with the published runtime version ([1b8857c](https://github.com/browzomje/browzomje-patches/commit/1b8857ca1ca8423dda12b14f8538aee0a1a15572))
+
 ## [1.21.4-dev.5](https://github.com/browzomje/browzomje-patches/compare/v1.21.4-dev.4...v1.21.4-dev.5) (2026-12-01)
 
 ### 🐛 Bug Fixes
