@@ -44,7 +44,7 @@ val downloadBoardPatch = bytecodePatch(
     extendWith("extensions/extension.mpe")
 
     execute {
-        if (packageMetadata.versionName in setOf("14.44.0", "14.45.0")) {
+        if (packageMetadata.versionName in setOf("14.44.0", "14.45.0", "14.46.0")) {
             val service = classDefByOrNull { owner -> owner.methods.any { method ->
                 method.parameterTypes.map(CharSequence::toString) == List(3) { "Ljava/lang/String;" } &&
                 method.annotations.any { annotation -> annotation.elements.any { element ->
@@ -110,7 +110,7 @@ val downloadBoardPatch = bytecodePatch(
         val method = mutableClassDefBy(builderClass).methods
             .first { it.isBoardOptionsMenuBuilder(optionsEnum.type) }
 
-        if (packageMetadata.versionName in setOf("14.44.0", "14.45.0")) {
+        if (packageMetadata.versionName in setOf("14.44.0", "14.45.0", "14.46.0")) {
             fun hasField(owner: com.android.tools.smali.dexlib2.iface.ClassDef, name: String) = owner.fields.any { field ->
                 field.annotations.any { annotation -> annotation.elements.any { (it.value as? StringEncodedValue)?.value == name } }
             }
@@ -146,27 +146,32 @@ val downloadBoardPatch = bytecodePatch(
             PatchLog.info(PATCH_NAME,"menu-bound board identity captured")
         }
 
-        if (packageMetadata.versionName == "14.45.0") {
+        if (packageMetadata.versionName in setOf("14.45.0", "14.46.0")) {
+            val latest = packageMetadata.versionName == "14.46.0"
+            val icon = if (latest) "Lilm;" else "Ld52/o0;"
+            val row = if (latest) "Lbuu;-><init>(IILsnf0;Ljava/lang/String;Ljava/lang/String;Lfqg;Ljava/lang/Integer;Ljava/lang/String;Liej;Lilm;I)V"
+                else "Lt93/y;-><init>(IILt93/b0;Ljava/lang/String;Ljava/lang/String;Lt93/u;Ljava/lang/Integer;Ljava/lang/String;Ll72/t;Ld52/o0;I)V"
+            val enumRegister = if (latest) 4 else 3
+            val scratch = if (latest) 7 else 5
             val instructions = method.implementation!!.instructions
             val rowConstructor = instructions.indices.single { index ->
                 val instruction = instructions[index]
                 val ref = (instruction as? ReferenceInstruction)?.reference as? MethodReference
                 instruction.opcode == Opcode.INVOKE_DIRECT_RANGE && ref?.toString() ==
-                    "Lt93/y;-><init>(IILt93/b0;Ljava/lang/String;Ljava/lang/String;Lt93/u;" +
-                    "Ljava/lang/Integer;Ljava/lang/String;Ll72/t;Ld52/o0;I)V"
+                    row
             }
             val range = instructions[rowConstructor] as RegisterRangeInstruction
-            check(range.startRegister == 9 && range.registerCount == 12 && optionsEnum.type == "Ldy0/a;")
-            // v3 is the BoardOption enum. v5 is dead after the title ID is copied to v10.
+            check(range.startRegister == 9 && range.registerCount == 12 && optionsEnum.type == (if (latest) "Lve5;" else "Ldy0/a;"))
+            // The BoardOption is v3 (14.45) or v4 (14.46); v5/v7 is dead after the title is copied to v10.
             // Clear the constructor's default-icon bit after supplying the native Gestalt icon.
             method.addInstructions(rowConstructor, """
-                const-class v5, Ld52/o0;
-                invoke-static {v3, v5}, Lapp/browzomje/extension/pinterest/BoardMenuRowFactory;->boardOptionIcon(Ljava/lang/Enum;Ljava/lang/Class;)Ljava/lang/Object;
+                const-class v$scratch, $icon
+                invoke-static {v$enumRegister, v$scratch}, Lapp/browzomje/extension/pinterest/BoardMenuRowFactory;->boardOptionIcon(Ljava/lang/Enum;Ljava/lang/Class;)Ljava/lang/Object;
                 move-result-object v19
-                check-cast v19, Ld52/o0;
-                move/from16 v5, v20
-                and-int/lit16 v5, v5, -0x1001
-                move/from16 v20, v5
+                check-cast v19, $icon
+                move/from16 v$scratch, v20
+                and-int/lit16 v$scratch, v$scratch, -0x1001
+                move/from16 v20, v$scratch
             """.trimIndent())
             PatchLog.hooked(PATCH_NAME, method, "native board option icons")
         }

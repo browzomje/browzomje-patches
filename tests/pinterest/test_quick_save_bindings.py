@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the complete QuickSave runtime against synthetic 14.44/14.45 API contracts."""
+"""Run the complete QuickSave runtime against synthetic Pinterest API contracts."""
 from pathlib import Path
 import subprocess
 import tempfile
@@ -117,13 +117,152 @@ for package in ('y60', 'j70'):
     SOURCES[f'{package}/b.java'] = f'package {package};public class b {{public final Object a;public b(Object value){{a=value;}}}}'
 for model in ('pe', 'uu'):
     SOURCES[f'com/pinterest/api/model/{model}.java'] = f'package com.pinterest.api.model;public class {model} extends java.util.HashMap<String,Object> {{}}'
-with tempfile.TemporaryDirectory(prefix='pinterest-quick-save-bindings-') as temp:
-    files=[]
-    for name, content in SOURCES.items():
-        path=Path(temp)/name
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(content)
-        files.append(str(path))
-    subprocess.run(['javac','-d',temp,*files,str(SOURCE)],check=True)
-    for modern in ('false','true'):
-        subprocess.run(['java','-cp',temp,'fixture.Test',modern],check=True,timeout=10)
+
+FLAT_SOURCES = {name: content for name, content in SOURCES.items()
+                if name.startswith(('android/', 'app/', 'kotlin/'))}
+FLAT_SOURCES.update({
+    'fixture/Test.java': 'package fixture;public class Test {public static int errors;}',
+    'fixture/Continuation.java': 'package fixture;public interface Continuation {Object getContext();void resumeWith(Object value);}',
+    'com/pinterest/repository/pin/PinService.java': '''package com.pinterest.repository.pin;
+public interface PinService {
+ Object getPinBoards(String id,boolean include,fixture.Continuation continuation);
+ Object getPinBoards(String id,boolean include,Runnable unrelated);
+ Object reconcilePinBoards(String id,String add,String remove,Boolean profile,String sections,fixture.Continuation continuation);
+}''',
+    'ihw.java': 'public class ihw extends java.util.HashMap<String,Object> {ihw(String id){put("id",id);}}',
+    'gcx.java': 'public class gcx {public final Object b;gcx(Object pin){b=pin;}}',
+    'zo6.java': 'public class zo6 {public static FlatFixture.Application m(){return FlatFixture.application;}}',
+    'sq00.java': 'public interface sq00 {Object get();}',
+    'iit.java': 'public class iit {public final Object a;iit(Object value){a=value;}}',
+    't2c.java': 'public enum t2c {COROUTINE_SUSPENDED}',
+    'FlatFixture.java': '''import java.util.*;
+import android.view.View;
+import app.browzomje.extension.pinterest.QuickSave;
+import fixture.Continuation;
+
+public class FlatFixture {
+ public static final Application application=new Application();
+ static final Component component=new Component();
+ static final Session session=new Session();
+ static final Service service=new Service();
+ static int pickers;
+ public static class Application {public Object generatedComponent(){return component;}}
+ public static class TestActivity extends android.app.Activity {public Object generatedComponent(){return component;}}
+ public static class Session {public String id="account-a";public Object d(){return Map.of("id",id);}}
+ public static class Component {
+  public final sq00 v0=()->session;
+  public final sq00 v4=()->service;
+  public Actions n(){return new Actions();}
+ }
+ public static class Actions {public void f(ihw p,String a,String b,HashMap<?,?> m){check("101".equals(p.get("id")),"exact picker model");pickers++;}}
+ public static class Data {
+  final boolean saved;
+  Data(boolean s){saved=s;}
+  public boolean d(){return saved;}
+  public List<?> c(){return List.of();}
+  public List<?> e(){return List.of();}
+  public String h(){return "success";}
+  public Boolean f(){return saved;}
+ }
+ public static class Envelope {
+  final Data data;
+  Envelope(boolean profile){data=new Data(profile);}
+  public Object c(){return data;}
+ }
+ public static class Service implements com.pinterest.repository.pin.PinService {
+  boolean profile,delayed,failed,desired;
+  String lastPin;
+  Continuation pending;
+  Object response(){return new iit(new Envelope(profile));}
+  public Object getPinBoards(String id,boolean include,Continuation continuation){
+   check(include&&continuation.getContext()==kotlin.coroutines.g.a,"read supplies profile flag and empty context");
+   lastPin=id;
+   return response();
+  }
+  public Object getPinBoards(String id,boolean include,Runnable unrelated){throw new AssertionError("unrelated overload invoked");}
+  public Object reconcilePinBoards(String id,String add,String remove,Boolean state,String sections,Continuation continuation){
+   check(add==null&&remove==null&&sections==null,"existing board selections retained");
+   lastPin=id;
+   if(failed)return new Object();
+   desired=state;
+   if(delayed){pending=continuation;return t2c.COROUTINE_SUSPENDED;}
+   profile=state;
+   return response();
+  }
+  void finish(){profile=desired;Continuation continuation=pending;pending=null;continuation.resumeWith(response());}
+ }
+ public static class Button extends android.widget.TextView {
+  public void c(View.OnClickListener listener){setOnClickListener(listener);}
+  @Override public android.content.Context getContext(){return new TestActivity();}
+ }
+ public static class Split extends View {public final Button text=new Button();public Button B1(){return text;}}
+ public static class Binder {public final Button b=new Button();public final Split f=new Split();}
+ public static class Menu {public final List<Item> e=new ArrayList<>();}
+ public static class Item extends Button {
+  public final int j=Math.abs("context_save".hashCode());
+  int label,icon;
+  public void h(int resource){label=resource;}
+  public void f(int resource){icon=resource;}
+ }
+ static void check(boolean value,String message){if(!value)throw new AssertionError(message);}
+ public static void main(String[] args) {
+  ihw pin=new ihw("101");
+  Binder binder=new Binder();
+  View.OnClickListener nativeClick=v->{};
+  binder.b.setOnClickListener(nativeClick);
+  session.id="";
+  QuickSave.bindButton(binder,0,pin);
+  check(binder.b.click==nativeClick&&binder.b.hold==null,"keep native listeners without an active account");
+  session.id="account-a";
+  QuickSave.bindButton(binder,0,pin);
+  check(binder.b.click!=nativeClick&&binder.b.hold!=null,"close-up bindings installed");
+  binder.b.click.onClick(binder.b);
+  check(service.profile&&binder.b.selected,"profile save confirmed");
+  binder.b.hold.onLongClick(binder.b);
+  check(pickers==1,"activity component opens the native picker");
+  binder.b.visibility=8;
+  QuickSave.bindButton(binder,0,pin);
+  check(binder.f.text.click!=null,"split text button bound through its updated accessor");
+
+  Menu menu=new Menu();
+  Item item=new Item();
+  menu.e.add(item);
+  item.setOnClickListener(nativeClick);
+  QuickSave.bindRadial(menu,pin,new gcx(new Object()));
+  check(item.click==nativeClick,"preserve the native action for a non-Pin callback");
+  QuickSave.bindRadial(menu,new gcx(new ihw("202")),new gcx(pin));
+  check(item.click!=nativeClick,"radial action bound from the callback");
+  service.failed=true;
+  item.click.onClick(item);
+  check(service.profile&&item.label==Math.abs("one_tap_unsave_pin".hashCode())
+          &&fixture.Test.errors==1,"a failed native reply rolls back the optimistic radial state");
+  service.failed=false;
+  QuickSave.bindRadial(menu,null,new gcx(pin));
+  service.delayed=true;
+  item.click.onClick(item);
+  check(service.pending!=null&&"101".equals(service.lastPin),"suspend marker and selected callback Pin retained");
+  int before=item.label;
+  session.id="account-b";
+  service.finish();
+  check(item.label==before,"old account completion does not redraw the active account");
+  System.out.println("PASS complete QuickSave bindings, API failures, picker, and radial account isolation: 14.46");
+ }
+}''',
+})
+
+
+def run(sources, cases):
+    with tempfile.TemporaryDirectory(prefix='pinterest-quick-save-bindings-') as temp:
+        files = []
+        for name, content in sources.items():
+            path = Path(temp) / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content)
+            files.append(str(path))
+        subprocess.run(['javac', '-d', temp, *files, str(SOURCE)], check=True)
+        for case in cases:
+            subprocess.run(['java', '-cp', temp, *case], check=True, timeout=10)
+
+
+run(SOURCES, [('fixture.Test', 'false'), ('fixture.Test', 'true')])
+run(FLAT_SOURCES, [('FlatFixture',)])

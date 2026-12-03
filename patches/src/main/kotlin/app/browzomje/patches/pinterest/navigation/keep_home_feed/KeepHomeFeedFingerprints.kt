@@ -9,7 +9,7 @@ internal object HomeTabSelectionFingerprint : Fingerprint(
     strings = listOf("android_hf_auto_refresh"),
     custom = { method, _ ->
         method.parameterTypes.size == 2 && method.parameterTypes[0] == "I" &&
-            method.parameterTypes[1].toString().startsWith("Lcom/pinterest/framework/screens/")
+            method.parameterTypes[1].toString().startsWith("L")
     },
 )
 

@@ -116,7 +116,8 @@ object DynamicGridAppendFingerprint : Fingerprint(
         (owner.type == "Ltu1/g0;" && method.name == "A") ||
             (owner.type == "Lsw1/l0;" && method.name == "z") ||
             (owner.type == "Ldx1/o0;" && method.name == "y") ||
-            (owner.type == "Lu12/i0;" && method.name == "w")
+            (owner.type == "Lu12/i0;" && method.name == "w") ||
+            (owner.type == "Ltbv;" && method.name == "y")
     },
 )
 object DynamicGridReplaceFingerprint : Fingerprint(
@@ -124,7 +125,7 @@ object DynamicGridReplaceFingerprint : Fingerprint(
     parameters = listOf("Ljava/util/List;", "Z"),
     custom = { method, owner ->
         (method.name == "j0" && owner.type in setOf("Ltu1/g0;", "Lsw1/l0;")) ||
-            (method.name == "g0" && owner.type in setOf("Ldx1/o0;", "Lu12/i0;"))
+            (method.name == "g0" && owner.type in setOf("Ldx1/o0;", "Lu12/i0;", "Ltbv;"))
     },
 )
 object DynamicGridInsertFingerprint : Fingerprint(
@@ -133,14 +134,15 @@ object DynamicGridInsertFingerprint : Fingerprint(
     custom = { method, owner ->
         (owner.type == "Ltu1/g0;" && method.name == "Y") ||
             (owner.type == "Lsw1/l0;" && method.name == "X") ||
-            (method.name == "U" && owner.type in setOf("Ldx1/o0;", "Lu12/i0;"))
+            (method.name == "U" && owner.type in setOf("Ldx1/o0;", "Lu12/i0;")) ||
+            (owner.type == "Ltbv;" && method.name == "T")
     },
 )
 
 object RawGridAppendFingerprint : Fingerprint(
     name = "b", returnType = "V",
     parameters = listOf("Ljava/util/List;"),
-    custom = { _, owner -> owner.type in setOf("Ltu1/p;", "Lsw1/r;", "Ldx1/s;", "Lu12/p;") },
+    custom = { _, owner -> owner.type in setOf("Ltu1/p;", "Lsw1/r;", "Ldx1/s;", "Lu12/p;", "Ljjk;") },
 )
 
 private object RawGridResponseClassFingerprint : Fingerprint(

@@ -52,7 +52,8 @@ final class ContextMenuDownload {
         if (selection == null || !MorpheSettingsStore.isLongPressDownloadEnabled()) return;
         try {
             // q80.d exposes the selected grid model through a() on Pinterest 14.44.0.
-            Object pin = selection.getClass().getMethod("a").invoke(selection);
+            Object pin = selection.getClass().getMethod(
+                    selection.getClass().getName().equals("gcx") ? "V" : "a").invoke(selection);
             if (pin != null && (AdDetector.isCandidateModel(pin.getClass()) || isBoard(pin))) {
                 MENU_PINS.put(menuView, pin);
             }

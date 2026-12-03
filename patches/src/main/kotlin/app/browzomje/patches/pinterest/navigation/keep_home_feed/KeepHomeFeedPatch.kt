@@ -38,7 +38,7 @@ val keepHomeFeedPatch = bytecodePatch(
         name = "Pinterest",
         packageName = "com.pinterest",
         apkFileType = COMPATIBILITY_PINTEREST.apkFileType,
-        targets = COMPATIBILITY_PINTEREST.targets!!.filter { it.version in setOf("14.39.0", "14.43.0", "14.44.0", "14.45.0") },
+        targets = COMPATIBILITY_PINTEREST.targets!!.filter { it.version in setOf("14.39.0", "14.43.0", "14.44.0", "14.45.0", "14.46.0") },
     ))
     extendWith("extensions/extension.mpe")
     execute {
@@ -116,9 +116,9 @@ val keepHomeFeedPatch = bytecodePatch(
         // refreshes through a separate presenter callback, without posting an event.
         val reselect = HomeReselectionFingerprint.method
         val owner = mutableClassDefBy(reselect.definingClass)
-        val presenterPackage = "Lcom/pinterest/feature/home/mainfeed/"
+        val presenterTypes = owner.fields.map { it.type }.toSet()
         val refreshCall = reselect.calls().single { (_, ref) ->
-            ref.returnType == "V" && ref.definingClass.startsWith(presenterPackage) &&
+            ref.returnType == "V" && ref.definingClass in presenterTypes &&
                 ref.definingClass != owner.type &&
                 (ref.parameterTypes.isEmpty() || ref.parameterTypes.map { it.toString() } ==
                     listOf(ref.definingClass, "Ljava/util/HashMap;", "I"))

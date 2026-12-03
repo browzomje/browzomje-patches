@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply production patches to synthetic APKs for both supported API shapes.
+"""Apply production patches to synthetic APKs with distinct native API symbols.
 
 No Pinterest binaries or extracted sources are used. Requires a built bundle,
 the Morphe CLI fat JAR, and an Android SDK (aapt and an android.jar platform).
@@ -33,7 +33,7 @@ def run(command, **kwargs):
 listing = run(['java', '-jar', args.cli, 'list-patches', '--patches', args.bundle,
                '-f', 'com.pinterest', '-p', '-v'])
 versions = set(re.findall(r'^\s+(14\.\d+\.\d+)\s*$', listing.stdout + listing.stderr, re.MULTILINE))
-expected_versions = {'14.39.0', '14.43.0', '14.44.0', '14.45.0'}
+expected_versions = {'14.39.0', '14.43.0', '14.44.0', '14.45.0', '14.46.0'}
 if versions != expected_versions:
     raise AssertionError(f'Unexpected Pinterest compatibility in built bundle: {sorted(versions)}; '
                          f'expected {sorted(expected_versions)}')
@@ -42,20 +42,31 @@ print('PASS built bundle advertises only the supported Pinterest versions')
 
 with tempfile.TemporaryDirectory(prefix='pinterest-targets-') as temp:
     root = Path(temp)
-    for version, pin, surface in [('14.44.0', 'pe', 'Lfixture/OldSurface;'), ('14.45.0', 'uu', 'Lfixture/NewSurface;')]:
+    fixtures = [
+        ('14.44.0', 'Lcom/pinterest/api/model/pe;', 'Lfixture/OldSurface;', 'Lfixture/CloseupBinder;', 'b'),
+        ('14.45.0', 'Lcom/pinterest/api/model/uu;', 'Lfixture/NewSurface;', 'Lfixture/CloseupBinder;', 'b'),
+        ('14.46.0', 'LFixturePin;', 'Lfixture/UpdatedSurface;', 'Lfixture/UpdatedBinder;', 'bind'),
+    ]
+    for version, pin, surface, binder, bind_method in fixtures:
         work = root / version
         smali = work / 'smali'
         smali.mkdir(parents=True)
-        # Deliberately use different owner names from either real application.
-        # Only the Pin model package, native widgets, signatures and diagnostics
+        radial = ('m(Lfixture/Anchor;Lfixture/SelectedPinCallback;)' if version == '14.46.0'
+                  else f'n(Lfixture/Selection;{surface})')
+        # Deliberately use different owner names from the real applications.
+        # Only the shared Pin type, native widgets, signatures and diagnostics
         # form the matching contract. Values and bodies below are synthetic.
         sources = {
+            'Pin': f'''
+.class public {pin}
+.super Ljava/lang/Object;
+''',
             'Binder': f'''
-.class public Lfixture/CloseupBinder;
+.class public {binder}
 .super Ljava/lang/Object;
 .field public b:Lcom/pinterest/gestalt/button/view/GestaltButton;
 .field public f:Lcom/pinterest/gestalt/splitButton/view/GestaltSplitButton;
-.method public b(ILcom/pinterest/api/model/{pin};)V
+.method public {bind_method}(I{pin})V
  .registers 4
  if-gez p1, :done
  return-void
@@ -66,7 +77,7 @@ with tempfile.TemporaryDirectory(prefix='pinterest-targets-') as temp:
             'Module': f'''
 .class public Lcom/pinterest/activity/pin/view/modules/PinCloseupBaseModule;
 .super Landroid/view/View;
-.method public updatePin(Lcom/pinterest/api/model/{pin};)V
+.method public updatePin({pin})V
  .registers 2
  return-void
 .end method
@@ -74,7 +85,7 @@ with tempfile.TemporaryDirectory(prefix='pinterest-targets-') as temp:
             'Radial': f'''
 .class public Lcom/pinterest/ui/menu/ContextMenuView;
 .super Ljava/lang/Object;
-.method public n(Lfixture/Selection;{surface})V
+.method public {radial}V
  .registers 3
  return-void
 .end method
@@ -188,7 +199,8 @@ with tempfile.TemporaryDirectory(prefix='pinterest-targets-') as temp:
         import zipfile
         with zipfile.ZipFile(apk, 'a') as archive:
             archive.write(work / 'classes.dex', 'classes.dex')
-        names = ['Quick save to profile', 'Hide repeat Save in saved pin menus', 'Download images in highest available quality']
+        names = ['Quick save to profile', 'Hide repeat Save in saved pin menus',
+                 'Download images in highest available quality', 'Show image download button']
         command = ['java', '-jar', args.cli, 'patch', '--exclusive', '--unsigned', '-p', args.bundle]
         for name in names:
             command += ['-e', name]
@@ -198,7 +210,7 @@ with tempfile.TemporaryDirectory(prefix='pinterest-targets-') as temp:
         for name in names:
             if f'Applied: {name}' not in log:
                 raise AssertionError(f'{version}: required patch not applied: {name}\n{log}')
-        for marker in ['bind profile toggle and board picker', 'bind profile toggle to legacy close-up modules', 'bind profile toggle to radial pin', 'shared saved pin long-press options', 'unify native image destination', 'configurable legacy image destination', 'native image completion destination', 'image success message destination', 'native image success without share upsell']:
+        for marker in ['bind profile toggle and board picker', 'bind profile toggle to legacy close-up modules', 'bind profile toggle to radial pin', 'shared saved pin long-press options', 'unify native image destination', 'configurable legacy image destination', 'native image completion destination', 'image success message destination', 'native image success without share upsell', 'bind responsive image download action']:
             if marker not in log:
                 raise AssertionError(f'{version}: required hook missing: {marker}\n{log}')
         print(f'PASS {version}: production fingerprints and injections on a synthetic APK')

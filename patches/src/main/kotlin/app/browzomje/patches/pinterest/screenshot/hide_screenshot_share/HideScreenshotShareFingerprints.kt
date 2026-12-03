@@ -20,23 +20,21 @@ import com.android.tools.smali.dexlib2.AccessFlags
 // verificati presenti sia su 14.28.0 sia su 14.32.0.
 
 /**
- * L'imbuto legacy: il metodo statico che riceve il Pin corrente dopo uno screenshot, registra
- * l'evento `PIN_SCREENSHOT` e apre il pannello di condivisione.
- *
- * 14.28.0: `et.n.Y9(et/n, ve)` — 14.32.0: `jt.l.Z9(jt/l, we)`. Classe, metodo e persino il
- * modello Pin cambiano nome a ogni versione; la stringa no.
- *
- * L'ancora è il letterale `"has_api"`, che il metodo mette nella mappa di analytics e che in
- * tutto il dex compare **in questo solo punto** — verificato su entrambe le versioni.
- *
- * Si vincola solo ciò che serve a distinguerlo (statico, `void`, due parametri): ogni vincolo in
- * più è una cosa in più che si rompe quando l'app aggiunge un argomento.
+ * The legacy closeup logs `has_api` just before the screenshot upsell. R8 represented this
+ * handler as a static `(fragment, Pin)` method through 14.45 and an instance `(Pin)` method
+ * in 14.46. Both layouts keep the fragment in the first input register.
  */
 object LegacyScreenshotFunnelFingerprint : Fingerprint(
     returnType = "V",
     strings = listOf("has_api"),
-    custom = { method, _ ->
-        AccessFlags.STATIC.isSet(method.accessFlags) && method.parameters.size == 2
+    custom = { method, owner ->
+        val parameters = method.parameterTypes
+        parameters.lastOrNull()?.startsWith("L") == true &&
+            if (AccessFlags.STATIC.isSet(method.accessFlags)) {
+                parameters.size == 2 && parameters.first().toString() == owner.type
+            } else {
+                parameters.size == 1
+            }
     },
 )
 

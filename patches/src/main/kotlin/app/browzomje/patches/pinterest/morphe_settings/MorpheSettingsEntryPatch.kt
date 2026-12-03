@@ -42,7 +42,12 @@ val morpheSettingsEntryPatch = bytecodePatch(
     extendWith("extensions/extension.mpe")
 
     execute {
-        val method = SettingsMenuListBuilderFingerprint.method
+        val externalRow = SettingsExternalLinkRow.classDef
+        val externalRowType = externalRow.type
+        val rowTypes = mutableSetOf<String>()
+        val rowInterface = externalRow.interfaces.single()
+        classDefForEach { if (rowInterface in it.interfaces) rowTypes.add(it.type) }
+        val method = settingsMenuListBuilder(externalRowType, rowTypes).method
         val instructions = method.implementation!!.instructions
         PatchLog.hooked(PATCH_NAME, method, "Settings list builder")
 
@@ -59,7 +64,7 @@ val morpheSettingsEntryPatch = bytecodePatch(
         //    PIÙ sezioni ("Impostazioni", "Login", "Supporto", …): si sceglie quindi la classe
         //    `<init>(int)` costruita più volte nel metodo, e di quella la prima occorrenza.
         val intConstructorCounts = instructions
-            .mapNotNull { it.settingsRowConstructorWithParameters(listOf("I")) }
+            .mapNotNull { it.settingsRowConstructorWithParameters(listOf("I"), externalRowType, rowTypes) }
             .groupingBy { it }
             .eachCount()
         check(intConstructorCounts.isNotEmpty()) {
@@ -81,7 +86,7 @@ val morpheSettingsEntryPatch = bytecodePatch(
         )
 
         val anchorIndex = instructions.indexOfFirst {
-            it.settingsRowConstructorWithParameters(listOf("I")) == headerClass.key
+            it.settingsRowConstructorWithParameters(listOf("I"), externalRowType, rowTypes) == headerClass.key
         }
         check(anchorIndex != -1) { "Settings section header not found in builder" }
 
@@ -101,7 +106,7 @@ val morpheSettingsEntryPatch = bytecodePatch(
         // 3) Il nome offuscato della classe della riga "link esterno": è l'unico costruttore
         //    del package delle righe che prende una sola String (l'URL di destinazione).
         val rowClassType = instructions
-            .firstNotNullOfOrNull { it.settingsRowConstructorWithParameters(listOf("Ljava/lang/String;")) }
+            .firstNotNullOfOrNull { it.settingsRowConstructorWithParameters(listOf("Ljava/lang/String;"), externalRowType, rowTypes) }
         check(rowClassType != null) {
             "Settings \"external link\" row not found: without it the Morphe " +
                 "entry cannot be built. See pinterest/OBFUSCATION_MAP.md."
@@ -111,7 +116,7 @@ val morpheSettingsEntryPatch = bytecodePatch(
         val rowClassName = rowClassType.removePrefix("L").removeSuffix(";").replace('/', '.')
         PatchLog.info(PATCH_NAME, "row class resolved from dex: $rowClassName")
 
-        val rowBinder = SettingsMenuRowBinderFingerprint.method
+        val rowBinder = settingsMenuRowBinder(externalRow.interfaces.single()).method
         check(rowBinder.inputRegisterCount() == 2)
         rowBinder.addInstructions(
             0,
@@ -197,11 +202,14 @@ val morpheSettingsEntryPatch = bytecodePatch(
  */
 private fun com.android.tools.smali.dexlib2.iface.instruction.Instruction.settingsRowConstructorWithParameters(
     parameters: List<String>,
+    externalRowType: String,
+    rowTypes: Set<String>,
 ): String? {
     if (opcode != Opcode.INVOKE_DIRECT) return null
     val reference = (this as? ReferenceInstruction)?.reference as? MethodReference ?: return null
-    if (reference.name != "<init>") return null
-    if (!reference.definingClass.startsWith(SETTINGS_ROW_PACKAGE)) return null
+    if (reference.name != "<init>" || reference.definingClass !in rowTypes) return null
+    if (parameters == listOf("Ljava/lang/String;") &&
+        reference.definingClass != externalRowType) return null
     if (reference.parameterTypes.map { it.toString() } != parameters) return null
     return reference.definingClass
 }

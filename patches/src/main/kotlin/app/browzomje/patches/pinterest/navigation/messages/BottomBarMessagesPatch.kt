@@ -26,7 +26,7 @@ private val previewCompatibility = Compatibility(
     name = "Pinterest",
     packageName = "com.pinterest",
     apkFileType = ApkFileType.APK,
-    targets = listOf(AppTarget(version = "14.44.0"), AppTarget(version = "14.45.0")),
+    targets = listOf(AppTarget(version = "14.44.0"), AppTarget(version = "14.45.0"), AppTarget(version = "14.46.0")),
 )
 
 private fun List<Instruction>.createFactoryIndex(owner: String, result: String) =
@@ -50,7 +50,11 @@ val bottomBarMessagesPatch = bytecodePatch(
         val implementation = checkNotNull(method.implementation)
         val instructions = implementation.instructions
         val owner = method.definingClass
-        val result = if (packageMetadata.versionName == "14.45.0") "Lwg0/u;" else "Ldg0/t;"
+        val result = when (packageMetadata.versionName) {
+            "14.46.0" -> "Lmm6;"
+            "14.45.0" -> "Lwg0/u;"
+            else -> "Ldg0/t;"
+        }
         val inbox = instructions.indices.single {
             val instruction = instructions[it]
             instruction.opcode == Opcode.INVOKE_VIRTUAL &&
@@ -82,7 +86,11 @@ val bottomBarCreatePatch = bytecodePatch(
     execute {
         val method = NavigationTabsFingerprint.method
         val tabs = checkNotNull(method.implementation)
-        val result = if (packageMetadata.versionName == "14.45.0") "Lwg0/u;" else "Ldg0/t;"
+        val result = when (packageMetadata.versionName) {
+            "14.46.0" -> "Lmm6;"
+            "14.45.0" -> "Lwg0/u;"
+            else -> "Ldg0/t;"
+        }
         val createDecision = tabs.instructions.createFactoryIndex(method.definingClass, result) - 1
         check(tabs.instructions[createDecision].opcode == Opcode.IF_EQZ)
 

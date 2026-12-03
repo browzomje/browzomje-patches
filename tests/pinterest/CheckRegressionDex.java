@@ -82,21 +82,81 @@ class CheckRegressionDex {
     }
 
     public static void main(String[] args) throws Exception {
-        var before = read(args[0]); var after = read(args[1]); boolean modern = args[2].equals("14.45.0");
+        var before = read(args[0]); var after = read(args[1]);
         if (args.length > 3 && args[3].equals("--storage-only")) {
             storage(before, after);
             System.out.println("PASS native image storage hooks, arguments, callbacks and branch boundaries");
             return;
         }
-        String pin = modern ? "Lcom/pinterest/api/model/uu;" : "Lcom/pinterest/api/model/pe;";
-        String binder = modern ? "Leg1/e1;" : "Lmd1/a1;";
-        String config = modern ? "Lia3/s0;" : "Le33/u0;";
+        String version = args[2];
+        boolean flat = version.equals("14.46.0");
+        boolean modern = version.equals("14.45.0");
+        check(flat || modern || version.equals("14.44.0"), "unsupported QuickSave fixture: " + version);
+        String pin = flat ? "Lihw;" : modern ? "Lcom/pinterest/api/model/uu;" : "Lcom/pinterest/api/model/pe;";
+        String binder = flat ? "Lq5y;" : modern ? "Leg1/e1;" : "Lmd1/a1;";
+        String config = flat ? "Lmcx;" : modern ? "Lia3/s0;" : "Le33/u0;";
+        if (flat) {
+            checkFlatApi(before, pin);
+        } else {
+            checkLegacyApi(before, modern, pin);
+        }
         String split = "Lcom/pinterest/gestalt/splitButton/view/GestaltSplitButton;";
         field(before,binder,"b","Lcom/pinterest/gestalt/button/view/GestaltButton;"); field(before,binder,"f",split);
-        method(before,split,modern?"x1":"w1","[]");
+        method(before,split,flat?"B1":modern?"x1":"w1","[]");
         method(before,"Lcom/pinterest/gestalt/button/view/GestaltButton;","c","[Landroid/view/View$OnClickListener;]");
         String item = "Lcom/pinterest/ui/menu/ContextMenuItemView;";
         field(before,item,"j","I"); method(before,item,modern?"i":"h","[I]"); method(before,item,modern?"g":"f","[I]");
+
+        checkBinding(after, binder, "b", "[I, "+pin+"]", "bindButton", 3);
+        checkBinding(after, "Lcom/pinterest/activity/pin/view/modules/PinCloseupBaseModule;",
+                "updatePin", "["+pin+"]", "bindModule", 2);
+        checkBinding(after, "Lcom/pinterest/ui/menu/ContextMenuView;", flat?"m":"n",
+                flat?"[Lbp80;, Lgcx;]":null, "bindRadial", flat?3:2);
+        var saved=code(method(after,config,"<init>",null));
+        int gate=-1; for(int n=0;n<saved.size();n++) if(ref(saved.get(n)).startsWith(EXT+"SavedPinMenu;->canRepin"))gate=n;
+        check(gate>=0&&saved.get(gate-1).getOpcode()==Opcode.IGET_BOOLEAN&&saved.get(gate+1).getOpcode()==Opcode.MOVE_RESULT&&saved.get(gate+2).getOpcode()==Opcode.IPUT_BOOLEAN,"saved menu branch-free capability transformation");
+        storage(before, after);
+        int accountMethods = unchangedAccountMethods(before, after, flat);
+        System.out.println("PASS "+version+": QuickSave runtime symbols and hook arguments, saved menu, native image writer, and "+accountMethods+" unchanged native account methods");
+    }
+
+    static void checkBinding(Map<String,ClassDef> after, String owner, String name, String parameters,
+            String hook, int count) {
+        var method = method(after, owner, name, parameters);
+        var calls = code(method).stream().filter(i -> ref(i).startsWith(EXT+"QuickSave;->"+hook)).toList();
+        check(!calls.isEmpty(), "required QuickSave hook " + hook);
+        int inputWords = method.getParameterTypes().size() + 1;
+        for (var call : calls) {
+            var range = (RegisterRangeInstruction) call;
+            check(range.getRegisterCount() == count
+                    && range.getStartRegister() == method.getImplementation().getRegisterCount() - inputWords,
+                    "QuickSave arguments " + hook);
+        }
+    }
+
+    static void checkFlatApi(Map<String,ClassDef> before, String pin) {
+        method(before,"Lzo6;","m","[]");
+        method(before,"Lcom/pinterest/ReleaseHiltApplication;","generatedComponent","[]");
+        method(before,"Lddl;","generatedComponent","[]");
+        field(before,"Ld8d;","v0","Lrq00;");
+        field(before,"Ld8d;","v4","Lrq00;");
+        method(before,"Lsq00;","get","[]");
+        method(before,"Lpk;","d","[]");
+        method(before,"Lo5d;","n","[]");
+        method(before,"Llk8;","f","["+pin+", Ljava/lang/String;, Ljava/lang/String;, Ljava/util/HashMap;]");
+        field(before,"Lgcx;","b","Ljava/lang/Object;");
+        check(code(method(before,"Lgcx;","V","[]")).stream().anyMatch(i -> ref(i).equals("Lgcx;->b:Ljava/lang/Object;")),
+                "native radial action reads the same callback field");
+        field(before,"Lkotlin/coroutines/g;","a",null);
+        field(before,"Lt2c;","COROUTINE_SUSPENDED","Lt2c;");
+        checkPinService(before,"Lpkb;");
+        field(before,"Liit;","a","Ljava/lang/Object;");
+        method(before,"Li02;","c","[]");
+        for (String name : List.of("c","d","e")) method(before,"Lwkw;",name,"[]");
+        for (String name : List.of("h","f")) method(before,"Lga30;",name,"[]");
+    }
+
+    static void checkLegacyApi(Map<String,ClassDef> before, boolean modern, String pin) {
         String component = modern?"Lhs/vb;":"Lhs/wb;";
         field(before,component,modern?"n4":"h4",null);
         method(before,modern?"Luf3/a;":"Lm83/a;","get","[]");
@@ -108,32 +168,28 @@ class CheckRegressionDex {
         method(before,modern?"Lcom/bumptech/glide/c;":"Lyb/a0;",modern?"n":"C","[]");
         method(before,modern?"Lce0/d;":"Lqd0/d;","d","[]");
         field(before,"Lkotlin/coroutines/g;","a",null);field(before,modern?"Lag3/a;":"Ls83/a;","COROUTINE_SUSPENDED",null);
-        String continuation = modern?"Lzf3/a;":"Lr83/a;";
-        method(before,continuation,"getContext","[]");method(before,continuation,"resumeWith","[Ljava/lang/Object;]");
-        method(before,"Lcom/pinterest/repository/pin/PinService;","getPinBoards","[Ljava/lang/String;, Z, "+continuation+"]");
-        method(before,"Lcom/pinterest/repository/pin/PinService;","reconcilePinBoards","[Ljava/lang/String;, Ljava/lang/String;, Ljava/lang/String;, Ljava/lang/Boolean;, Ljava/lang/String;, "+continuation+"]");
+        checkPinService(before,modern?"Lzf3/a;":"Lr83/a;");
         field(before,modern?"Lj70/b;":"Ly60/b;","a",null);
         method(before,modern?"Lvf2/a;":"Lla2/a;","c","[]");
         for(String n:List.of("c","d","e"))method(before,modern?"Ldw2/b;":"Lnp2/b;",n,"[]");
         for(String n:List.of("h","f"))method(before,modern?"Ldw2/k;":"Lnp2/l;",n,"[]");
-        for(var target:List.of(new String[]{binder,"b","bindButton", "3"},new String[]{"Lcom/pinterest/activity/pin/view/modules/PinCloseupBaseModule;","updatePin","bindModule","2"},new String[]{"Lcom/pinterest/ui/menu/ContextMenuView;","n","bindRadial","2"})) {
-            var m=method(after,target[0],target[1],target[1].equals("b")?"[I, "+pin+"]":null);
-            var calls=code(m).stream().filter(i->ref(i).startsWith(EXT+"QuickSave;->"+target[2])).toList();
-            check(!calls.isEmpty(),"required QuickSave hook " + target[2]);
-            int params=target[2].equals("bindRadial")?3:Integer.parseInt(target[3]);
-            for(var i:calls) {var r=(RegisterRangeInstruction)i;check(r.getRegisterCount()==Integer.parseInt(target[3])&&r.getStartRegister()==m.getImplementation().getRegisterCount()-params,"QuickSave arguments " + target[2]);}
-        }
-        var saved=code(method(after,config,"<init>",null));
-        int gate=-1; for(int n=0;n<saved.size();n++) if(ref(saved.get(n)).startsWith(EXT+"SavedPinMenu;->canRepin"))gate=n;
-        check(gate>=0&&saved.get(gate-1).getOpcode()==Opcode.IGET_BOOLEAN&&saved.get(gate+1).getOpcode()==Opcode.MOVE_RESULT&&saved.get(gate+2).getOpcode()==Opcode.IPUT_BOOLEAN,"saved menu branch-free capability transformation");
-        storage(before, after);
-        // Protect the entire native account operation and its coroutine state classes.
+    }
+
+    static void checkPinService(Map<String,ClassDef> before, String continuation) {
+        method(before,continuation,"getContext","[]"); method(before,continuation,"resumeWith","[Ljava/lang/Object;]");
+        method(before,"Lcom/pinterest/repository/pin/PinService;","getPinBoards","[Ljava/lang/String;, Z, "+continuation+"]");
+        method(before,"Lcom/pinterest/repository/pin/PinService;","reconcilePinBoards","[Ljava/lang/String;, Ljava/lang/String;, Ljava/lang/String;, Ljava/lang/Boolean;, Ljava/lang/String;, "+continuation+"]");
+    }
+
+    static int unchangedAccountMethods(Map<String,ClassDef> before, Map<String,ClassDef> after, boolean flat) {
+        // The flattened release has no package grouping. Use the policy owner and the account reader.
         var owners=new HashSet<String>();
-        for(var type:before.values())for(var m:type.getMethods())if(m.getReturnType().equals("Z") && m.getParameterTypes().isEmpty() && code(m).stream().anyMatch(i->i instanceof ReferenceInstruction r && r.getReference() instanceof StringReference text && text.getString().equals("android_identity_account_switch_suspend")))owners.add(type.getType().substring(0,type.getType().lastIndexOf('/')+1));
+        for(var type:before.values())for(var m:type.getMethods())if(m.getReturnType().equals("Z") && m.getParameterTypes().isEmpty() && code(m).stream().anyMatch(i->i instanceof ReferenceInstruction r && r.getReference() instanceof StringReference text && text.getString().equals("android_identity_account_switch_suspend")))owners.add(flat ? type.getType() : type.getType().substring(0,type.getType().lastIndexOf('/')+1));
         check(owners.size()==1,"unique native account switch policy anchor");int accountMethods=0;
-        for(var type:before.values())if(owners.stream().anyMatch(type.getType()::startsWith))for(var m:type.getMethods()) {
+        if (flat) owners.add("Lpk;");
+        for(var type:before.values())if(flat ? owners.contains(type.getType()) : owners.stream().anyMatch(type.getType()::startsWith))for(var m:type.getMethods()) {
             same(m,method(after,type.getType(),m.getName(),m.getParameterTypes().toString()));accountMethods++;
         }
-        System.out.println("PASS "+args[2]+": QuickSave runtime symbols and hook arguments, saved menu, native image writer, and "+accountMethods+" unchanged native account methods");
+        return accountMethods;
     }
 }

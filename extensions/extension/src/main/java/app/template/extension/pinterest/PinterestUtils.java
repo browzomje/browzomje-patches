@@ -330,6 +330,10 @@ public final class PinterestUtils {
         ContextMenuDownload.addItem(menuView, (java.util.List<Object>) items, true);
     }
 
+    public static void bindContextMenuDownloadSelection(Object menu, Object event, Object callback) {
+        ContextMenuDownload.bindSelection(menu, callback);
+    }
+
     public static void bindContextMenuDownloadSelection(Object menuView, Object selection) {
         ContextMenuDownload.bindSelection(menuView, selection);
     }

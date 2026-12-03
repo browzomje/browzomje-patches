@@ -6,16 +6,14 @@ import app.browzomje.patches.shared.Constants.COMPATIBILITY_PINTEREST
 import app.browzomje.patches.shared.PatchLog
 import app.browzomje.patches.shared.inputRegisterCount
 import app.browzomje.patches.shared.returnVoidWhen
+import com.android.tools.smali.dexlib2.AccessFlags
 
 private const val EXTENSION_CLASS = "Lapp/browzomje/extension/pinterest/PinterestUtils;"
 private const val PATCH_NAME = "Hide screenshot share menu"
 
-/**
- * Registro del parametro in posizione [index] (0 = il primo dopo `this`, se il metodo è
- * d'istanza). I parametri stanno nei registri **alti** del frame, subito dopo i locali.
- */
-private fun MutableMethod.parameterRegister(index: Int): Int =
-    implementation!!.registerCount - inputRegisterCount() + index
+/** Input register at the given offset, counting the receiver for instance methods. */
+private fun MutableMethod.inputRegister(offset: Int): Int =
+    implementation!!.registerCount - inputRegisterCount() + offset
 
 @Suppress("unused")
 val hideScreenshotSharePatch = bytecodePatch(
@@ -29,10 +27,9 @@ val hideScreenshotSharePatch = bytecodePatch(
     execute {
         var hooked = 0
 
-        // 1) Percorso legacy. Il primo parametro è il fragment del closeup: lo si passa
-        //    all'extension solo per poterlo nominare nel log, la decisione non dipende da lui.
+        // The first input is the closeup fragment in both legacy layouts.
         LegacyScreenshotFunnelFingerprint.methodOrNull?.let { method ->
-            val register = method.parameterRegister(0)
+            val register = method.inputRegister(0)
             val injected = method.returnVoidWhen(
                 "invoke-static/range { v$register .. v$register }, " +
                     "$EXTENSION_CLASS->blockLegacyScreenshotFlow(Ljava/lang/Object;)Z",
@@ -53,11 +50,10 @@ val hideScreenshotSharePatch = bytecodePatch(
                 "appear. Anchor: the \"has_api\" literal, see pinterest/PATCHING_MEMORY.md.",
         )
 
-        // 2) Percorso SBA. Si passa l'effetto in arrivo (2° parametro) perché il suo toString()
-        //    è leggibile — "StartScreenshotObservation", "ShowScreenshotUpsell" — ed è la cosa
-        //    più utile che possa finire in logcat per capire cosa stava per succedere.
+        // The second declared parameter is the effect passed to the processor.
         SbaScreenshotProcessorFingerprint.methodOrNull?.let { method ->
-            val register = method.parameterRegister(1)
+            val receiver = if (AccessFlags.STATIC.isSet(method.accessFlags)) 0 else 1
+            val register = method.inputRegister(receiver + 1)
             val injected = method.returnVoidWhen(
                 "invoke-static/range { v$register .. v$register }, " +
                     "$EXTENSION_CLASS->blockScreenshotEffect(Ljava/lang/Object;)Z",
@@ -78,8 +74,7 @@ val hideScreenshotSharePatch = bytecodePatch(
                 "appear. Anchor: \"sg_android_closeup_screenshot_api_14\".",
         )
 
-        // 3) Il rilevatore generico, quello usato fuori dal closeup (feed, bacheche). Si passa
-        //    `this`, cioè il rilevatore stesso, così il log dice da quale schermata è partito.
+        // The generic observer gate needs no screen-specific argument.
         GenericScreenshotObserverFingerprint.methodOrNull?.let { method ->
             val injected = method.returnVoidWhen(
                 "invoke-static { }, $EXTENSION_CLASS->blockScreenshotObserver()Z",
@@ -101,7 +96,7 @@ val hideScreenshotSharePatch = bytecodePatch(
         )
 
         check(hooked > 0) {
-            "Neither of the two screenshot paths was found: the patch would have no effect. " +
+            "No screenshot paths were hooked. " +
                 "See pinterest/PATCHING_MEMORY.md."
         }
     }

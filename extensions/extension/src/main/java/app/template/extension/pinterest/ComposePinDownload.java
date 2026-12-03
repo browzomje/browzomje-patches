@@ -9,12 +9,21 @@ import java.util.ArrayList;
 public final class ComposePinDownload {
     private ComposePinDownload() {}
 
+    private static Class<?> optionType;
+    private static Class<?> iconType;
+
+    public static void configure(Class<?> options, Class<?> icons) {
+        optionType = options;
+        iconType = icons;
+    }
+
     public static void append(ArrayList<Object> options) {
         Context context = MorpheSettingsStore.appContext();
         if (context == null || !MorpheSettingsStore.isLongPressDownloadEnabled()) return;
         try {
-            Class<?> type = Class.forName("ia3.z");
-            Class<?> icons = Class.forName("d52.o0");
+            Class<?> type = optionType;
+            Class<?> icons = iconType;
+            if (type == null || icons == null || !type.isInterface()) return;
             Object downloadIcon = icons.getField("DOWNLOAD").get(null);
             int label = context.getResources().getIdentifier("download", "string", context.getPackageName());
             if (label == 0) return;

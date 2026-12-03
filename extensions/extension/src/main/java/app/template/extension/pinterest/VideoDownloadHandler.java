@@ -80,23 +80,12 @@ class VideoDownloadHandler {
     private static void captureStoryPages(Object pin, String pinId) {
         Object story = AdDetector.fieldValueBySerializedName(pin, "story_pin_data");
         if (story == null) return;
-        Object pages = AdDetector.fieldValueBySerializedName(story, "pages");
-        Object preview = AdDetector.fieldValueBySerializedName(story, "pages_preview");
-        Integer index = PinVideoTracks.soleVideoPage(pages, preview, VideoDownloadHandler::hasVideoBlock);
+        Integer index = PinVideoTracks.soleStoryVideoPage(story);
         if (index != null) {
             SOLE_STORY_VIDEO_PAGE.put(pinId, index);
         } else {
             SOLE_STORY_VIDEO_PAGE.remove(pinId);
         }
-    }
-
-    private static boolean hasVideoBlock(Object page) throws ReflectiveOperationException {
-        if (page == null || !page.getClass().getName().equals("com.pinterest.api.model.kl0")) {
-            throw new IllegalArgumentException("Unrecognized story page");
-        }
-        // Same native predicate as the closeup's story video builder.
-        Class<?> pageTypes = Class.forName("com.pinterest.api.model.vl0");
-        return Boolean.TRUE.equals(pageTypes.getMethod("c", page.getClass()).invoke(null, page));
     }
 
     public static void setCurrentVideoPin(Object pin) {
@@ -122,9 +111,7 @@ class VideoDownloadHandler {
             MorpheLog.d(MorpheLog.VIDEO, "current video pin: " + uid);
             final String pinPageUrl = "https://www.pinterest.com/pin/" + uid + "/";
             PIN_PAGE_URL_BY_PIN.put(uid, pinPageUrl);
-            if (pin.getClass().getName().equals("com.pinterest.api.model.uu")) {
-                captureStoryPages(pin, uid);
-            }
+            captureStoryPages(pin, uid);
 
             // Correla l'hash della cover al pin, così possiamo ritrovare il pin
             // selezionato da currentPinImageUrl quando il match per UID fallisce.
@@ -174,7 +161,8 @@ class VideoDownloadHandler {
             }
 
             final View row = rowHolder[0];
-            final String selectedMp4 = selectedMp4(menuContainer);
+            final String selectedMp4 = PinVideoTracks.selectedMenuMp4(
+                    menuContainer, VIDEO_URL_BY_PIN, SOLE_STORY_VIDEO_PAGE);
             row.setEnabled(false);
             row.setAlpha(0.5f);
 
@@ -331,27 +319,6 @@ class VideoDownloadHandler {
     // -------------------------------------------------------------------------
     // Resolution logic
     // -------------------------------------------------------------------------
-
-    private static String selectedMp4(Object menu) {
-        // This menu stores the Pin ID used by analytics in j and GridActionsViewParams in g.
-        // An indexed track is used when the native Pin identifies a single video.
-        if (!menu.getClass().getName().equals("g61.w")) return null;
-        try {
-            String pinId = (String) menu.getClass().getDeclaredField("j").get(menu);
-            Object actions = menu.getClass().getDeclaredField("g").get(menu);
-            if (actions == null || !actions.getClass().getName().equals("o61.k")) return null;
-            boolean isVideo = actions.getClass().getDeclaredField("l").getBoolean(actions);
-            boolean isStory = actions.getClass().getDeclaredField("m").getBoolean(actions);
-            Integer page = pinId == null ? null : SOLE_STORY_VIDEO_PAGE.get(pinId);
-            if (!isStory && isVideo && page == null) page = 0;
-            String selected = PinVideoTracks.selectedMp4(VIDEO_URL_BY_PIN, pinId, page);
-            MorpheLog.d(MorpheLog.VIDEO, "native video selection: story=" + isStory
-                    + ", hasKnownPage=" + (page != null) + ", hasDirectTrack=" + (selected != null));
-            return selected;
-        } catch (ReflectiveOperationException | RuntimeException failure) {
-            return null;
-        }
-    }
 
     private static String resolveVideoUrlForMenu(Object menu) {
         if (menu == null || VIDEO_URL_BY_PIN.isEmpty()) {
@@ -688,37 +655,8 @@ class VideoDownloadHandler {
             String key = String.valueOf(entry.getKey()).toUpperCase();
             if (key.contains("HLS") || key.contains("DASH")) continue;
 
-            String url = null;
-            if (spec.getClass().getName().equals("com.pinterest.api.model.jq")) {
-                url = (String) PinterestUtils.invokeNoArg(spec, "s");
-            }
-            if (url == null || url.isEmpty()) {
-                Class<?> clazz = spec.getClass();
-                while (clazz != null && clazz != Object.class) {
-                    for (java.lang.reflect.Field f : clazz.getDeclaredFields()) {
-                        if (f.getType() == String.class) {
-                            try {
-                                f.setAccessible(true);
-                                Object v = f.get(spec);
-                                if (v instanceof String) {
-                                    String s = (String) v;
-                                    if (s.startsWith("http") && s.contains(".mp4")
-                                            && !s.contains(".mpd") && !s.contains(".m3u8")) {
-                                        url = s;
-                                        break;
-                                    }
-                                }
-                            } catch (Throwable ignored) {}
-                        }
-                    }
-                    if (url != null) break;
-                    clazz = clazz.getSuperclass();
-                }
-            }
-
-            if (url != null && !url.isEmpty()
-                    && url.startsWith("http") && url.contains(".mp4")
-                    && !url.contains(".mpd") && !url.contains(".m3u8")) {
+            String url = PinVideoTracks.trackUrl(spec, VideoDownloadHandler::isDirectMp4);
+            if (url != null) {
                 int res = 0;
                 if (key.contains("1080")) res = 1080;
                 else if (key.contains("720")) res = 720;
@@ -734,32 +672,16 @@ class VideoDownloadHandler {
         return bestUrl;
     }
 
+    private static boolean isDirectMp4(String url) {
+        return url.startsWith("http") && url.contains(".mp4")
+                && !url.contains(".mpd") && !url.contains(".m3u8");
+    }
+
     /** Returns the first HLS/DASH URL found in the map when no MP4 is available. */
     private static String pickStreamingUrl(Map<?, ?> videoList) {
-        for (Map.Entry<?, ?> entry : videoList.entrySet()) {
-            Object spec = entry.getValue();
-            if (spec == null) continue;
-            // Try well-known getter first.
-            Object urlObj = PinterestUtils.invokeNoArg(spec, "s");
-            if (urlObj instanceof String && isStreamingUrl((String) urlObj)) {
-                return (String) urlObj;
-            }
-            // Field scan.
-            Class<?> clazz = spec.getClass();
-            while (clazz != null && clazz != Object.class) {
-                for (java.lang.reflect.Field f : clazz.getDeclaredFields()) {
-                    if (f.getType() == String.class) {
-                        try {
-                            f.setAccessible(true);
-                            Object v = f.get(spec);
-                            if (v instanceof String && isStreamingUrl((String) v)) {
-                                return (String) v;
-                            }
-                        } catch (Throwable ignored) {}
-                    }
-                }
-                clazz = clazz.getSuperclass();
-            }
+        for (Object spec : videoList.values()) {
+            String url = PinVideoTracks.trackUrl(spec, VideoDownloadHandler::isStreamingUrl);
+            if (url != null) return url;
         }
         return null;
     }
@@ -858,7 +780,7 @@ class VideoDownloadHandler {
 
         /**
          * Delegates to the static pickStreamingUrl so that streaming URLs nested
-         * inside spec-objects (e.g. Pinterest's jq model) are captured even when
+         * inside Pinterest's video format models are captured even when
          * inspectMapKeys sees only non-String values.
          */
         private void captureStreamingUrl(Map<?, ?> map) {

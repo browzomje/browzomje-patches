@@ -50,14 +50,21 @@ HOOKS = {
     "launcher-only native pending-tab request": 1,
     "native state retained": 1,
     "unconditional save-anchor gate": 1,
+    "legacy closeup funnel": 1,
+    "SBA effect processor": 1,
+    "generic screenshot observer": 1,
 }
+
+SUPPORTED_VERSIONS = ("14.39.0", "14.43.0", "14.44.0", "14.45.0", "14.46.0")
+IMAGE_AND_SAVED_MENU_VERSIONS = {"14.44.0", "14.45.0", "14.46.0"}
+COMPOSE_MENU_VERSIONS = {"14.45.0", "14.46.0"}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("log", type=Path)
     parser.add_argument("--firebase-registration", action="store_true", help="expect the optional Firebase repair")
-    parser.add_argument("--version", choices=("14.39.0", "14.43.0", "14.44.0", "14.45.0"), help="require this Pinterest version in the log")
+    parser.add_argument("--version", choices=SUPPORTED_VERSIONS, help="require this Pinterest version in the log")
     parser.add_argument("--microg", action="store_true", help="expect the optional microG routes")
     parser.add_argument("--bottom-bar-messages", action="store_true", help="expect the optional Messages tab")
     parser.add_argument("--bottom-bar-create", action="store_true", help="expect the optional Create button")
@@ -65,7 +72,7 @@ def main():
     args = parser.parse_args()
     log = args.log.read_text()
     targets = re.findall(r"Filtering patches for com\.pinterest v(\S+)\.\.\.", log)
-    if len(targets) != 1 or targets[0] not in {"14.39.0", "14.43.0", "14.44.0", "14.45.0"}:
+    if len(targets) != 1 or targets[0] not in SUPPORTED_VERSIONS:
         parser.exit(1, "FAIL expected a single supported Pinterest patch run\n")
 
     if args.version is not None and targets[0] != args.version:
@@ -73,9 +80,10 @@ def main():
 
     applied = Counter(re.findall(r"^INFO: Applied: (.+?)\s*$", log, re.MULTILINE))
     expected = Counter(PATCHES)
-    if targets[0] in {"14.44.0","14.45.0"}: expected["Show image download button"] = 1
-    latest = targets[0] == "14.45.0"
-    if targets[0] in {"14.44.0", "14.45.0"}:
+    has_image_and_saved_menu = targets[0] in IMAGE_AND_SAVED_MENU_VERSIONS
+    has_compose_menu = targets[0] in COMPOSE_MENU_VERSIONS
+    if has_image_and_saved_menu:
+        expected["Show image download button"] = 1
         expected["Hide repeat Save in saved pin menus"] = 1
     if args.firebase_registration:
         expected["Repair Firebase registration"] = 1
@@ -92,13 +100,13 @@ def main():
     hooks = [line for line in log.splitlines() if "[morphe]" in line and ": hooked to " in line]
     expected_hooks = {**HOOKS, "restore the Firebase Installations certificate header": int(args.firebase_registration)}
     expected_hooks["route credential provider and messaging to microG-RE"] = int(args.microg)
-    expected_hooks["bind responsive image download action"] = int(targets[0] in {"14.44.0", "14.45.0"})
+    expected_hooks["bind responsive image download action"] = int(has_image_and_saved_menu)
     expected_hooks["long-press menu items"] = 1
-    expected_hooks["bind the native long-press selection"] = int(targets[0] in {"14.44.0", "14.45.0"})
+    expected_hooks["bind the native long-press selection"] = int(has_image_and_saved_menu)
     for marker in ("native board option icons",
                    "Compose long-press download item", "Compose long-press selected pin"):
-        expected_hooks[marker] = int(latest)
-    expected_hooks["shared saved pin long-press options"] = int(targets[0] in {"14.44.0", "14.45.0"})
+        expected_hooks[marker] = int(has_compose_menu)
+    expected_hooks["shared saved pin long-press options"] = int(has_image_and_saved_menu)
     expected_hooks["unify native image destination"] = 1
     expected_hooks["configurable legacy image destination"] = 1
     expected_hooks["native image completion destination"] = 1
@@ -111,7 +119,7 @@ def main():
         actual = sum(marker in line for line in hooks)
         if actual != count:
             errors.append(f"{marker}: expected {count}, found {actual}")
-    expected_meta = int(targets[0] in {"14.43.0", "14.44.0", "14.45.0"})
+    expected_meta = int(targets[0] in {"14.43.0", "14.44.0", "14.45.0", "14.46.0"})
     if sum("gate Meta Audience Network consent" in line for line in hooks) != expected_meta:
         errors.append(f"Meta Audience Network: expected {expected_meta} consent hooks")
     if len(re.findall(r"^INFO: Saved to ", log, re.MULTILINE)) != 1:
