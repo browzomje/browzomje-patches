@@ -7,15 +7,15 @@
 ## Patch list
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.21.5](https://github.com/browzomje/browzomje-patches/releases/tag/v1.21.5)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;46 patches total
+> **[v1.21.6](https://github.com/browzomje/browzomje-patches/releases/tag/v1.21.6)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;46 patches total
 <details open>
 <summary>📦 Pinterest&nbsp;&nbsp;•&nbsp;&nbsp;41 patches</summary>
 <br>
 
 **🎯 Supported versions:**
 
-| 14.39.0 | 14.43.0 | 14.44.0 | 14.45.0 |
-| :---: | :---: | :---: | :---: |
+| 14.39.0 | 14.43.0 | 14.44.0 | 14.45.0 | 14.46.0 |
+| :---: | :---: | :---: | :---: | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|

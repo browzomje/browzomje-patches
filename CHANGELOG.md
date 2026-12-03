@@ -1,3 +1,9 @@
+## [1.21.6](https://github.com/browzomje/browzomje-patches/compare/v1.21.5...v1.21.6) (2026-12-03)
+
+### 🚀 Updated App Support
+
+* **Pinterest:** support version 14.46.0 ([d2af34c](https://github.com/browzomje/browzomje-patches/commit/d2af34c0a2c5abedda4f15481042278b39755662))
+
 ## [1.21.5](https://github.com/browzomje/browzomje-patches/compare/v1.21.4...v1.21.5) (2026-12-01)
 
 ### 🐛 Bug Fixes
