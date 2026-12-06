@@ -37,9 +37,12 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/pinterest-tests"
           "$RUNNER_TEMP/pinterest-tests/bin/python" -m pip install Pillow
           export PINTEREST_JSON_JAR="$RUNNER_TEMP/pinterest-tests/json.jar"
-          curl --fail --silent --show-error --location \
-            https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar \
-            --output "$PINTEREST_JSON_JAR"
+          curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 5 \
+            https://maven-central.storage-download.googleapis.com/maven2/org/json/json/20240303/json-20240303.jar \
+            --output "$PINTEREST_JSON_JAR" \
+            || curl --fail --silent --show-error --location --retry 3 --retry-all-errors --retry-delay 5 \
+              https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar \
+              --output "$PINTEREST_JSON_JAR"
           for test in tests/pinterest/test_*.py; do
             "$RUNNER_TEMP/pinterest-tests/bin/python" "$test"
           done
@@ -55,7 +58,7 @@ jobs:
       - name: Pinterest synthetic APK regressions
         run: |
           cli="$RUNNER_TEMP/morphe-cli-1.9.1-all.jar"
-          curl --fail --silent --show-error --location \
+          curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 5 \
             https://github.com/MorpheApp/morphe-desktop/releases/download/v1.9.1/morphe-cli-1.9.1-all.jar \
             --output "$cli"
           echo "7cbcc206945b022e880828be0c28bfdd97d70706f1533751cd20300db25fc9a3  $cli" | sha256sum --check
