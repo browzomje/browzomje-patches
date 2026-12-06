@@ -82,12 +82,13 @@ jobs:
       - name: Configure git push retry
         run: |
           real_git="$(command -v git)"
-          retry_script="$(pwd)/.github/scripts/git_push_retry.sh"
           mkdir -p "$RUNNER_TEMP/git-retry-bin"
+          cp .github/scripts/git_push_retry.sh "$RUNNER_TEMP/git-retry-bin/git_push_retry.sh"
+          chmod +x "$RUNNER_TEMP/git-retry-bin/git_push_retry.sh"
           printf '%s\n' \
             '#!/usr/bin/env bash' \
             "export REAL_GIT='$real_git'" \
-            "exec '$retry_script' \"\$@\"" \
+            "exec '$RUNNER_TEMP/git-retry-bin/git_push_retry.sh' \"\$@\"" \
             > "$RUNNER_TEMP/git-retry-bin/git"
           chmod +x "$RUNNER_TEMP/git-retry-bin/git"
           echo "$RUNNER_TEMP/git-retry-bin" >> "$GITHUB_PATH"
