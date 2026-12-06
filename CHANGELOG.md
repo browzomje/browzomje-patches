@@ -1,3 +1,9 @@
+## [1.22.1](https://github.com/browzomje/browzomje-patches/compare/v1.22.0...v1.22.1) (2026-12-06)
+
+### 🐛 Bug Fixes
+
+* **ci:** copy git push retry helper to RUNNER_TEMP ([e91acb8](https://github.com/browzomje/browzomje-patches/commit/e91acb8f27febfcc9a90a374fa5b74568d9a7f23))
+
 ## [1.22.0](https://github.com/browzomje/browzomje-patches/compare/v1.21.6...v1.22.0) (2026-12-06)
 
 ### 🐛 Bug Fixes
