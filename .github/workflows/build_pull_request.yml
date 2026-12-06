@@ -25,6 +25,8 @@ jobs:
         run: |
           npm ci
           npm ls --all
+          node .github/scripts/check_release_notes.mjs
+          python3 .github/scripts/test_git_push_retry.py
 
       - name: Setup Java
         uses: actions/setup-java@v6

@@ -7,6 +7,10 @@ on:
       - main
       - dev
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
   release:
     name: Release
@@ -71,11 +75,28 @@ jobs:
         run: npm ci
 
       - name: Verify release notes
-        run: node .github/scripts/check_release_notes.mjs
+        run: |
+          node .github/scripts/check_release_notes.mjs
+          python3 .github/scripts/test_git_push_retry.py
+
+      - name: Configure git push retry
+        run: |
+          real_git="$(command -v git)"
+          retry_script="$(pwd)/.github/scripts/git_push_retry.sh"
+          mkdir -p "$RUNNER_TEMP/git-retry-bin"
+          printf '%s\n' \
+            '#!/usr/bin/env bash' \
+            "export REAL_GIT='$real_git'" \
+            "exec '$retry_script' \"\$@\"" \
+            > "$RUNNER_TEMP/git-retry-bin/git"
+          chmod +x "$RUNNER_TEMP/git-retry-bin/git"
+          echo "$RUNNER_TEMP/git-retry-bin" >> "$GITHUB_PATH"
 
       - name: Release
         uses: cycjimmy/semantic-release-action@v8
         id: release
+        with:
+          semantic_version: '25'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
