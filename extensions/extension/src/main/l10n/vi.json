@@ -1,4 +1,9 @@
 {
+  "content_group_title": "Ẩn nội dung",
+  "buttons_group_title": "Nút và giao diện",
+  "ads_group_title": "Tắt tất cả quảng cáo",
+  "ads_group_summary": "Bộ lọc đang bật: %1/%2",
+  "sharing_group_title": "Liên kết và chia sẻ",
   "ads_description": "Giấu quảng cáo Pins trong nguồn và khuyến nghị liên quan.",
   "ads_title": "Tắt quảng cáo",
   "app_version_label": "Phiên bản ứng dụng",
@@ -96,6 +101,8 @@
   "search_history_description": "Ẩn tìm kiếm gần đây mà không xóa chúng khỏi tài khoản Pinterest của bạn.",
   "search_history_title": "Ẩn lịch sử tìm kiếm",
   "search_modules_description": "\"Ý tưởng cho anh\" vẫn còn.",
+  "search_terms_title": "Ẩn cụm từ tìm kiếm được tài trợ",
+  "search_terms_description": "Ẩn gợi ý theo mùa. Giữ tìm kiếm gần đây và Ý tưởng cho bạn.",
   "search_modules_title": "Ẩn mục bảng trong kết quả tìm kiếm",
   "section_backup": "Bản sao",
   "section_content": "Nội dung",
@@ -143,5 +150,6 @@
   "download_folder_choose": "Chọn thư mục",
   "muted_pin_words_placeholder": "Ví dụ: tiết lộ nội dung",
   "button_back": "Quay lại",
-  "button_clear": "Xóa lịch sử"
+  "button_clear": "Xóa lịch sử",
+  "microg_signin_missing": "Để đăng nhập bằng Google, hãy cài đặt microG-RE và thêm tài khoản của bạn."
 }

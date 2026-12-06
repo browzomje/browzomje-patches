@@ -56,6 +56,33 @@ public class SearchTest {
     }
    }
   }
+  java.util.Set<String> destinations = new java.util.HashSet<>();
+  for (SettingsGroups.Entry entry : SettingsGroups.ENTRIES) {
+   check(SettingsGroups.breadcrumb(entry).equals(MorpheStrings.get(entry.group)+" › "+MorpheStrings.get(entry.title)),"localized breadcrumb");
+   check(destinations.add(entry.title), "unique search destination: " + entry.title);
+   check(Arrays.binarySearch(keys, entry.title)>=0 && Arrays.binarySearch(keys, entry.group)>=0,
+         "destination keys exist");
+   if(entry.description!=null)check(Arrays.binarySearch(keys, entry.description)>=0,"description key exists");
+  }
+  check(destinations.size()==32,"every grouped option has a search destination");
+  for(String language:PinterestStringCatalog.LANGUAGES) {
+   Locale.setDefault(Locale.forLanguageTag(language));
+   for(SettingsGroups.Entry entry:SettingsGroups.ENTRIES) {
+    check(SettingsGroups.search(MorpheStrings.get(entry.title),true).contains(entry),
+          language+" localized destination "+entry.title);
+    check(SettingsGroups.search(en[Arrays.binarySearch(keys,entry.title)],true).contains(entry),
+          language+" English destination "+entry.title);
+   }
+  }
+  check(SettingsGroups.search("",true).isEmpty() && SettingsGroups.search("zzzz_no_option",true).isEmpty(),
+        "empty and unmatched search");
+  Locale.setDefault(Locale.ITALIAN);
+  check(SettingsGroups.search("stagionali",true).stream().anyMatch(e->e.title.equals("search_terms_title")),
+        "description finds the seasonal setting");
+  check(SettingsGroups.search("  CRONOLOGIA   DOWNLOAD ",true).stream().anyMatch(e->e.title.equals("image_download_history")),
+        "normalized multi-word search");
+  check(SettingsGroups.search(MorpheStrings.get("image_download_button_title"),false).stream()
+        .noneMatch(e->e.title.equals("image_download_button_title")),"unavailable control excluded");
   int search = Arrays.binarySearch(keys, "settings_search");
   check(!PinterestStringCatalog.forLanguage("zh-CN")[search].equals(
           PinterestStringCatalog.forLanguage("zh-TW")[search]), "Chinese variants");
@@ -70,5 +97,5 @@ public class SearchTest {
   System.out.println("PASS runtime locale selection, all catalog entries and multilingual search aliases");
  }
 }''')
- subprocess.run(['javac','-d',tmp,*paths,str(test),str(src),str(generated)],check=True)
+ subprocess.run(['javac','-d',tmp,*paths,str(test),str(src),str(src.with_name("SettingsGroups.java")),str(generated)],check=True)
  subprocess.run(['java','-cp',tmp,'app.browzomje.extension.pinterest.SearchTest'],check=True)

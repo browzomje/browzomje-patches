@@ -1,4 +1,9 @@
 {
+  "content_group_title": "Hide content",
+  "buttons_group_title": "Buttons and interface",
+  "ads_group_title": "Disable all ads",
+  "ads_group_summary": "Active filters: %1/%2",
+  "sharing_group_title": "Links and sharing",
   "ads_description": "Hides advertising Pins in feeds and related recommendations.",
   "ads_title": "Disable ads",
   "app_version_label": "App version",
@@ -96,6 +101,8 @@
   "search_history_description": "Hides recent searches without deleting them from your Pinterest account.",
   "search_history_title": "Hide search history",
   "search_modules_description": "Sponsored carousel and featured boards. \"Ideas for you\" stays.",
+  "search_terms_title": "Hide sponsored search terms",
+  "search_terms_description": "Hides seasonal search suggestions. Keeps recent searches and Ideas for you.",
   "search_modules_title": "Hide board modules in search",
   "section_backup": "Backup",
   "section_content": "Content",
@@ -143,5 +150,6 @@
   "download_folder_choose": "Choose folder",
   "muted_pin_words_placeholder": "Example: spoiler",
   "button_back": "Back",
-  "button_clear": "Clear history"
+  "button_clear": "Clear history",
+  "microg_signin_missing": "To sign in with Google, install microG-RE and add your account."
 }

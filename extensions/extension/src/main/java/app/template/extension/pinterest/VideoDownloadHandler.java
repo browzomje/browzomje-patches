@@ -135,6 +135,7 @@ class VideoDownloadHandler {
     // -------------------------------------------------------------------------
 
     public static void addDownloadVideoOption(final Object menuContainer) {
+        if (!MorpheSettingsStore.effective(MorpheSettingsStore.KEY_VIDEO_DOWNLOAD)) return;
         if (!(menuContainer instanceof ViewGroup)) {
             Log.w(TAG, "menuContainer is not a ViewGroup: " + menuContainer);
             return;
@@ -217,6 +218,7 @@ class VideoDownloadHandler {
                                 row.setOnClickListener(new View.OnClickListener() {
                                     @Override
                                     public void onClick(View v) {
+                                        if (!MorpheSettingsStore.effective(MorpheSettingsStore.KEY_VIDEO_DOWNLOAD)) return;
                                         PinterestUtils.dismissMenu(v.getContext());
                                         downloadVideo(v.getContext(), resResult.videoUrl);
                                     }
@@ -238,6 +240,7 @@ class VideoDownloadHandler {
                                 row.setOnClickListener(new View.OnClickListener() {
                                     @Override
                                     public void onClick(View v) {
+                                        if (!MorpheSettingsStore.effective(MorpheSettingsStore.KEY_VIDEO_DOWNLOAD)) return;
                                         PinterestUtils.dismissMenu(v.getContext());
                                         shareLinkToDownloader(v.getContext(), resResult.streamingUrl);
                                     }

@@ -1,4 +1,9 @@
 {
+  "content_group_title": "కంటెంట్‌ను దాచు",
+  "buttons_group_title": "బటన్‌లు మరియు ఇంటర్‌ఫేస్",
+  "ads_group_title": "అన్ని ప్రకటనలను నిలిపివేయి",
+  "ads_group_summary": "సక్రియ ఫిల్టర్‌లు: %1/%2",
+  "sharing_group_title": "లింక్‌లు మరియు షేరింగ్",
   "ads_description": "ఫీడ్స్ మరియు సంబంధిత సిఫార్సులలో ప్రకటన పిన్లను దాచుము.",
   "ads_title": "ప్రకటనలను నిలిపివేయండి",
   "app_version_label": "యాప్ వెర్షన్",
@@ -96,6 +101,8 @@
   "search_history_description": "మీ Pinterest ఖాతా నుండి వాటిని తొలగించకుండా ఇటీవలి శోధనలను దాచుతుంది.",
   "search_history_title": "శోధన చరిత్రను దాచు",
   "search_modules_description": "స్పాన్సర్డ్ కార్రూసెల్ మరియు ఫీచర్డ్ బోర్డులు. \"మీకు ఆలోచనలు\" నిలిచిపోతుంది.",
+  "search_terms_title": "ప్రాయోజిత శోధన పదాలను దాచు",
+  "search_terms_description": "కాలానుగుణ శోధన సూచనలను దాచుతుంది. ఇటీవలి శోధనలు మరియు మీ కోసం ఆలోచనలను ఉంచుతుంది.",
   "search_modules_title": "శోధనలో బోర్డు మాడ్యూళ్ళను దాచు",
   "section_backup": "బ్యాకప్",
   "section_content": "విషయసూచిక",
@@ -143,5 +150,6 @@
   "download_folder_choose": "ఫోల్డర్ ఎంచుకోండి",
   "muted_pin_words_placeholder": "ఉదాహరణ: స్పాయిలర్",
   "button_back": "వెనుకకు",
-  "button_clear": "చరిత్రను ఖాళీ చేయి"
+  "button_clear": "చరిత్రను ఖాళీ చేయి",
+  "microg_signin_missing": "Googleతో సైన్ ఇన్ చేయడానికి, microG-RE ఇన్‌స్టాల్ చేసి మీ ఖాతాను జోడించండి."
 }

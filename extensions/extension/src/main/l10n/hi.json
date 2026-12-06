@@ -1,4 +1,9 @@
 {
+  "content_group_title": "कॉन्टेंट छिपाएँ",
+  "buttons_group_title": "बटन और इंटरफ़ेस",
+  "ads_group_title": "सभी विज्ञापन बंद करें",
+  "ads_group_summary": "सक्रिय फ़िल्टर: %1/%2",
+  "sharing_group_title": "लिंक और शेयरिंग",
   "ads_description": "फ़ीड और संबंधित सिफारिशों में विज्ञापन पिन छुपाता है.",
   "ads_title": "विज्ञापन अक्षम करें",
   "app_version_label": "संस्करण",
@@ -96,6 +101,8 @@
   "search_history_description": "अपने Pinterest खाते से उन्हें मिटाने के बिना हाल ही की खोजों को छुपाता है.",
   "search_history_title": "खोज इतिहास छुपाएँ",
   "search_modules_description": "स्पॉन्सर्ड कैरोसेल और विशेष बोर्ड. \"आपके लिए विचार\" रहता है.",
+  "search_terms_title": "प्रायोजित खोज शब्द छिपाएँ",
+  "search_terms_description": "मौसमी खोज सुझाव छिपाता है। हाल की खोजें और आपके लिए आइडिया रखता है।",
   "search_modules_title": "खोज में बोर्ड मॉड्यूल छुपाएँ",
   "section_backup": "बैकअप",
   "section_content": "विषयवस्तु",
@@ -143,5 +150,6 @@
   "download_folder_choose": "फ़ोल्डर चुनें",
   "muted_pin_words_placeholder": "उदाहरण: स्पॉइलर",
   "button_back": "वापस",
-  "button_clear": "इतिहास साफ़ करें"
+  "button_clear": "इतिहास साफ़ करें",
+  "microg_signin_missing": "Google से साइन इन करने के लिए microG-RE इंस्टॉल करें और अपना खाता जोड़ें।"
 }

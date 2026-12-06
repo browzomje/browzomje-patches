@@ -1,4 +1,9 @@
 {
+  "content_group_title": "Tartalom elrejtése",
+  "buttons_group_title": "Gombok és felület",
+  "ads_group_title": "Összes hirdetés kikapcsolása",
+  "ads_group_summary": "Aktív szűrők: %1/%2",
+  "sharing_group_title": "Hivatkozások és megosztás",
   "ads_description": "Elrejti a hirdetési pineket a hírcsatornákban és a kapcsolódó ajánlásokban.",
   "ads_title": "A hirdetések letiltása",
   "app_version_label": "Az alkalmazás verziója",
@@ -96,6 +101,8 @@
   "search_history_description": "Elrejti a legutóbbi kereséseket anélkül, hogy törölné őket a Pinterest-fiókodból.",
   "search_history_title": "Keresési előzmények elrejtése",
   "search_modules_description": "Szponzorált körhinta és kiemelt táblák. Az „Ötletek az Ön számára” marad.",
+  "search_terms_title": "Szponzorált keresőkifejezések elrejtése",
+  "search_terms_description": "Elrejti a szezonális javaslatokat. Megőrzi a legutóbbi kereséseket és az Ötletek neked részt.",
   "search_modules_title": "Táblaszakaszok elrejtése a találatok között",
   "section_backup": "Mentés",
   "section_content": "Tartalom",
@@ -143,5 +150,6 @@
   "download_folder_choose": "Mappa kiválasztása",
   "muted_pin_words_placeholder": "Példa: spoiler",
   "button_back": "Vissza",
-  "button_clear": "Ürítés"
+  "button_clear": "Ürítés",
+  "microg_signin_missing": "A Google-lal való bejelentkezéshez telepítsd a microG-RE-t, és add hozzá a fiókodat."
 }

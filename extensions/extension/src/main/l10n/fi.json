@@ -1,4 +1,9 @@
 {
+  "content_group_title": "Piilota sisältö",
+  "buttons_group_title": "Painikkeet ja käyttöliittymä",
+  "ads_group_title": "Poista kaikki mainokset käytöstä",
+  "ads_group_summary": "Aktiiviset suodattimet: %1/%2",
+  "sharing_group_title": "Linkit ja jakaminen",
   "ads_description": "Piilottaa mainostettuja Pin-lisäyksiä syötteissä ja niihin liittyvissä suosituksissa.",
   "ads_title": "Poista mainokset käytöstä",
   "app_version_label": "Sovelluksen versio",
@@ -96,6 +101,8 @@
   "search_history_description": "Piilota viimeaikaiset haut poistamatta niitä Pinterest-tililtäsi.",
   "search_history_title": "Piilota hakuhistoria",
   "search_modules_description": "Sponsoroidut karuselli- ja esittelytaulut. \"Ideoita sinulle\" pysyy.",
+  "search_terms_title": "Piilota sponsoroidut hakusanat",
+  "search_terms_description": "Piilottaa kausittaiset hakuehdotukset. Säilyttää viime haut ja Ideoita sinulle.",
   "search_modules_title": "Piilota tauluosiot hakutuloksista",
   "section_backup": "Varmuuskopiointi",
   "section_content": "Sisältö",
@@ -143,5 +150,6 @@
   "download_folder_choose": "Valitse kansio",
   "muted_pin_words_placeholder": "Esimerkki: juonipaljastus",
   "button_back": "Takaisin",
-  "button_clear": "Tyhjennä"
+  "button_clear": "Tyhjennä",
+  "microg_signin_missing": "Kirjaudu Googlella asentamalla microG-RE ja lisäämällä tilisi."
 }

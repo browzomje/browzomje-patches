@@ -1,4 +1,9 @@
 {
+  "content_group_title": "Inhalte ausblenden",
+  "buttons_group_title": "Schaltflächen und Oberfläche",
+  "ads_group_title": "Alle Werbung deaktivieren",
+  "ads_group_summary": "Aktive Filter: %1/%2",
+  "sharing_group_title": "Links und Teilen",
   "ads_description": "Blendet Werbe-Pins in Feeds und ähnlichen Empfehlungen aus.",
   "ads_title": "Werbung deaktivieren",
   "app_version_label": "App-Version",
@@ -96,6 +101,8 @@
   "search_history_description": "Blendet letzte Suchanfragen aus, ohne sie aus deinem Pinterest-Konto zu löschen.",
   "search_history_title": "Suchverlauf ausblenden",
   "search_modules_description": "Gesponsertes Karussell und vorgestellte Pinnwände. \"Ideen für dich\" bleibt.",
+  "search_terms_title": "Gesponserte Suchbegriffe ausblenden",
+  "search_terms_description": "Blendet saisonale Suchvorschläge aus. Letzte Suchanfragen und Ideen für dich bleiben erhalten.",
   "search_modules_title": "Pinnwand-Module in der Suche ausblenden",
   "section_backup": "Backup",
   "section_content": "Inhalte",
@@ -143,5 +150,6 @@
   "download_folder_choose": "Ordner auswählen",
   "muted_pin_words_placeholder": "Beispiel: Spoiler",
   "button_back": "Zurück",
-  "button_clear": "Leeren"
+  "button_clear": "Leeren",
+  "microg_signin_missing": "Um dich mit Google anzumelden, installiere microG-RE und füge dein Konto hinzu."
 }

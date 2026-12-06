@@ -1,4 +1,9 @@
 {
+  "content_group_title": "ซ่อนเนื้อหา",
+  "buttons_group_title": "ปุ่มและอินเทอร์เฟซ",
+  "ads_group_title": "ปิดโฆษณาทั้งหมด",
+  "ads_group_summary": "ตัวกรองที่เปิดอยู่: %1/%2",
+  "sharing_group_title": "ลิงก์และการแชร์",
   "ads_description": "ซ่อนพินโฆษณาในฟีดและคำแนะนำที่เกี่ยวข้อง",
   "ads_title": "ปิดการโฆษณา",
   "app_version_label": "รุ่นของโปรแกรม",
@@ -96,6 +101,8 @@
   "search_history_description": "ซ่อนการค้นหาล่าสุดโดยไม่ลบมันออกจากบัญชีผู้ใช้ Pinterest ของคุณ",
   "search_history_title": "ซ่อนประวัติการค้นหา",
   "search_modules_description": "ซ่อนภาพสไลด์ที่ได้รับการสนับสนุนและบอร์ดแนะนำ ส่วน «ไอเดียสำหรับคุณ» ยังแสดงอยู่",
+  "search_terms_title": "ซ่อนคำค้นหาที่ได้รับการสนับสนุน",
+  "search_terms_description": "ซ่อนคำแนะนำการค้นหาตามฤดูกาล เก็บการค้นหาล่าสุดและไอเดียสำหรับคุณไว้",
   "search_modules_title": "ซ่อนส่วนบอร์ดในผลการค้นหา",
   "section_backup": "สำรองข้อมูล",
   "section_content": "เนื้อหา",
@@ -143,5 +150,6 @@
   "download_folder_choose": "เลือกโฟลเดอร์",
   "muted_pin_words_placeholder": "ตัวอย่าง: สปอยล์",
   "button_back": "ย้อนกลับ",
-  "button_clear": "ล้างประวัติ"
+  "button_clear": "ล้างประวัติ",
+  "microg_signin_missing": "หากต้องการลงชื่อเข้าใช้ด้วย Google ให้ติดตั้ง microG-RE แล้วเพิ่มบัญชีของคุณ"
 }

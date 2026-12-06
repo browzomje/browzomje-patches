@@ -95,6 +95,73 @@ final class SearchModuleDetector {
 
     private SearchModuleDetector() {}
 
+    private static final String SEASONAL_SOURCE = "slp_rec_seasonal";
+    private static final ConcurrentHashMap<Class<?>, java.lang.reflect.Field[]> SOURCE_FIELDS =
+            new ConcurrentHashMap<>();
+
+    /**
+     * The native seasonal renderer checks referring_source, then the action URL's rs query.
+     * DynamicStoryDeserializer populates referring_source manually into an unannotated String
+     * field. Inspect only unannotated fields on wire stories, never titles or Pin contents.
+     * The exact source marker survives obfuscation; no model/field descriptor is pinned.
+     */
+    static boolean isUnwantedSearchTerms(Object model) {
+        Object type = AdDetector.fieldValueBySerializedName(model, STORY_TYPE);
+        if (!(type instanceof String) || "slp_recent_searches".equals(type)) return false;
+        Object source = AdDetector.fieldValueBySerializedName(model, "referring_source");
+        if (source instanceof String && !((String) source).trim().isEmpty()) {
+            return SEASONAL_SOURCE.equals(source);
+        }
+        if (model instanceof java.util.Map) {
+            return seasonalAction(AdDetector.fieldValueBySerializedName(model, "action"));
+        }
+        try {
+            java.lang.reflect.Field[] fields = SOURCE_FIELDS.get(model.getClass());
+            if (fields == null) {
+                java.util.ArrayList<java.lang.reflect.Field> candidates = new java.util.ArrayList<>();
+                for (Class<?> c = model.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
+                    for (java.lang.reflect.Field field : c.getDeclaredFields()) {
+                        if (java.lang.reflect.Modifier.isStatic(field.getModifiers())
+                                || field.getType().isPrimitive() || field.getDeclaredAnnotations().length != 0) continue;
+                        field.setAccessible(true);
+                        candidates.add(field);
+                    }
+                }
+                fields = candidates.toArray(new java.lang.reflect.Field[0]);
+                SOURCE_FIELDS.put(model.getClass(), fields);
+            }
+            for (java.lang.reflect.Field field : fields) {
+                Object value = field.get(model);
+                if (field.getType() == String.class) {
+                    if (SEASONAL_SOURCE.equals(value)) return true;
+                } else if (seasonalAction(value)) return true;
+            }
+        } catch (Throwable ignored) {
+            // Unknown models retain native behavior.
+        }
+        return false;
+    }
+
+    private static boolean seasonalAction(Object action) {
+        Object raw = AdDetector.fieldValueBySerializedName(action, "url");
+        if (!(raw instanceof String)) return false;
+        try {
+            java.net.URI uri = new java.net.URI((String) raw);
+            String query = uri.getRawQuery();
+            if (uri.getScheme() == null || query == null) return false;
+            for (String part : query.split("&")) {
+                int split = part.indexOf('=');
+                if (split < 0) continue;
+                if ("rs".equals(java.net.URLDecoder.decode(part.substring(0, split), "UTF-8"))) {
+                    return SEASONAL_SOURCE.equals(java.net.URLDecoder.decode(part.substring(split + 1), "UTF-8"));
+                }
+            }
+        } catch (Exception ignored) {
+            // Invalid or absent action URLs do not identify a seasonal module.
+        }
+        return false;
+    }
+
     /**
      * @return true se il modello è un modulo della ricerca da togliere.
      *

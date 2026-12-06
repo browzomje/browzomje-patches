@@ -65,6 +65,11 @@ public final class MorpheSettingsActivity extends Activity {
 
     private final java.util.Map<String, Switch> settingToggles = new java.util.HashMap<>();
     private boolean refreshingDependencies;
+    private final java.util.Map<String, Runnable> groupOpeners = new java.util.HashMap<>();
+    private String pendingGroupTarget;
+    private ScrollView activeGroupScroll;
+    private LinearLayout activeGroupContent;
+    private TextView adsGroupSummary;
     private TextView diagnosticsView;
     private TextView restartNotice;
     private final java.util.Set<View> sectionHeaders = new java.util.HashSet<>();
@@ -117,95 +122,18 @@ public final class MorpheSettingsActivity extends Activity {
         });
         root.addView(recommended, presetParams);
 
-        addSectionHeader(root, MorpheStrings.get(MorpheStrings.SECTION_CONTENT), "ic_vr_sparkle_gestalt");
-        addToggleRow(root, MorpheStrings.get(MorpheStrings.ADS_TITLE), MorpheStrings.get(MorpheStrings.ADS_DESCRIPTION),
-                MorpheSettingsStore.KEY_DISABLE_ADS,
-                MorpheSettingsStore.isAdsDisabled());
-        addToggleRow(root, MorpheStrings.get(MorpheStrings.SHOPPING_PINS_TITLE), MorpheStrings.get(MorpheStrings.SHOPPING_PINS_DESCRIPTION),
-                MorpheSettingsStore.KEY_HIDE_SHOPPING_PINS,
-                MorpheSettingsStore.isShoppingPinsHidden());
-        addToggleRow(root, MorpheStrings.get(MorpheStrings.HIDE_VIDEO_PINS_TITLE),
-                MorpheStrings.get(MorpheStrings.HIDE_VIDEO_PINS_DESCRIPTION),
-                MorpheSettingsStore.KEY_HIDE_VIDEO_PINS,
-                MorpheSettingsStore.effective(MorpheSettingsStore.KEY_HIDE_VIDEO_PINS));
-        addToggleRow(root, MorpheStrings.get(MorpheStrings.HIDE_AI_PINS_TITLE),
-                MorpheStrings.get(MorpheStrings.HIDE_AI_PINS_DESCRIPTION),
-                MorpheSettingsStore.KEY_HIDE_AI_PINS,
-                MorpheSettingsStore.effective(MorpheSettingsStore.KEY_HIDE_AI_PINS));
-        addSettingsAction(root, MorpheStrings.get(MorpheStrings.MUTED_PIN_WORDS_TITLE),
-                MorpheStrings.get(MorpheStrings.MUTED_PIN_WORDS_HINT), this::showMutedPinWords);
-        addToggleRow(root, MorpheStrings.get(MorpheStrings.SEARCH_MODULES_TITLE),
-                MorpheStrings.get(MorpheStrings.SEARCH_MODULES_DESCRIPTION),
-                MorpheSettingsStore.KEY_HIDE_SEARCH_BOARD_MODULES,
-                MorpheSettingsStore.isSearchBoardModulesHidden());
-        addToggleRow(root, MorpheStrings.get(MorpheStrings.SEARCH_HISTORY_TITLE),
-                MorpheStrings.get(MorpheStrings.SEARCH_HISTORY_DESCRIPTION),
-                MorpheSettingsStore.KEY_HIDE_SEARCH_HISTORY,
-                MorpheSettingsStore.isSearchHistoryHidden());
-        addToggleRow(root, MorpheStrings.get(MorpheStrings.SCREENSHOT_TITLE),
-                MorpheStrings.get(MorpheStrings.SCREENSHOT_DESCRIPTION),
-                MorpheSettingsStore.KEY_DISABLE_SCREENSHOT_SHARE,
-                MorpheSettingsStore.isScreenshotShareDisabled());
-        addToggleRow(root, MorpheStrings.get(MorpheStrings.SANITIZE_LINKS_TITLE),
-                MorpheStrings.get(MorpheStrings.SANITIZE_LINKS_DESCRIPTION),
-                MorpheSettingsStore.KEY_SANITIZE_LINKS,
-                MorpheSettingsStore.isLinkSanitizerEnabled());
-        addToggleRow(root, MorpheStrings.get(MorpheStrings.SHARE_LINK_ONLY_TITLE),
-                MorpheStrings.get(MorpheStrings.SHARE_LINK_ONLY_DESCRIPTION),
-                MorpheSettingsStore.KEY_SHARE_LINK_ONLY,
-                MorpheSettingsStore.isShareLinkOnlyEnabled());
-        addToggleRow(root, MorpheStrings.get(MorpheStrings.SYSTEM_SHARE_SHEET_TITLE),
-                MorpheStrings.get(MorpheStrings.SYSTEM_SHARE_SHEET_DESCRIPTION),
-                MorpheSettingsStore.KEY_SYSTEM_SHARE_SHEET,
-                MorpheSettingsStore.isSystemShareSheetEnabled());
-        addToggleRow(root, MorpheStrings.get(MorpheStrings.EXTERNAL_BROWSER_TITLE),
-                MorpheStrings.get(MorpheStrings.EXTERNAL_BROWSER_DESCRIPTION),
-                MorpheSettingsStore.KEY_EXTERNAL_BROWSER,
-                MorpheSettingsStore.isExternalBrowserEnabled());
-        addToggleRow(root, MorpheStrings.get(MorpheStrings.EMAIL_DIALOG_TITLE), null,
-                MorpheSettingsStore.KEY_DISABLE_EMAIL_CONFIRM_DIALOG,
-                MorpheSettingsStore.isEmailConfirmDialogDisabled());
-
-        addSectionHeader(root, MorpheStrings.get(MorpheStrings.SECTION_DOWNLOAD), "ic_vr_download_gestalt");
-        addToggleRow(root, MorpheStrings.get(MorpheStrings.LONG_PRESS_DOWNLOAD_TITLE),
-                MorpheStrings.get(MorpheStrings.LONG_PRESS_DOWNLOAD_DESCRIPTION),
-                MorpheSettingsStore.KEY_LONG_PRESS_DOWNLOAD,
-                MorpheSettingsStore.isLongPressDownloadEnabled());
-        addToggleRow(root, MorpheStrings.get(MorpheStrings.BOARD_DOWNLOAD_TITLE),
-                MorpheStrings.get(MorpheStrings.BOARD_DOWNLOAD_DESCRIPTION),
-                MorpheSettingsStore.KEY_BOARD_DOWNLOAD,
-                MorpheSettingsStore.isBoardDownloadEnabled());
-
-        addToggleRow(root, MorpheStrings.get(MorpheStrings.HIGH_QUALITY_TITLE),
-                MorpheStrings.get(MorpheStrings.HIGH_QUALITY_DESCRIPTION),
-                MorpheSettingsStore.KEY_HIGH_QUALITY_IMAGES,
-                MorpheSettingsStore.effective(MorpheSettingsStore.KEY_HIGH_QUALITY_IMAGES));
-
-        if(ImageDownloadButton.available()) addToggleRow(root,MorpheStrings.get("image_download_button_title"),MorpheStrings.get("image_download_button_description"),
-                MorpheSettingsStore.KEY_IMAGE_DOWNLOAD_BUTTON,MorpheSettingsStore.effective(MorpheSettingsStore.KEY_IMAGE_DOWNLOAD_BUTTON));
-        addSettingsAction(root, MorpheStrings.get("download_folder_title"),
-                DownloadLocation.displayPath(DownloadLocation.imageDirectory()),
-                this::showDownloadFolder);
-        addSettingsAction(root, MorpheStrings.get("image_download_history"), null, this::showImageDownloadHistory);
-
-        addSectionHeader(root, MorpheStrings.get(MorpheStrings.SECTION_PIN_MENU),
-                "ic_vr_ellipsis_gestalt");
-        addMenuFilterRow(root);
-        addToggleRow(root, MorpheStrings.get(MorpheStrings.IMAGE_INFO_TITLE),
-                MorpheStrings.get(MorpheStrings.IMAGE_INFO_DESCRIPTION),
-                MorpheSettingsStore.KEY_IMAGE_INFO,
-                MorpheSettingsStore.effective(MorpheSettingsStore.KEY_IMAGE_INFO));
-        addToggleRow(root, MorpheStrings.get(MorpheStrings.INFO_REPLACE_TITLE), MorpheStrings.get(MorpheStrings.INFO_REPLACE_DESCRIPTION),
-                MorpheSettingsStore.KEY_INFO_REPLACE, MorpheSettingsStore.effective(MorpheSettingsStore.KEY_INFO_REPLACE));
-        addToggleRow(root, MorpheStrings.get(MorpheStrings.HIDE_LIKE_TITLE), null,
-                MorpheSettingsStore.KEY_HIDE_LIKE, MorpheSettingsStore.effective(MorpheSettingsStore.KEY_HIDE_LIKE));
-        addToggleRow(root, MorpheStrings.get(MorpheStrings.HIDE_COMMENTS_TITLE),
-                MorpheStrings.get(MorpheStrings.HIDE_COMMENTS_DESCRIPTION),
-                MorpheSettingsStore.KEY_HIDE_COMMENTS,
-                MorpheSettingsStore.isCommentsHidden());
-        addToggleRow(root, MorpheStrings.get(MorpheStrings.HIDE_COMMENT_BUTTON_TITLE), MorpheStrings.get(MorpheStrings.HIDE_COMMENT_BUTTON_DESCRIPTION),
-                MorpheSettingsStore.KEY_HIDE_COMMENT_BUTTON, MorpheSettingsStore.effective(MorpheSettingsStore.KEY_HIDE_COMMENT_BUTTON));
-        refreshPinDependencies();
+        addGroupRow(root, MorpheStrings.get("ads_group_title"), adGroupSummary(),
+                MorpheSettingsStore.KEY_ADS_MASTER, "ic_vr_shield_check_gestalt", this::showAdsGroup);
+        addGroupRow(root, MorpheStrings.get("content_group_title"), null,
+                MorpheSettingsStore.KEY_CONTENT_MASTER, "ic_vr_eye_slash_gestalt", this::showContentGroup);
+        addGroupRow(root, MorpheStrings.get("buttons_group_title"), null,
+                MorpheSettingsStore.KEY_BUTTONS_MASTER, "ic_vr_filter_horizontal_gestalt", this::showButtonsGroup);
+        addGroupRow(root, MorpheStrings.get(MorpheStrings.SECTION_DOWNLOAD), null,
+                MorpheSettingsStore.KEY_DOWNLOAD_MASTER, "ic_vr_download_gestalt", this::showDownloadGroup);
+        addGroupRow(root, MorpheStrings.get("sharing_group_title"), null,
+                MorpheSettingsStore.KEY_SHARING_MASTER, "ic_vr_share_gestalt", this::showSharingGroup);
+        addGroupRow(root, MorpheStrings.get(MorpheStrings.SECTION_PIN_MENU), null,
+                MorpheSettingsStore.KEY_PIN_MASTER, "ic_vr_ellipsis_gestalt", this::showPinGroup);
 
         // Home e Profilo non compaiono qui: vedi MorpheSettingsStore.isNavTabHidden. Nasconderli
         // renderebbe irraggiungibile questa stessa schermata.
@@ -217,17 +145,6 @@ public final class MorpheSettingsActivity extends Activity {
                 MorpheStrings.get(MorpheStrings.KEEP_HOME_FEED_DESCRIPTION),
                 MorpheSettingsStore.KEY_KEEP_HOME_FEED,
                 MorpheSettingsStore.effective(MorpheSettingsStore.KEY_KEEP_HOME_FEED));
-        addToggleRow(root, MorpheStrings.get(MorpheStrings.HIDE_SEARCH_TITLE), null,
-                MorpheSettingsStore.KEY_HIDE_SEARCH_BUTTON,
-                MorpheSettingsStore.isSearchButtonHidden(), "ic_vr_magnifying_glass_gestalt");
-        addToggleRow(root, MorpheStrings.get(MorpheStrings.HIDE_CREATE_TITLE), null,
-                MorpheSettingsStore.KEY_HIDE_CREATE_BUTTON,
-                MorpheSettingsStore.isCreateButtonHidden(), "ic_vr_plus_gestalt");
-        addToggleRow(root, MorpheStrings.get(MorpheStrings.HIDE_NOTIFICATIONS_TITLE), null,
-                MorpheSettingsStore.KEY_HIDE_NOTIFICATIONS_BUTTON,
-                MorpheSettingsStore.isNotificationsButtonHidden(), "ic_vr_speech_ellipsis_gestalt");
-        addNote(root, MorpheStrings.get(MorpheStrings.NAVBAR_NOTE));
-
         addBackupSection(root);
         addDiagnosticsSection(root);
 
@@ -422,6 +339,10 @@ public final class MorpheSettingsActivity extends Activity {
             View child = root.getChildAt(i);
             index.put(child, searchableText(child));
         }
+        LinearLayout groupResults = new LinearLayout(this);
+        groupResults.setOrientation(LinearLayout.VERTICAL);
+        groupResults.setVisibility(View.GONE);
+        root.addView(groupResults, 0);
         TextView empty = new TextView(this);
         empty.setText(MorpheStrings.get(MorpheStrings.SETTINGS_SEARCH_EMPTY));
         empty.setTextColor(TEXT_SECONDARY);
@@ -433,12 +354,27 @@ public final class MorpheSettingsActivity extends Activity {
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 String query = MorpheStrings.normalizeSearch(s.toString()).trim();
                 String[] words = query.split("\\s+");
+                groupResults.removeAllViews();
+                for (SettingsGroups.Entry entry : SettingsGroups.search(query, ImageDownloadButton.available())) {
+                    addSettingsAction(groupResults, SettingsGroups.breadcrumb(entry), null, () -> {
+                        android.view.inputmethod.InputMethodManager keyboard =
+                                (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+                        if (keyboard != null) keyboard.hideSoftInputFromWindow(search.getWindowToken(), 0);
+                        search.clearFocus();
+                        pendingGroupTarget = MorpheStrings.get(entry.title);
+                        Runnable opener = groupOpeners.get(MorpheStrings.get(entry.group));
+                        if (opener != null) opener.run();
+                    });
+                }
+                boolean groupedMatch = groupResults.getChildCount() != 0;
+                groupResults.setVisibility(groupedMatch ? View.VISIBLE : View.GONE);
                 View header = null;
                 boolean sectionMatch = false;
                 boolean anyMatch = false;
                 boolean previousMatch = false;
                 for (int i = 0; i < root.getChildCount() - 1; i++) {
                     View child = root.getChildAt(i);
+                    if (child == groupResults) continue;
                     if (sectionHeaders.contains(child)) {
                         if (header != null) header.setVisibility(query.isEmpty() || sectionMatch ? View.VISIBLE : View.GONE);
                         header = child;
@@ -458,7 +394,7 @@ public final class MorpheSettingsActivity extends Activity {
                     child.setVisibility(match ? View.VISIBLE : View.GONE);
                 }
                 if (header != null) header.setVisibility(query.isEmpty() || sectionMatch ? View.VISIBLE : View.GONE);
-                empty.setVisibility(!query.isEmpty() && !anyMatch ? View.VISIBLE : View.GONE);
+                empty.setVisibility(!query.isEmpty() && !anyMatch && !groupedMatch ? View.VISIBLE : View.GONE);
                 scroll.scrollTo(0, 0);
             }
             public void afterTextChanged(Editable s) {}
@@ -927,7 +863,7 @@ public final class MorpheSettingsActivity extends Activity {
                 | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);
         input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(2048)});
         input.setMinLines(4);
-        input.setText(MorpheSettingsStore.mutedPinWords());
+        input.setText(MorpheSettingsStore.selectedMutedPinWords());
         input.setHint(MorpheStrings.get("muted_pin_words_placeholder"));
         android.app.Dialog dialog = new android.app.Dialog(this);
         LinearLayout card = newSettingsSheet(dialog, MorpheStrings.get(MorpheStrings.MUTED_PIN_WORDS_TITLE));
@@ -957,9 +893,243 @@ public final class MorpheSettingsActivity extends Activity {
         showSettingsSheet(dialog, card);
     }
 
-    private void addMenuFilterRow(LinearLayout parent) {
-        addSettingsAction(parent, MorpheStrings.get(MorpheStrings.MENU_FILTER_TITLE),
-                MorpheStrings.get(MorpheStrings.MENU_FILTER_HINT), this::showMenuFilterEditor);
+    private boolean containsLabel(View view, String label) {
+        if (view instanceof TextView && label.contentEquals(((TextView) view).getText())) return true;
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++)
+                if (containsLabel(group.getChildAt(i), label)) return true;
+        }
+        return false;
+    }
+
+    private String adGroupSummary() {
+        return MorpheStrings.get("ads_group_summary")
+                .replace("%1", String.valueOf(MorpheSettingsStore.activeAdFilters()))
+                .replace("%2", String.valueOf(MorpheSettingsStore.AD_FILTER_KEYS.length));
+    }
+
+    private void addGroupRow(LinearLayout parent, String title, String detail, String masterKey,
+                             String iconName, Runnable action) {
+        addToggleRow(parent, title, detail, masterKey, MorpheSettingsStore.selected(masterKey), iconName);
+        LinearLayout row = (LinearLayout) parent.getChildAt(parent.getChildCount() - 2);
+        LinearLayout labels = null;
+        for (int i = 0; i < row.getChildCount(); i++) {
+            if (row.getChildAt(i) instanceof LinearLayout) {
+                labels = (LinearLayout) row.getChildAt(i);
+                break;
+            }
+        }
+        if (labels != null) {
+            if (MorpheSettingsStore.KEY_ADS_MASTER.equals(masterKey))
+                adsGroupSummary = (TextView) labels.getChildAt(1);
+            labels.setOnClickListener(v -> action.run());
+            labels.setFocusable(true);
+        }
+        ImageView gear = new ImageView(this);
+        Drawable cog = pinterestIcon("ic_vr_cog_gestalt");
+        gear.setImageDrawable(cog != null ? cog : getDrawable(android.R.drawable.ic_menu_preferences));
+        gear.setColorFilter(TEXT_PRIMARY);
+        gear.setPadding(dp(13), dp(13), dp(13), dp(13));
+        gear.setContentDescription(pinterestString("settings", "Settings") + ": " + title);
+        gear.setBackground(getDrawable(android.R.drawable.list_selector_background));
+        gear.setFocusable(true);
+        gear.setOnClickListener(v -> action.run());
+        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(dp(48), dp(48));
+        size.setMarginEnd(dp(8));
+        row.addView(gear, row.getChildCount() - 1, size);
+        groupOpeners.put(title, action);
+    }
+
+    private LinearLayout groupContents(LinearLayout card, android.app.Dialog dialog) {
+        ScrollView scroll = new ScrollView(this);
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        scroll.addView(content);
+        card.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        addNote(card, MorpheStrings.get(MorpheStrings.TOAST_RESTART));
+        Button back = addSheetAction(card, MorpheStrings.get("button_back"), dialog::dismiss);
+        setSheetActionIcon(back, "ic_vr_arrow_left_gestalt");
+        activeGroupScroll = scroll;
+        activeGroupContent = content;
+        return content;
+    }
+
+    private void showGroup(android.app.Dialog dialog, LinearLayout card, String... keys) {
+        dialog.setOnDismissListener(ignored -> {
+            for (String key : keys) settingToggles.remove(key);
+            if (adsGroupSummary != null) adsGroupSummary.setText(adGroupSummary());
+        });
+        refreshPinDependencies();
+        showSettingsSheet(dialog, card, (int) (getResources().getDisplayMetrics().heightPixels * 0.85f));
+        String target = pendingGroupTarget;
+        pendingGroupTarget = null;
+        if (target != null) {
+            ScrollView scroll = activeGroupScroll;
+            LinearLayout content = activeGroupContent;
+            scroll.post(() -> {
+                for (int i = 0; i < content.getChildCount(); i++) {
+                    View row = content.getChildAt(i);
+                    if (!containsLabel(row, target)) continue;
+                    scroll.scrollTo(0, Math.max(0, row.getTop() - dp(12)));
+                    Drawable background = row.getBackground();
+                    row.setBackgroundColor(BUTTON_BACKGROUND);
+                    row.sendAccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_VIEW_FOCUSED);
+                    row.postDelayed(() -> row.setBackground(background), 1800);
+                    break;
+                }
+            });
+        }
+    }
+
+    private void showContentGroup() {
+        android.app.Dialog dialog = new android.app.Dialog(this);
+        LinearLayout card = newSettingsSheet(dialog, MorpheStrings.get("content_group_title"));
+        LinearLayout root = groupContents(card, dialog);
+        addToggleRow(root, MorpheStrings.get(MorpheStrings.HIDE_VIDEO_PINS_TITLE),
+                MorpheStrings.get(MorpheStrings.HIDE_VIDEO_PINS_DESCRIPTION),
+                MorpheSettingsStore.KEY_HIDE_VIDEO_PINS,
+                MorpheSettingsStore.selected(MorpheSettingsStore.KEY_HIDE_VIDEO_PINS));
+        addToggleRow(root, MorpheStrings.get(MorpheStrings.HIDE_AI_PINS_TITLE),
+                MorpheStrings.get(MorpheStrings.HIDE_AI_PINS_DESCRIPTION),
+                MorpheSettingsStore.KEY_HIDE_AI_PINS,
+                MorpheSettingsStore.selected(MorpheSettingsStore.KEY_HIDE_AI_PINS));
+        addSettingsAction(root, MorpheStrings.get(MorpheStrings.MUTED_PIN_WORDS_TITLE),
+                MorpheStrings.get(MorpheStrings.MUTED_PIN_WORDS_HINT), () -> { dialog.dismiss(); showMutedPinWords(); });
+        addToggleRow(root, MorpheStrings.get(MorpheStrings.SEARCH_HISTORY_TITLE),
+                MorpheStrings.get(MorpheStrings.SEARCH_HISTORY_DESCRIPTION),
+                MorpheSettingsStore.KEY_HIDE_SEARCH_HISTORY,
+                MorpheSettingsStore.selected(MorpheSettingsStore.KEY_HIDE_SEARCH_HISTORY));
+        addToggleRow(root, MorpheStrings.get(MorpheStrings.HIDE_COMMENTS_TITLE),
+                MorpheStrings.get(MorpheStrings.HIDE_COMMENTS_DESCRIPTION),
+                MorpheSettingsStore.KEY_HIDE_COMMENTS,
+                MorpheSettingsStore.selected(MorpheSettingsStore.KEY_HIDE_COMMENTS));
+        showGroup(dialog, card, MorpheSettingsStore.CONTENT_FILTER_KEYS);
+    }
+
+    private void showButtonsGroup() {
+        android.app.Dialog dialog = new android.app.Dialog(this);
+        LinearLayout card = newSettingsSheet(dialog, MorpheStrings.get("buttons_group_title"));
+        LinearLayout root = groupContents(card, dialog);
+        addToggleRow(root, MorpheStrings.get(MorpheStrings.INFO_REPLACE_TITLE), MorpheStrings.get(MorpheStrings.INFO_REPLACE_DESCRIPTION),
+                MorpheSettingsStore.KEY_INFO_REPLACE, MorpheSettingsStore.selected(MorpheSettingsStore.KEY_INFO_REPLACE));
+        addToggleRow(root, MorpheStrings.get(MorpheStrings.HIDE_LIKE_TITLE), null,
+                MorpheSettingsStore.KEY_HIDE_LIKE, MorpheSettingsStore.selected(MorpheSettingsStore.KEY_HIDE_LIKE));
+        addToggleRow(root, MorpheStrings.get(MorpheStrings.HIDE_COMMENT_BUTTON_TITLE), MorpheStrings.get(MorpheStrings.HIDE_COMMENT_BUTTON_DESCRIPTION),
+                MorpheSettingsStore.KEY_HIDE_COMMENT_BUTTON, MorpheSettingsStore.selected(MorpheSettingsStore.KEY_HIDE_COMMENT_BUTTON));
+
+        addToggleRow(root, MorpheStrings.get(MorpheStrings.HIDE_SEARCH_TITLE), null,
+                MorpheSettingsStore.KEY_HIDE_SEARCH_BUTTON,
+                MorpheSettingsStore.selected(MorpheSettingsStore.KEY_HIDE_SEARCH_BUTTON), "ic_vr_magnifying_glass_gestalt");
+        addToggleRow(root, MorpheStrings.get(MorpheStrings.HIDE_CREATE_TITLE), null,
+                MorpheSettingsStore.KEY_HIDE_CREATE_BUTTON,
+                MorpheSettingsStore.selected(MorpheSettingsStore.KEY_HIDE_CREATE_BUTTON), "ic_vr_plus_gestalt");
+        addToggleRow(root, MorpheStrings.get(MorpheStrings.HIDE_NOTIFICATIONS_TITLE), null,
+                MorpheSettingsStore.KEY_HIDE_NOTIFICATIONS_BUTTON,
+                MorpheSettingsStore.selected(MorpheSettingsStore.KEY_HIDE_NOTIFICATIONS_BUTTON), "ic_vr_speech_ellipsis_gestalt");
+        addNote(root, MorpheStrings.get(MorpheStrings.NAVBAR_NOTE));
+
+        addToggleRow(root, MorpheStrings.get(MorpheStrings.EMAIL_DIALOG_TITLE), null,
+                MorpheSettingsStore.KEY_DISABLE_EMAIL_CONFIRM_DIALOG,
+                MorpheSettingsStore.selected(MorpheSettingsStore.KEY_DISABLE_EMAIL_CONFIRM_DIALOG));
+
+        showGroup(dialog, card, MorpheSettingsStore.BUTTON_KEYS);
+    }
+
+    private void showPinGroup() {
+        android.app.Dialog dialog = new android.app.Dialog(this);
+        LinearLayout card = newSettingsSheet(dialog, MorpheStrings.get(MorpheStrings.SECTION_PIN_MENU));
+        LinearLayout root = groupContents(card, dialog);
+        addSettingsAction(root, MorpheStrings.get(MorpheStrings.MENU_FILTER_TITLE),
+                MorpheStrings.get(MorpheStrings.MENU_FILTER_HINT), () -> { dialog.dismiss(); showMenuFilterEditor(); });
+        addToggleRow(root, MorpheStrings.get(MorpheStrings.IMAGE_INFO_TITLE),
+                MorpheStrings.get(MorpheStrings.IMAGE_INFO_DESCRIPTION),
+                MorpheSettingsStore.KEY_IMAGE_INFO,
+                MorpheSettingsStore.selected(MorpheSettingsStore.KEY_IMAGE_INFO));
+        addToggleRow(root, MorpheStrings.get("copy_link_label"), null,
+                MorpheSettingsStore.KEY_COPY_LINK, MorpheSettingsStore.selected(MorpheSettingsStore.KEY_COPY_LINK));
+        addToggleRow(root, MorpheStrings.get("label"), null,
+                MorpheSettingsStore.KEY_WALLPAPER, MorpheSettingsStore.selected(MorpheSettingsStore.KEY_WALLPAPER));
+        showGroup(dialog, card, MorpheSettingsStore.PIN_MENU_KEYS);
+    }
+
+    private void showAdsGroup() {
+        android.app.Dialog dialog = new android.app.Dialog(this);
+        LinearLayout card = newSettingsSheet(dialog, MorpheStrings.get("ads_group_title"));
+        LinearLayout root = groupContents(card, dialog);
+        addToggleRow(root, MorpheStrings.get(MorpheStrings.ADS_TITLE), MorpheStrings.get(MorpheStrings.ADS_DESCRIPTION),
+                MorpheSettingsStore.KEY_DISABLE_ADS,
+                MorpheSettingsStore.selected(MorpheSettingsStore.KEY_DISABLE_ADS));
+        addToggleRow(root, MorpheStrings.get(MorpheStrings.SHOPPING_PINS_TITLE), MorpheStrings.get(MorpheStrings.SHOPPING_PINS_DESCRIPTION),
+                MorpheSettingsStore.KEY_HIDE_SHOPPING_PINS,
+                MorpheSettingsStore.selected(MorpheSettingsStore.KEY_HIDE_SHOPPING_PINS));
+        addToggleRow(root, MorpheStrings.get(MorpheStrings.SEARCH_MODULES_TITLE),
+                MorpheStrings.get(MorpheStrings.SEARCH_MODULES_DESCRIPTION),
+                MorpheSettingsStore.KEY_HIDE_SEARCH_BOARD_MODULES,
+                MorpheSettingsStore.selected(MorpheSettingsStore.KEY_HIDE_SEARCH_BOARD_MODULES));
+        addToggleRow(root, MorpheStrings.get(MorpheStrings.SEARCH_TERMS_TITLE),
+                MorpheStrings.get(MorpheStrings.SEARCH_TERMS_DESCRIPTION),
+                MorpheSettingsStore.KEY_HIDE_SEARCH_TERMS,
+                MorpheSettingsStore.selected(MorpheSettingsStore.KEY_HIDE_SEARCH_TERMS));
+        showGroup(dialog, card, MorpheSettingsStore.AD_FILTER_KEYS);
+    }
+
+    private void showDownloadGroup() {
+        android.app.Dialog dialog = new android.app.Dialog(this);
+        LinearLayout card = newSettingsSheet(dialog, MorpheStrings.get(MorpheStrings.SECTION_DOWNLOAD));
+        LinearLayout root = groupContents(card, dialog);
+        addToggleRow(root, MorpheStrings.get(MorpheStrings.LONG_PRESS_DOWNLOAD_TITLE),
+                MorpheStrings.get(MorpheStrings.LONG_PRESS_DOWNLOAD_DESCRIPTION),
+                MorpheSettingsStore.KEY_LONG_PRESS_DOWNLOAD,
+                MorpheSettingsStore.selected(MorpheSettingsStore.KEY_LONG_PRESS_DOWNLOAD));
+        addToggleRow(root, MorpheStrings.get(MorpheStrings.BOARD_DOWNLOAD_TITLE),
+                MorpheStrings.get(MorpheStrings.BOARD_DOWNLOAD_DESCRIPTION),
+                MorpheSettingsStore.KEY_BOARD_DOWNLOAD,
+                MorpheSettingsStore.selected(MorpheSettingsStore.KEY_BOARD_DOWNLOAD));
+
+        addToggleRow(root, MorpheStrings.get("download_video_label"), null,
+                MorpheSettingsStore.KEY_VIDEO_DOWNLOAD, MorpheSettingsStore.selected(MorpheSettingsStore.KEY_VIDEO_DOWNLOAD));
+
+        addToggleRow(root, MorpheStrings.get(MorpheStrings.HIGH_QUALITY_TITLE),
+                MorpheStrings.get(MorpheStrings.HIGH_QUALITY_DESCRIPTION),
+                MorpheSettingsStore.KEY_HIGH_QUALITY_IMAGES,
+                MorpheSettingsStore.selected(MorpheSettingsStore.KEY_HIGH_QUALITY_IMAGES));
+
+        if(ImageDownloadButton.available()) addToggleRow(root,MorpheStrings.get("image_download_button_title"),MorpheStrings.get("image_download_button_description"),
+                MorpheSettingsStore.KEY_IMAGE_DOWNLOAD_BUTTON,MorpheSettingsStore.selected(MorpheSettingsStore.KEY_IMAGE_DOWNLOAD_BUTTON));
+        addSettingsAction(root, MorpheStrings.get("download_folder_title"),
+                DownloadLocation.displayPath(DownloadLocation.imageDirectory()),
+                () -> { dialog.dismiss(); showDownloadFolder(); });
+        addSettingsAction(root, MorpheStrings.get("image_download_history"), null, () -> { dialog.dismiss(); showImageDownloadHistory(); });
+
+        showGroup(dialog, card, MorpheSettingsStore.DOWNLOAD_KEYS);
+    }
+
+    private void showSharingGroup() {
+        android.app.Dialog dialog = new android.app.Dialog(this);
+        LinearLayout card = newSettingsSheet(dialog, MorpheStrings.get("sharing_group_title"));
+        LinearLayout root = groupContents(card, dialog);
+        addToggleRow(root, MorpheStrings.get(MorpheStrings.SCREENSHOT_TITLE),
+                MorpheStrings.get(MorpheStrings.SCREENSHOT_DESCRIPTION),
+                MorpheSettingsStore.KEY_DISABLE_SCREENSHOT_SHARE,
+                MorpheSettingsStore.selected(MorpheSettingsStore.KEY_DISABLE_SCREENSHOT_SHARE));
+        addToggleRow(root, MorpheStrings.get(MorpheStrings.SANITIZE_LINKS_TITLE),
+                MorpheStrings.get(MorpheStrings.SANITIZE_LINKS_DESCRIPTION),
+                MorpheSettingsStore.KEY_SANITIZE_LINKS,
+                MorpheSettingsStore.selected(MorpheSettingsStore.KEY_SANITIZE_LINKS));
+        addToggleRow(root, MorpheStrings.get(MorpheStrings.SHARE_LINK_ONLY_TITLE),
+                MorpheStrings.get(MorpheStrings.SHARE_LINK_ONLY_DESCRIPTION),
+                MorpheSettingsStore.KEY_SHARE_LINK_ONLY,
+                MorpheSettingsStore.selected(MorpheSettingsStore.KEY_SHARE_LINK_ONLY));
+        addToggleRow(root, MorpheStrings.get(MorpheStrings.SYSTEM_SHARE_SHEET_TITLE),
+                MorpheStrings.get(MorpheStrings.SYSTEM_SHARE_SHEET_DESCRIPTION),
+                MorpheSettingsStore.KEY_SYSTEM_SHARE_SHEET,
+                MorpheSettingsStore.selected(MorpheSettingsStore.KEY_SYSTEM_SHARE_SHEET));
+        addToggleRow(root, MorpheStrings.get(MorpheStrings.EXTERNAL_BROWSER_TITLE),
+                MorpheStrings.get(MorpheStrings.EXTERNAL_BROWSER_DESCRIPTION),
+                MorpheSettingsStore.KEY_EXTERNAL_BROWSER,
+                MorpheSettingsStore.selected(MorpheSettingsStore.KEY_EXTERNAL_BROWSER));
+        showGroup(dialog, card, MorpheSettingsStore.SHARING_KEYS);
     }
 
     private void addSettingsAction(LinearLayout parent, String titleText, String detail, Runnable action) {
@@ -1190,6 +1360,7 @@ public final class MorpheSettingsActivity extends Activity {
         row.addView(labels, labelParams);
 
         Switch toggle = new Switch(this);
+        toggle.setContentDescription(label);
         toggle.setChecked(initialValue);
         toggle.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
@@ -1197,6 +1368,7 @@ public final class MorpheSettingsActivity extends Activity {
                 if (refreshingDependencies) return;
                 MorpheSettingsStore.set(prefKey, isChecked);
                 refreshPinDependencies();
+                if (adsGroupSummary != null) adsGroupSummary.setText(adGroupSummary());
                 showRestartNotice();
             }
         });
@@ -1217,7 +1389,7 @@ public final class MorpheSettingsActivity extends Activity {
                     MorpheSettingsStore.KEY_HIDE_LIKE, MorpheSettingsStore.KEY_HIDE_COMMENT_BUTTON}) {
                 Switch toggle = settingToggles.get(key);
                 if (toggle == null) continue;
-                toggle.setChecked(MorpheSettingsStore.effective(key));
+                toggle.setChecked(MorpheSettingsStore.selected(key));
                 boolean enabled = MorpheSettingsStore.isToggleEnabled(key);
                 toggle.setEnabled(enabled);
                 if (toggle.getParent() instanceof View) {

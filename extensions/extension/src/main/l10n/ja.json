@@ -1,4 +1,9 @@
 {
+  "content_group_title": "コンテンツを非表示",
+  "buttons_group_title": "ボタンとインターフェース",
+  "ads_group_title": "すべての広告を無効にする",
+  "ads_group_summary": "有効なフィルター: %1/%2",
+  "sharing_group_title": "リンクと共有",
   "ads_description": "フィードや関連するおすすめの広告ピンを非表示にします。",
   "ads_title": "広告を無効にする",
   "app_version_label": "アプリのバージョン",
@@ -96,6 +101,8 @@
   "search_history_description": "最近の検索を非表示にします。Pinterest アカウントからは削除されません。",
   "search_history_title": "検索履歴を非表示",
   "search_modules_description": "スポンサーカルーセルと注目のボード。「あなたへのアイデア」は残ります。",
+  "search_terms_title": "スポンサー付き検索キーワードを非表示",
+  "search_terms_description": "季節の検索候補を非表示にします。最近の検索と「あなたへのアイデア」は表示します。",
   "search_modules_title": "検索のボードモジュールを非表示",
   "section_backup": "バックアップ",
   "section_content": "コンテンツ",
@@ -143,5 +150,6 @@
   "download_folder_choose": "フォルダを選択",
   "muted_pin_words_placeholder": "例：ネタバレ",
   "button_back": "戻る",
-  "button_clear": "履歴を消去"
+  "button_clear": "履歴を消去",
+  "microg_signin_missing": "Google でログインするには、microG-RE をインストールしてアカウントを追加してください。"
 }

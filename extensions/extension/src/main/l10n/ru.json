@@ -1,4 +1,9 @@
 {
+  "content_group_title": "Скрывать контент",
+  "buttons_group_title": "Кнопки и интерфейс",
+  "ads_group_title": "Отключить всю рекламу",
+  "ads_group_summary": "Активные фильтры: %1/%2",
+  "sharing_group_title": "Ссылки и отправка",
   "ads_description": "Скрывает рекламные пины в лентах и похожих рекомендациях.",
   "ads_title": "Отключить рекламу",
   "app_version_label": "Версия приложения",
@@ -96,6 +101,8 @@
   "search_history_description": "Скрывает недавние запросы, не удаляя их из вашего аккаунта Pinterest.",
   "search_history_title": "Скрыть историю поиска",
   "search_modules_description": "Спонсируемая карусель и рекомендованные доски. \"Идеи для вас\" остаются.",
+  "search_terms_title": "Скрывать спонсируемые поисковые запросы",
+  "search_terms_description": "Скрывает сезонные предложения. Сохраняет недавние запросы и Идеи для вас.",
   "search_modules_title": "Скрыть блоки досок в поиске",
   "section_backup": "Резервная копия",
   "section_content": "Контент",
@@ -143,5 +150,6 @@
   "download_folder_choose": "Выбрать папку",
   "muted_pin_words_placeholder": "Пример: спойлер",
   "button_back": "Назад",
-  "button_clear": "Очистить"
+  "button_clear": "Очистить",
+  "microg_signin_missing": "Чтобы войти через Google, установите microG-RE и добавьте свой аккаунт."
 }

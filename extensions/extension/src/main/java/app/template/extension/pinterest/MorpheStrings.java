@@ -33,6 +33,8 @@ final class MorpheStrings {
     static final String SEARCH_HISTORY_TITLE = "search_history_title";
     static final String SEARCH_HISTORY_DESCRIPTION = "search_history_description";
     static final String EMAIL_DIALOG_TITLE = "email_dialog_title";
+    static final String SEARCH_TERMS_TITLE = "search_terms_title";
+    static final String SEARCH_TERMS_DESCRIPTION = "search_terms_description";
     static final String SEARCH_MODULES_TITLE = "search_modules_title";
     static final String SEARCH_MODULES_DESCRIPTION = "search_modules_description";
     static final String SCREENSHOT_TITLE = "screenshot_title";
@@ -123,6 +125,7 @@ final class MorpheStrings {
     static final String IMAGE_DOWNLOAD_FALLBACK = "image_download_fallback";
 
     static final String IMAGE_DOWNLOAD_SAVED = "image_download_saved";
+    static final String MICROG_SIGNIN_MISSING = "microg_signin_missing";
 
     private MorpheStrings() {}
 

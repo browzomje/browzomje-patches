@@ -17,10 +17,7 @@ public final class MicroGSignIn {
         Intent signIn = new Intent("app.revanced.android.gms.auth.api.identity.service.signin.START")
                 .setPackage("app.revanced.android.gms");
         if (context.getPackageManager().resolveService(signIn, 0) != null) return true;
-        boolean italian = "it".equals(java.util.Locale.getDefault().getLanguage());
-        PinterestUtils.showNativeToast(context, italian
-                ? "Per accedere con Google, installa microG-RE e aggiungi il tuo account."
-                : "To sign in with Google, install microG-RE and add your account.");
+        PinterestUtils.showNativeToast(context, MorpheStrings.get(MorpheStrings.MICROG_SIGNIN_MISSING));
         return false;
     }
 

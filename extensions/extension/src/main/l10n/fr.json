@@ -1,4 +1,9 @@
 {
+  "content_group_title": "Masquer le contenu",
+  "buttons_group_title": "Boutons et interface",
+  "ads_group_title": "Désactiver toutes les publicités",
+  "ads_group_summary": "Filtres actifs : %1/%2",
+  "sharing_group_title": "Liens et partage",
   "ads_description": "Masque les épingles publicitaires dans les fils et les recommandations associées.",
   "ads_title": "Désactiver les publicités",
   "app_version_label": "Version de l’application",
@@ -96,6 +101,8 @@
   "search_history_description": "Masque les recherches récentes sans les supprimer de votre compte Pinterest.",
   "search_history_title": "Masquer l'historique de recherche",
   "search_modules_description": "Carrousel sponsorisé et tableaux à la une. « Idées pour vous » reste.",
+  "search_terms_title": "Masquer les termes de recherche sponsorisés",
+  "search_terms_description": "Masque les suggestions saisonnières. Conserve les recherches récentes et Idées pour vous.",
   "search_modules_title": "Masquer les modules de tableaux dans la recherche",
   "section_backup": "Sauvegarde",
   "section_content": "Contenu",
@@ -143,5 +150,6 @@
   "download_folder_choose": "Choisir un dossier",
   "muted_pin_words_placeholder": "Exemple : spoiler",
   "button_back": "Retour",
-  "button_clear": "Vider"
+  "button_clear": "Vider",
+  "microg_signin_missing": "Pour vous connecter avec Google, installez microG-RE et ajoutez votre compte."
 }

@@ -1,4 +1,9 @@
 {
+  "content_group_title": "콘텐츠 숨기기",
+  "buttons_group_title": "버튼 및 인터페이스",
+  "ads_group_title": "모든 광고 비활성화",
+  "ads_group_summary": "활성 필터: %1/%2",
+  "sharing_group_title": "링크 및 공유",
   "ads_description": "피드와 관련 추천에서 광고 핀을 숨깁니다.",
   "ads_title": "광고 비활성화",
   "app_version_label": "앱 버전",
@@ -96,6 +101,8 @@
   "search_history_description": "최근 검색을 숨깁니다. Pinterest 계정에서 검색 기록을 삭제하지는 않습니다.",
   "search_history_title": "검색 기록 숨기기",
   "search_modules_description": "스폰서 캐러셀과 추천 보드. \"회원님을 위한 아이디어\"는 유지됩니다.",
+  "search_terms_title": "스폰서 검색어 숨기기",
+  "search_terms_description": "시즌 검색 제안을 숨깁니다. 최근 검색과 회원님을 위한 아이디어는 유지합니다.",
   "search_modules_title": "검색의 보드 모듈 숨기기",
   "section_backup": "백업",
   "section_content": "콘텐츠",
@@ -143,5 +150,6 @@
   "download_folder_choose": "폴더 선택",
   "muted_pin_words_placeholder": "예: 스포일러",
   "button_back": "뒤로",
-  "button_clear": "기록 비우기"
+  "button_clear": "기록 비우기",
+  "microg_signin_missing": "Google로 로그인하려면 microG-RE를 설치하고 계정을 추가하세요."
 }

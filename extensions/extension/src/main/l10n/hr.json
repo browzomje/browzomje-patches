@@ -1,4 +1,9 @@
 {
+  "content_group_title": "Sakrij sadržaj",
+  "buttons_group_title": "Gumbi i sučelje",
+  "ads_group_title": "Onemogući sve oglase",
+  "ads_group_summary": "Aktivni filtri: %1/%2",
+  "sharing_group_title": "Poveznice i dijeljenje",
   "ads_description": "Sakriva oglašivačke Pinne u feedovima i povezanim preporukama.",
   "ads_title": "Onemogućivanje oglasa",
   "app_version_label": "Verzija aplikacije",
@@ -96,6 +101,8 @@
   "search_history_description": "Sakriva nedavna pretraživanja bez brisanja s Pinterest računa.",
   "search_history_title": "Sakrij povijest pretraživanja",
   "search_modules_description": "Sponzorirani vrtuljak i istaknute ploče. \"Ideje za vas\" ostaju.",
+  "search_terms_title": "Sakrij sponzorirane pojmove pretraživanja",
+  "search_terms_description": "Skriva sezonske prijedloge. Zadržava nedavna pretraživanja i Ideje za vas.",
   "search_modules_title": "Sakrij module foruma u pretraživanju",
   "section_backup": "Sigurnosna kopija",
   "section_content": "Sadržaj",
@@ -143,5 +150,6 @@
   "download_folder_choose": "Odaberi mapu",
   "muted_pin_words_placeholder": "Primjer: spojler",
   "button_back": "Natrag",
-  "button_clear": "Isprazni"
+  "button_clear": "Isprazni",
+  "microg_signin_missing": "Za prijavu putem Googlea instalirajte microG-RE i dodajte svoj račun."
 }

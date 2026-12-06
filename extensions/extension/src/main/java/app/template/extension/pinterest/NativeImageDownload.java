@@ -25,6 +25,7 @@ public final class NativeImageDownload {
     }
 
     public static boolean intercept(Object handler, Object context, Object progress, Object completion) {
+        if (!MorpheSettingsStore.effective(MorpheSettingsStore.KEY_DOWNLOAD_MASTER)) return false;
         if (android.os.Build.VERSION.SDK_INT < 29 || !(context instanceof Context)) return false;
         String[] request;
         Object pin;

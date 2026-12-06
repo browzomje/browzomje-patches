@@ -1,4 +1,9 @@
 {
+  "content_group_title": "Skjul indhold",
+  "buttons_group_title": "Knapper og brugerflade",
+  "ads_group_title": "Deaktiver alle annoncer",
+  "ads_group_summary": "Aktive filtre: %1/%2",
+  "sharing_group_title": "Links og deling",
   "ads_description": "Skjuler annoncepins i feeds og relaterede anbefalinger.",
   "ads_title": "Deaktiver annoncer",
   "app_version_label": "Version af app",
@@ -96,6 +101,8 @@
   "search_history_description": "Skjuler de seneste søgninger uden at slette dem fra din Pinterest-konto.",
   "search_history_title": "Skjul søgehistorik",
   "search_modules_description": "Sponsoreret karrusel og udvalgte opslagstavler. \"Idéer til dig\" bliver.",
+  "search_terms_title": "Skjul sponsorerede søgeord",
+  "search_terms_description": "Skjuler sæsonbestemte søgeforslag. Bevarer seneste søgninger og Idéer til dig.",
   "search_modules_title": "Skjul boardmoduler i søgning",
   "section_backup": "Sikkerhedskopiering",
   "section_content": "Indhold",
@@ -143,5 +150,6 @@
   "download_folder_choose": "Vælg mappe",
   "muted_pin_words_placeholder": "Eksempel: spoiler",
   "button_back": "Tilbage",
-  "button_clear": "Tøm"
+  "button_clear": "Tøm",
+  "microg_signin_missing": "Installer microG-RE, og tilføj din konto for at logge ind med Google."
 }

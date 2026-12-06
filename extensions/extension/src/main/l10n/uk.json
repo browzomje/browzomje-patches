@@ -1,4 +1,9 @@
 {
+  "content_group_title": "Приховувати вміст",
+  "buttons_group_title": "Кнопки та інтерфейс",
+  "ads_group_title": "Вимкнути всю рекламу",
+  "ads_group_summary": "Активні фільтри: %1/%2",
+  "sharing_group_title": "Посилання та поширення",
   "ads_description": "Ховати рекламні пінки у подачах і пов’ язаних рекомендаціях.",
   "ads_title": "Вимкнути рекламу",
   "app_version_label": "Версія програми",
@@ -96,6 +101,8 @@
   "search_history_description": "Сховати недавні пошуки без вилучення їх з вашого облікового запису Pinterest.",
   "search_history_title": "Сховати історію пошуку",
   "search_modules_description": "Спонсоровані каруселі та дошки. \"Ідеї для вас\" залишаються.",
+  "search_terms_title": "Приховувати спонсоровані пошукові запити",
+  "search_terms_description": "Приховує сезонні пропозиції. Зберігає останні запити та Ідеї для вас.",
   "search_modules_title": "Сховати модулі дошки у пошуку",
   "section_backup": "Резервування",
   "section_content": "Зміст",
@@ -143,5 +150,6 @@
   "download_folder_choose": "Вибрати папку",
   "muted_pin_words_placeholder": "Приклад: спойлер",
   "button_back": "Назад",
-  "button_clear": "Очистити"
+  "button_clear": "Очистити",
+  "microg_signin_missing": "Щоб увійти через Google, установіть microG-RE та додайте свій обліковий запис."
 }

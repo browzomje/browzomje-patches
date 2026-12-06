@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'extensions/extension/src/main/java/app/template/extension/pinterest/DownloadFeedback.java'
 STUBS = {
  'app/browzomje/extension/pinterest/MorpheStrings.java': 'package app.browzomje.extension.pinterest;class MorpheStrings {static String get(String k){return "Downloading image…";}}',
- 'app/browzomje/extension/pinterest/MorpheSettingsStore.java': 'package app.browzomje.extension.pinterest;class MorpheSettingsStore {static String downloadFolder(){return "";}static String normalizeDownloadFolder(String value){return value;}}',
+ 'app/browzomje/extension/pinterest/MorpheSettingsStore.java': 'package app.browzomje.extension.pinterest;class MorpheSettingsStore {static boolean enabled=true;static String KEY_DOWNLOAD_MASTER="downloads";static boolean effective(String k){return enabled;}static String downloadFolder(){return "";}static String normalizeDownloadFolder(String value){return value;}}',
  'android/content/res/Resources.java': '''package android.content.res;
  public class Resources {
   public int getIdentifier(String name,String type,String pkg){return name.equals("pin_image_download_success")?7:0;}
@@ -101,6 +101,9 @@ public class FeedbackTest {
    public void saved(Uri uri){calls++;check(message().isEmpty(),"native callback confirmation centralized");}
    public void onError(Throwable t){delivered=t;check(message().equals("Image downloaded!"),"error has no success scope");}
   };
+  MorpheSettingsStore.enabled=false;
+  check(DownloadFeedback.nativeCallback(context,nativeResult)==nativeResult,"disabled download group preserves native callback");
+  MorpheSettingsStore.enabled=true;
   NativeResult wrapped=(NativeResult)DownloadFeedback.nativeCallback(context,nativeResult);
   wrapped.saved(new Uri("content://fixture/123"));
   check(last().endsWith("Download/Original/Pins")&&context.resolver.closed,"native confirmation uses actual provider directory");

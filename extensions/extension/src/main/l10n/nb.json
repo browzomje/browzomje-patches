@@ -1,4 +1,9 @@
 {
+  "content_group_title": "Skjul innhold",
+  "buttons_group_title": "Knapper og grensesnitt",
+  "ads_group_title": "Deaktiver alle annonser",
+  "ads_group_summary": "Aktive filtre: %1/%2",
+  "sharing_group_title": "Lenker og deling",
   "ads_description": "Skjuler annonse-Pins i feeds og relaterte anbefalinger.",
   "ads_title": "Deaktiver annonser",
   "app_version_label": "App-versjon",
@@ -96,6 +101,8 @@
   "search_history_description": "Skjuler nylige søk uten å slette dem fra Pinterest-kontoen din.",
   "search_history_title": "Skjul søkehistorikk",
   "search_modules_description": "Sponsede karuseller og utvalgte tavler. \"Ideer for deg\" forblir.",
+  "search_terms_title": "Skjul sponsede søkeord",
+  "search_terms_description": "Skjuler sesongbaserte søkeforslag. Beholder nylige søk og Ideer til deg.",
   "search_modules_title": "Skjul tavlemoduler i søk",
   "section_backup": "Sikkerhetskopi",
   "section_content": "Innhold",
@@ -143,5 +150,6 @@
   "download_folder_choose": "Velg mappe",
   "muted_pin_words_placeholder": "Eksempel: spoiler",
   "button_back": "Tilbake",
-  "button_clear": "Tøm"
+  "button_clear": "Tøm",
+  "microg_signin_missing": "Installer microG-RE og legg til kontoen din for å logge på med Google."
 }

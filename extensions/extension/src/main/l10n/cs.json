@@ -1,4 +1,9 @@
 {
+  "content_group_title": "Skrýt obsah",
+  "buttons_group_title": "Tlačítka a rozhraní",
+  "ads_group_title": "Zakázat všechny reklamy",
+  "ads_group_summary": "Aktivní filtry: %1/%2",
+  "sharing_group_title": "Odkazy a sdílení",
   "ads_description": "Skryje inzerované piny ve zdrojích a související doporučení.",
   "ads_title": "Zakázat reklamy",
   "app_version_label": "Verze aplikace",
@@ -96,6 +101,8 @@
   "search_history_description": "Skryje nedávná vyhledávání, aniž by je smazal z vašeho účtu na Pinterestu.",
   "search_history_title": "Skrýt historii vyhledávání",
   "search_modules_description": "Sponzorovaný kolotoč a doporučené nástěnky. Nápady pro vás zůstávají.",
+  "search_terms_title": "Skrýt sponzorované výrazy hledání",
+  "search_terms_description": "Skryje sezónní návrhy. Zachová nedávná hledání a Nápady pro vás.",
   "search_modules_title": "Skrýt sekce s nástěnkami ve vyhledávání",
   "section_backup": "Zálohování",
   "section_content": "Obsah",
@@ -143,5 +150,6 @@
   "download_folder_choose": "Vybrat složku",
   "muted_pin_words_placeholder": "Příklad: spoiler",
   "button_back": "Zpět",
-  "button_clear": "Vyprázdnit"
+  "button_clear": "Vyprázdnit",
+  "microg_signin_missing": "Pro přihlášení přes Google nainstalujte microG-RE a přidejte svůj účet."
 }

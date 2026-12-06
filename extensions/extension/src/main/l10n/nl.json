@@ -1,4 +1,9 @@
 {
+  "content_group_title": "Inhoud verbergen",
+  "buttons_group_title": "Knoppen en interface",
+  "ads_group_title": "Alle advertenties uitschakelen",
+  "ads_group_summary": "Actieve filters: %1/%2",
+  "sharing_group_title": "Links en delen",
   "ads_description": "Verbergt advertentiepins in feeds en gerelateerde aanbevelingen.",
   "ads_title": "Advertenties uitschakelen",
   "app_version_label": "Appversie",
@@ -96,6 +101,8 @@
   "search_history_description": "Verbergt recente zoekopdrachten zonder ze uit je Pinterest-account te verwijderen.",
   "search_history_title": "Zoekgeschiedenis verbergen",
   "search_modules_description": "Gesponsorde carrousel en uitgelichte borden. \"Ideeën voor jou\" blijft.",
+  "search_terms_title": "Gesponsorde zoektermen verbergen",
+  "search_terms_description": "Verbergt seizoensgebonden zoeksuggesties. Behoudt recente zoekopdrachten en Ideeën voor jou.",
   "search_modules_title": "Bordmodules in zoeken verbergen",
   "section_backup": "Back-up",
   "section_content": "Inhoud",
@@ -143,5 +150,6 @@
   "download_folder_choose": "Map kiezen",
   "muted_pin_words_placeholder": "Voorbeeld: spoiler",
   "button_back": "Terug",
-  "button_clear": "Legen"
+  "button_clear": "Legen",
+  "microg_signin_missing": "Installeer microG-RE en voeg je account toe om in te loggen met Google."
 }

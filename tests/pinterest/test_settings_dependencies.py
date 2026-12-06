@@ -28,6 +28,55 @@ public class SettingsTest {
   android.content.SharedPreferences prefs=new android.content.SharedPreferences();
   java.lang.reflect.Field field=MorpheSettingsStore.class.getDeclaredField("cachedPrefs");field.setAccessible(true);field.set(null,prefs);
   check(!HomeFeedRefresh.shouldKeepFeed(),"fresh install uses original refresh");
+  check(MorpheSettingsStore.selected(MorpheSettingsStore.KEY_ADS_MASTER),"ad master defaults on");
+  check(MorpheSettingsStore.activeAdFilters()==4,"all four advertising filters default on");
+  for(int mask=0;mask<16;mask++) {
+   for(int i=0;i<4;i++)MorpheSettingsStore.set(MorpheSettingsStore.AD_FILTER_KEYS[i],(mask&(1<<i))!=0);
+   for(boolean master:new boolean[]{false,true}) {
+    MorpheSettingsStore.set(MorpheSettingsStore.KEY_ADS_MASTER,master);
+    check(MorpheSettingsStore.activeAdFilters()==(master?Integer.bitCount(mask):0),"master controls active count");
+    for(int i=0;i<4;i++) {
+     String k=MorpheSettingsStore.AD_FILTER_KEYS[i];boolean chosen=(mask&(1<<i))!=0;
+     check(MorpheSettingsStore.selected(k)==chosen,"master preserves individual choices");
+     check(MorpheSettingsStore.effective(k)==(master&&chosen),"every ad filter honors master");
+     check(MorpheSettingsStore.backupValue(k)==chosen,"backup retains suspended choices");
+    }
+    check(MorpheSettingsStore.effective(MorpheSettingsStore.KEY_HIDE_AI_PINS),"ad master does not change content filters");
+    check(MorpheSettingsStore.isLongPressDownloadEnabled(),"ad master does not change downloads");
+   }
+  }
+  for(int group=0;group<MorpheSettingsStore.GROUP_MASTER_KEYS.length;group++) {
+   String master=MorpheSettingsStore.GROUP_MASTER_KEYS[group];String[] children=MorpheSettingsStore.GROUP_MEMBER_KEYS[group];
+   for(int mask=0;mask<(1<<children.length);mask++) {
+    prefs.values.clear();
+    for(int i=0;i<children.length;i++)MorpheSettingsStore.set(children[i],(mask&(1<<i))!=0);
+    java.util.Map<String,Boolean> choices=new java.util.HashMap<>();
+    for(String k:children)choices.put(k,MorpheSettingsStore.selected(k));
+    for(boolean enabled:new boolean[]{false,true}) {
+     MorpheSettingsStore.set(master,enabled);
+     for(String k:children) {
+      check(MorpheSettingsStore.selected(k)==choices.get(k),"all masters retain children");
+      check(MorpheSettingsStore.backupValue(k)==choices.get(k),"all suspended selections are exported");
+      boolean expected=enabled&&choices.get(k);
+      if(k.equals(MorpheSettingsStore.KEY_INFO_REPLACE))expected&=MorpheSettingsStore.selected(MorpheSettingsStore.KEY_IMAGE_INFO);
+      check(MorpheSettingsStore.effective(k)==expected,"every grouped option honors its master: "+k);
+     }
+    }
+   }
+  }
+  prefs.values.clear();MorpheSettingsStore.setMutedPinWords("synthetic filter");
+  MorpheSettingsStore.set(MorpheSettingsStore.KEY_CONTENT_MASTER,false);
+  check(MorpheSettingsStore.mutedPinWords().isEmpty(),"content master suspends muted words");
+  check(MorpheSettingsStore.selectedMutedPinWords().equals("synthetic filter"),"muted editor retains raw words");
+  MorpheSettingsStore.set(MorpheSettingsStore.KEY_CONTENT_MASTER,true);
+  check(MorpheSettingsStore.mutedPinWords().equals("synthetic filter"),"muted words resume");
+  MorpheSettingsStore.setMutedPinWords("");
+  prefs.values.clear(); // Simulate older installations without the new master key.
+  MorpheSettingsStore.set(MorpheSettingsStore.KEY_DISABLE_ADS,false);
+  check(!MorpheSettingsStore.isAdsDisabled(),"legacy ad choice retained");
+  check(MorpheSettingsStore.isShoppingPinsHidden(),"legacy shopping default retained");
+  prefs.values.clear();
+
   check(!MorpheSettingsStore.effective(MorpheSettingsStore.KEY_HIDE_VIDEO_PINS),"videos opt in");
   check(MorpheSettingsStore.effective(MorpheSettingsStore.KEY_HIDE_AI_PINS),"AI labels hidden by default");
   check("HOME".equals(MorpheSettingsStore.startupTab()),"default startup Home");

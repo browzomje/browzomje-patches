@@ -88,6 +88,7 @@ final class PinMenuFilter {
     }
 
     static void apply(Object menu) {
+        if (!MorpheSettingsStore.effective(MorpheSettingsStore.KEY_PIN_MASTER)) return;
         if (!(menu instanceof ViewGroup)) return;
         ViewGroup group = (ViewGroup) menu;
         Set<String> hidden = new HashSet<>();

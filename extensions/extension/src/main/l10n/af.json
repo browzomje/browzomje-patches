@@ -1,4 +1,9 @@
 {
+  "content_group_title": "Versteek inhoud",
+  "buttons_group_title": "Knoppies en koppelvlak",
+  "ads_group_title": "Deaktiveer alle advertensies",
+  "ads_group_summary": "Aktiewe filters: %1/%2",
+  "sharing_group_title": "Skakels en deling",
   "ads_description": "Versteek advertensie-Pins in jou stroom en verwante aanbevelings.",
   "ads_title": "Skakel advertensies af",
   "app_version_label": "Programweergawe",
@@ -96,6 +101,8 @@
   "search_history_description": "Steek onlangse soektogte weg sonder om hulle uit jou Pinterest-rekening te skrap.",
   "search_history_title": "Versteek soekgeskiedenis",
   "search_modules_description": "Gesponsorde draaikolk en aanbevole borde. \"Idees vir jou\" bly.",
+  "search_terms_title": "Versteek geborgde soekterme",
+  "search_terms_description": "Versteek seisoenale soekvoorstelle. Behou onlangse soektogte en Idees vir jou.",
   "search_modules_title": "Versteek bordafdelings in soekresultate",
   "section_backup": "Rugsteun",
   "section_content": "Inhoud",
@@ -143,5 +150,6 @@
   "download_folder_choose": "Kies vouer",
   "muted_pin_words_placeholder": "Voorbeeld: bederwer",
   "button_back": "Terug",
-  "button_clear": "Maak leeg"
+  "button_clear": "Maak leeg",
+  "microg_signin_missing": "Om met Google aan te meld, installeer microG-RE en voeg jou rekening by."
 }

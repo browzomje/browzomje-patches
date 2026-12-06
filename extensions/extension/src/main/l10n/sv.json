@@ -1,4 +1,9 @@
 {
+  "content_group_title": "Dölj innehåll",
+  "buttons_group_title": "Knappar och gränssnitt",
+  "ads_group_title": "Inaktivera alla annonser",
+  "ads_group_summary": "Aktiva filter: %1/%2",
+  "sharing_group_title": "Länkar och delning",
   "ads_description": "Döljer annonserade pins i flöden och relaterade rekommendationer.",
   "ads_title": "Inaktivera annonser",
   "app_version_label": "Version av appen",
@@ -96,6 +101,8 @@
   "search_history_description": "Döljer de senaste sökningarna utan att ta bort dem från ditt Pinterest-konto.",
   "search_history_title": "Dölj sökhistoriken",
   "search_modules_description": "Sponsrade karuseller och anslagstavlor. \"Idéer för dig\" stannar.",
+  "search_terms_title": "Dölj sponsrade sökord",
+  "search_terms_description": "Döljer säsongsbaserade sökförslag. Behåller senaste sökningar och Idéer för dig.",
   "search_modules_title": "Dölj forummoduler i sökningen",
   "section_backup": "Säkerhetskopiera",
   "section_content": "Innehåll",
@@ -143,5 +150,6 @@
   "download_folder_choose": "Välj mapp",
   "muted_pin_words_placeholder": "Exempel: spoiler",
   "button_back": "Tillbaka",
-  "button_clear": "Töm"
+  "button_clear": "Töm",
+  "microg_signin_missing": "Installera microG-RE och lägg till ditt konto för att logga in med Google."
 }

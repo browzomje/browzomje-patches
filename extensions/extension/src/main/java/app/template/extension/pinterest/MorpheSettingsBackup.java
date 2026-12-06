@@ -62,7 +62,7 @@ final class MorpheSettingsBackup {
     static String export(Context context) throws JSONException {
         JSONObject settings = new JSONObject();
         for (String key : MorpheSettingsStore.KEYS) {
-            settings.put(key, MorpheSettingsStore.effective(key));
+            settings.put(key, MorpheSettingsStore.backupValue(key));
         }
 
         settings.put(MorpheSettingsStore.KEY_STARTUP_TAB, MorpheSettingsStore.startupTab());

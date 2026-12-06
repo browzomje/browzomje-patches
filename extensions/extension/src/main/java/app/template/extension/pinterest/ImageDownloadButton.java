@@ -144,6 +144,7 @@ public final class ImageDownloadButton {
         }
     }
     private static void download(Context c,Object pin){
+        if(!MorpheSettingsStore.effective(MorpheSettingsStore.KEY_IMAGE_DOWNLOAD_BUTTON))return;
         if(pin==null)return;Object id=AdDetector.fieldValueBySerializedName(pin,"id");if(!(id instanceof String))return;
         Object token=new Object();String preparation=DownloadFeedback.attempt(c,token);
         try{

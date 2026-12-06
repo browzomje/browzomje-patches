@@ -1,4 +1,9 @@
 {
+  "content_group_title": "Απόκρυψη περιεχομένου",
+  "buttons_group_title": "Κουμπιά και διεπαφή",
+  "ads_group_title": "Απενεργοποίηση όλων των διαφημίσεων",
+  "ads_group_summary": "Ενεργά φίλτρα: %1/%2",
+  "sharing_group_title": "Σύνδεσμοι και κοινοποίηση",
   "ads_description": "Κρύβει διαφημιστικά σε ροές και σχετικές προτάσεις.",
   "ads_title": "Απενεργοποίηση των διαφημίσεων",
   "app_version_label": "Έκδοση της εφαρμογής",
@@ -96,6 +101,8 @@
   "search_history_description": "Κρύβει τις πρόσφατες αναζητήσεις χωρίς να τις διαγράφει από τον λογαριασμό σας στο Pinterest.",
   "search_history_title": "Απόκρυψη ιστορικού αναζήτησης",
   "search_modules_description": "Χορηγούμενο καρουζέλ και προτεινόμενοι πίνακες. \"Ιδέες για εσάς\" μένει.",
+  "search_terms_title": "Απόκρυψη χορηγούμενων όρων αναζήτησης",
+  "search_terms_description": "Κρύβει εποχικές προτάσεις. Διατηρεί τις πρόσφατες αναζητήσεις και Ιδέες για εσάς.",
   "search_modules_title": "Απόκρυψη ενοτήτων πίνακα στην αναζήτηση",
   "section_backup": "Δημιουργία αντιγράφων ασφαλείας",
   "section_content": "Περιεχόμενα",
@@ -143,5 +150,6 @@
   "download_folder_choose": "Επιλογή φακέλου",
   "muted_pin_words_placeholder": "Παράδειγμα: σπόιλερ",
   "button_back": "Πίσω",
-  "button_clear": "Εκκαθάριση"
+  "button_clear": "Εκκαθάριση",
+  "microg_signin_missing": "Για σύνδεση με Google, εγκαταστήστε το microG-RE και προσθέστε τον λογαριασμό σας."
 }

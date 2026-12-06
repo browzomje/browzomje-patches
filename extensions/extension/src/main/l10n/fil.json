@@ -1,4 +1,9 @@
 {
+  "content_group_title": "Itago ang content",
+  "buttons_group_title": "Mga button at interface",
+  "ads_group_title": "I-disable ang lahat ng ad",
+  "ads_group_summary": "Mga aktibong filter: %1/%2",
+  "sharing_group_title": "Mga link at pagbabahagi",
   "ads_description": "Tinatago ang mga Pin sa pag-a-advertise sa mga feed at mga kaugnay na rekomendasyon.",
   "ads_title": "Huwag paganahin ang mga ad",
   "app_version_label": "Bersyon ng app",
@@ -96,6 +101,8 @@
   "search_history_description": "Tinatago ang mga kamakailang paghahanap nang hindi tinatanggal ang mga ito sa iyong account sa Pinterest.",
   "search_history_title": "Itago ang kasaysayan ng paghahanap",
   "search_modules_description": "Sponsored carousel at tampok na mga board. \"Ideas para sa iyo\" mananatili.",
+  "search_terms_title": "Itago ang mga sponsored na termino sa paghahanap",
+  "search_terms_description": "Itinatago ang mga pana-panahong mungkahi. Pinapanatili ang mga kamakailang paghahanap at Mga ideya para sa iyo.",
   "search_modules_title": "Itago ang board modules sa paghahanap",
   "section_backup": "I-backup",
   "section_content": "Mga nilalaman",
@@ -143,5 +150,6 @@
   "download_folder_choose": "Pumili ng folder",
   "muted_pin_words_placeholder": "Halimbawa: spoiler",
   "button_back": "Bumalik",
-  "button_clear": "I-clear ang history"
+  "button_clear": "I-clear ang history",
+  "microg_signin_missing": "Para mag-sign in gamit ang Google, i-install ang microG-RE at idagdag ang iyong account."
 }

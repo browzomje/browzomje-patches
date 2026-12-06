@@ -19,12 +19,10 @@ static void d(String a,String b){} static void i(String a,String b){} static voi
 static void w(String a,String b,Throwable t){}static void e(String a,String b,Throwable t){}
 static void setStatus(String a,String b){}}''',
 'MorpheSettingsStore.java': '''package app.browzomje.extension.pinterest;
-class MorpheSettingsStore {static String KEY_HIDE_VIDEO_PINS="video",KEY_HIDE_AI_PINS="ai";static boolean video,ai,ads,shopping;static String words="";
+class MorpheSettingsStore {static String KEY_HIDE_VIDEO_PINS="video",KEY_HIDE_AI_PINS="ai",KEY_HIDE_SEARCH_TERMS="terms";static boolean video,ai,ads,shopping,terms,boards;static String words="";
 static String mutedPinWords(){return words;}
-static boolean effective(String k){return k.equals(KEY_HIDE_VIDEO_PINS)?video:ai;} static boolean isAdsDisabled(){return ads;}
-static boolean isShoppingPinsHidden(){return shopping;}static boolean isSearchBoardModulesHidden(){return false;}}''',
-'SearchModuleDetector.java': '''package app.browzomje.extension.pinterest;
-class SearchModuleDetector {static boolean isUnwantedSearchModule(Object o){return false;}}''',
+static boolean effective(String k){return k.equals(KEY_HIDE_VIDEO_PINS)?video:k.equals(KEY_HIDE_AI_PINS)?ai:terms;} static boolean isAdsDisabled(){return ads;}
+static boolean isShoppingPinsHidden(){return shopping;}static boolean isSearchBoardModulesHidden(){return boards;}}''',
 'FilterHarness.java': '''package app.browzomje.extension.pinterest;
 import java.util.*;
 class FilterHarness {
@@ -39,6 +37,9 @@ public class VideoTest {
 static class Pin { @Wire("is_video") private Object renamed; @Wire("is_promoted") boolean ad;
  @Wire("is_owned_by_viewer") boolean owned;
  @Wire("images") Object thumbnail=new Object(); Pin(Object value){renamed=value;} }
+static class SearchStory { @Wire("story_type") String renamed="slp_search_recommendation"; String obfuscated="slp_rec_seasonal"; }
+static class Action { @Wire("url") String renamed="pinterest://search/?q=synthetic&rs=slp_rec_seasonal"; }
+static class SearchActionStory { @Wire("story_type") String renamed="slp_search_recommendation"; Object obfuscated=new Action(); }
 enum Vendor { META_AUDIENCE_NETWORK, GOOGLE_MOBILE_ADS }
 enum SourceType { DETECTED_TRAINED_ALGORITHMIC_MEDIA, UNKNOWN }
 static class Inherited extends Pin {Inherited(){super(true);}}
@@ -116,6 +117,32 @@ public static void main(String[] args){
  check(mutableWords.equals(List.of(substring,noTitle)),"muted words apply to existing feed lists");
  MorpheSettingsStore.words="";
  check(VideoFeedFilter.filter(words)==words,"empty muted words retain original list");
+ Object seasonal=Map.of("story_type","slp_search_recommendation","referring_source","slp_rec_seasonal");
+ Object recent=Map.of("story_type","slp_recent_searches");
+ Object ideas=Map.of("story_type","slp_search_recommendation");
+ Object other=Map.of("story_type","future_search_module");
+ Object spotlight=Map.of("story_type","shopping_spotlight");
+ List<Object> search=List.of(recent,seasonal,ideas,other,spotlight);
+ for(boolean boards:new boolean[]{false,true})for(boolean terms:new boolean[]{false,true}){
+  MorpheSettingsStore.boards=boards;MorpheSettingsStore.terms=terms;
+  List<Object> page=new ArrayList<>(search);FilterHarness.filter(page);
+  List<Object> expected=new ArrayList<>(search);
+  if(terms)expected.remove(seasonal);if(boards)expected.remove(spotlight);
+  check(VideoFeedFilter.filter(search).equals(terms ? List.of(recent,ideas,other,spotlight) : search),"grid copy filters seasonal modules independently");
+  check(page.equals(expected),"independent board/terms toggles retain recent, ideas and unknown stories");
+ }
+ List<Object> seasonalOnly=new ArrayList<>(List.of(seasonal));FilterHarness.filter(seasonalOnly);
+ check(seasonalOnly.isEmpty(),"seasonal-only landing page can be empty");
+ check(SearchModuleDetector.isUnwantedSearchTerms(new SearchStory()),"manually deserialized source without annotations");
+ check(SearchModuleDetector.isUnwantedSearchTerms(new SearchActionStory()),"native action URL fallback");
+ check(!SearchModuleDetector.isUnwantedSearchTerms(Map.of("story_type","slp_recent_searches","referring_source","slp_rec_seasonal")),"recent searches protected");
+ check(!SearchModuleDetector.isUnwantedSearchTerms(Map.of("story_type","slp_search_recommendation","title","slp_rec_seasonal")),"title does not identify sponsorship");
+ check(!SearchModuleDetector.isUnwantedSearchTerms(Map.of("story_type","slp_search_recommendation","action",Map.of("url","pinterest://search/?rs=other&q=slp_rec_seasonal"))),"query text does not identify seasonal source");
+ check(!SearchModuleDetector.isUnwantedSearchTerms(null),"null preserved");
+ check(!SearchModuleDetector.isUnwantedSearchTerms(Map.of("story_type",123)),"malformed type preserved");
+ List<Object> immutableSearch=List.of(recent,seasonal,ideas);FilterHarness.filter(immutableSearch);
+ check(immutableSearch.size()==3,"immutable search list fails open");
+ MorpheSettingsStore.boards=false;MorpheSettingsStore.terms=false;
  System.out.println("PASS video and AI classification, OFF/ON, mixed/second/all-video/immutable pages, ad composition");
 }}
 '''
@@ -124,5 +151,5 @@ with tempfile.TemporaryDirectory(prefix='pinterest-video-test-') as tmp:
     paths=[]
     for name, body in files.items():
         p=Path(tmp)/name;p.write_text(body);paths.append(str(p))
-    subprocess.run(['javac','-d',tmp,*paths,str(src/'AdDetector.java'),str(src/'VideoFeedFilter.java'),str(src/'MutedPinWords.java')],check=True)
+    subprocess.run(['javac','-d',tmp,*paths,str(src/'AdDetector.java'),str(src/'VideoFeedFilter.java'),str(src/'MutedPinWords.java'),str(src/'SearchModuleDetector.java')],check=True)
     subprocess.run(['java','-cp',tmp,'app.browzomje.extension.pinterest.VideoTest'],check=True)

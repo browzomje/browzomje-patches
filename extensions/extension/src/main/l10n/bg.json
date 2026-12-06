@@ -1,4 +1,9 @@
 {
+  "content_group_title": "Скриване на съдържание",
+  "buttons_group_title": "Бутони и интерфейс",
+  "ads_group_title": "Изключване на всички реклами",
+  "ads_group_summary": "Активни филтри: %1/%2",
+  "sharing_group_title": "Връзки и споделяне",
   "ads_description": "Скрива рекламните пинове в емисиите и свързаните препоръки.",
   "ads_title": "Деактивиране на рекламите",
   "app_version_label": "Версия на приложението",
@@ -96,6 +101,8 @@
   "search_history_description": "Скрива последните търсения, без да ги изтрива от профила ви в Pinterest.",
   "search_history_title": "Скриване на историята на търсенето",
   "search_modules_description": "Спонсорирана въртележка и препоръчани табла. „Идеи за вас“ остава.",
+  "search_terms_title": "Скриване на спонсорирани търсения",
+  "search_terms_description": "Скрива сезонните предложения. Запазва последните търсения и Идеи за вас.",
   "search_modules_title": "Скриване на секциите с табла при търсене",
   "section_backup": "Архивиране",
   "section_content": "Съдържание",
@@ -143,5 +150,6 @@
   "download_folder_choose": "Избор на папка",
   "muted_pin_words_placeholder": "Пример: спойлер",
   "button_back": "Назад",
-  "button_clear": "Изпразване"
+  "button_clear": "Изпразване",
+  "microg_signin_missing": "За вход с Google инсталирайте microG-RE и добавете акаунта си."
 }

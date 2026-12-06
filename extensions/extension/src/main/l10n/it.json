@@ -1,4 +1,9 @@
 {
+  "content_group_title": "Nascondi contenuti",
+  "buttons_group_title": "Pulsanti e interfaccia",
+  "ads_group_title": "Disattiva tutti gli annunci",
+  "ads_group_summary": "Filtri attivi: %1/%2",
+  "sharing_group_title": "Link e condivisione",
   "ads_description": "Nasconde i Pin pubblicitari nei feed e nei suggerimenti correlati.",
   "ads_title": "Disabilita la pubblicità",
   "app_version_label": "Versione app",
@@ -96,6 +101,8 @@
   "search_history_description": "Nasconde le ricerche recenti senza eliminarle dal tuo account Pinterest.",
   "search_history_title": "Nascondi la cronologia delle ricerche",
   "search_modules_description": "Carosello sponsorizzato e bacheche in evidenza. \"Idee per te\" resta.",
+  "search_terms_title": "Nascondi termini di ricerca sponsorizzati",
+  "search_terms_description": "Nasconde i suggerimenti stagionali. Mantiene ricerche recenti e Idee per te.",
   "search_modules_title": "Nascondi moduli a bacheche nella ricerca",
   "section_backup": "Backup",
   "section_content": "Contenuti",
@@ -143,5 +150,6 @@
   "download_folder_choose": "Scegli cartella",
   "muted_pin_words_placeholder": "Esempio: spoiler",
   "button_back": "Indietro",
-  "button_clear": "Svuota"
+  "button_clear": "Svuota",
+  "microg_signin_missing": "Per accedere con Google, installa microG-RE e aggiungi il tuo account."
 }

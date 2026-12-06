@@ -1,4 +1,9 @@
 {
+  "content_group_title": "Ocultar conteúdo",
+  "buttons_group_title": "Botões e interface",
+  "ads_group_title": "Desativar todos os anúncios",
+  "ads_group_summary": "Filtros ativos: %1/%2",
+  "sharing_group_title": "Links e compartilhamento",
   "ads_description": "Oculta Pins publicitários em feeds e recomendações relacionadas.",
   "ads_title": "Desativar os anúncios",
   "app_version_label": "Versão do app",
@@ -96,6 +101,8 @@
   "search_history_description": "Oculta pesquisas recentes sem excluí-las da sua conta do Pinterest.",
   "search_history_title": "Ocultar o histórico de pesquisa",
   "search_modules_description": "Carrossel patrocinado e álbuns em destaque. \"Ideias para você\" permanece.",
+  "search_terms_title": "Ocultar termos de pesquisa patrocinados",
+  "search_terms_description": "Oculta sugestões sazonais. Mantém pesquisas recentes e Ideias para você.",
   "search_modules_title": "Ocultar seções de pastas nos resultados de pesquisa",
   "section_backup": "Cópia de segurança",
   "section_content": "Conteúdo",
@@ -143,5 +150,6 @@
   "download_folder_choose": "Escolher pasta",
   "muted_pin_words_placeholder": "Exemplo: spoiler",
   "button_back": "Voltar",
-  "button_clear": "Esvaziar"
+  "button_clear": "Esvaziar",
+  "microg_signin_missing": "Para entrar com o Google, instale o microG-RE e adicione sua conta."
 }

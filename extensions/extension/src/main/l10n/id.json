@@ -1,4 +1,9 @@
 {
+  "content_group_title": "Sembunyikan konten",
+  "buttons_group_title": "Tombol dan antarmuka",
+  "ads_group_title": "Nonaktifkan semua iklan",
+  "ads_group_summary": "Filter aktif: %1/%2",
+  "sharing_group_title": "Tautan dan berbagi",
   "ads_description": "Sembunyikan iklan Pins di feed dan rekomendasi terkait.",
   "ads_title": "Matikan iklan",
   "app_version_label": "Versi aplikasi",
@@ -96,6 +101,8 @@
   "search_history_description": "Sembunyikan pencarian terbaru tanpa menghapusnya dari akun Pinterest Anda.",
   "search_history_title": "Sembunyikan riwayat pencarian",
   "search_modules_description": "Sponsored carousel and featured boards. / \"Ide untukmu\" tetap ada.",
+  "search_terms_title": "Sembunyikan istilah pencarian bersponsor",
+  "search_terms_description": "Menyembunyikan saran musiman. Tetap menampilkan pencarian terbaru dan Ide untuk Anda.",
   "search_modules_title": "Sembunyikan modul papan dalam pencarian",
   "section_backup": "_Backup",
   "section_content": "Isi",
@@ -143,5 +150,6 @@
   "download_folder_choose": "Pilih folder",
   "muted_pin_words_placeholder": "Contoh: spoiler",
   "button_back": "Kembali",
-  "button_clear": "Kosongkan"
+  "button_clear": "Kosongkan",
+  "microg_signin_missing": "Untuk masuk dengan Google, instal microG-RE dan tambahkan akun Anda."
 }

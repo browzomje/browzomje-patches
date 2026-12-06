@@ -1,4 +1,9 @@
 {
+  "content_group_title": "Ukryj treści",
+  "buttons_group_title": "Przyciski i interfejs",
+  "ads_group_title": "Wyłącz wszystkie reklamy",
+  "ads_group_summary": "Aktywne filtry: %1/%2",
+  "sharing_group_title": "Linki i udostępnianie",
   "ads_description": "Ukrywa reklamowe piny w aktualnościach i powiązanych rekomendacjach.",
   "ads_title": "Wyłącz reklamy",
   "app_version_label": "Wersja aplikacji",
@@ -96,6 +101,8 @@
   "search_history_description": "Ukrywa ostatnie wyszukiwania bez usuwania ich z konta Pinterest.",
   "search_history_title": "Ukryj historię wyszukiwania",
   "search_modules_description": "Sponsorowana karuzela i polecane tablice. \"Pomysły dla Ciebie\" zostają.",
+  "search_terms_title": "Ukryj sponsorowane hasła wyszukiwania",
+  "search_terms_description": "Ukrywa sezonowe sugestie. Zachowuje ostatnie wyszukiwania i Pomysły dla Ciebie.",
   "search_modules_title": "Ukryj moduły tablic w wyszukiwaniu",
   "section_backup": "Kopia zapasowa",
   "section_content": "Treść",
@@ -143,5 +150,6 @@
   "download_folder_choose": "Wybierz folder",
   "muted_pin_words_placeholder": "Przykład: spoiler",
   "button_back": "Wstecz",
-  "button_clear": "Wyczyść"
+  "button_clear": "Wyczyść",
+  "microg_signin_missing": "Aby zalogować się przez Google, zainstaluj microG-RE i dodaj swoje konto."
 }

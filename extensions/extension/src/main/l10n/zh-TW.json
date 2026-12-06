@@ -1,4 +1,9 @@
 {
+  "content_group_title": "隱藏內容",
+  "buttons_group_title": "按鈕與介面",
+  "ads_group_title": "停用所有廣告",
+  "ads_group_summary": "已啟用篩選：%1/%2",
+  "sharing_group_title": "連結與分享",
   "ads_description": "隱藏資訊流和相關推薦中的廣告 Pin。",
   "ads_title": "禁用廣告",
   "app_version_label": "應用版本",
@@ -96,6 +101,8 @@
   "search_history_description": "隱藏最近的搜尋，但不會從你的 Pinterest 賬號中刪除這些記錄。",
   "search_history_title": "隱藏搜尋歷史",
   "search_modules_description": "贊助輪播和精選圖板。“為你推薦”會保留。",
+  "search_terms_title": "隱藏贊助搜尋字詞",
+  "search_terms_description": "隱藏季節性搜尋建議。保留最近搜尋和為你推薦的靈感。",
   "search_modules_title": "隱藏搜尋中的圖板模組",
   "section_backup": "備份",
   "section_content": "內容",
@@ -143,5 +150,6 @@
   "download_folder_choose": "選擇資料夾",
   "muted_pin_words_placeholder": "例如：劇透",
   "button_back": "返回",
-  "button_clear": "清空紀錄"
+  "button_clear": "清空紀錄",
+  "microg_signin_missing": "若要使用 Google 登入，請安裝 microG-RE 並新增您的帳戶。"
 }

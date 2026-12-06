@@ -10,13 +10,14 @@ public final class VideoFeedFilter {
     public static List<?> filter(List<?> items) {
         boolean hideVideos = MorpheSettingsStore.effective(MorpheSettingsStore.KEY_HIDE_VIDEO_PINS);
         boolean hideAi = MorpheSettingsStore.effective(MorpheSettingsStore.KEY_HIDE_AI_PINS);
+        boolean hideTerms = MorpheSettingsStore.effective(MorpheSettingsStore.KEY_HIDE_SEARCH_TERMS);
         MutedPinWords words = MutedPinWords.forInput(MorpheSettingsStore.mutedPinWords());
-        if (items == null || (!hideVideos && !hideAi && words.isEmpty())) return items;
+        if (items == null || (!hideVideos && !hideAi && !hideTerms && words.isEmpty())) return items;
         ArrayList<Object> copy = null;
         int removed = 0;
         for (int i = 0; i < items.size(); i++) {
             Object item = items.get(i);
-            if (!AdDetector.isViewerOwnedPin(item) && ((hideVideos && AdDetector.isVideoPin(item)) || (hideAi && AdDetector.isAiLabeledPin(item)) || words.matches(item))) {
+            if ((hideTerms && SearchModuleDetector.isUnwantedSearchTerms(item)) || !AdDetector.isViewerOwnedPin(item) && ((hideVideos && AdDetector.isVideoPin(item)) || (hideAi && AdDetector.isAiLabeledPin(item)) || words.matches(item))) {
                 if (copy == null) {
                     copy = new ArrayList<>(items.size());
                     copy.addAll(items.subList(0, i));
@@ -25,7 +26,7 @@ public final class VideoFeedFilter {
             } else if (copy != null) copy.add(item);
         }
         if (copy == null) return items;
-        MorpheLog.i("feed-filter", "grid input: removed " + removed + " matching Pins out of " + items.size());
+        MorpheLog.i("feed-filter", "grid input: removed " + removed + " matching items out of " + items.size());
         return copy;
     }
 }

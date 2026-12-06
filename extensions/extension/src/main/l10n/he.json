@@ -1,4 +1,9 @@
 {
+  "content_group_title": "הסתרת תוכן",
+  "buttons_group_title": "כפתורים וממשק",
+  "ads_group_title": "השבתת כל הפרסומות",
+  "ads_group_summary": "מסננים פעילים: %1/%2",
+  "sharing_group_title": "קישורים ושיתוף",
   "ads_description": "הסתרת פינים ממומנים בפיד ובהמלצות קשורות.",
   "ads_title": "השבתת פרסומות",
   "app_version_label": "גרסת האפליקציה",
@@ -96,6 +101,8 @@
   "search_history_description": "הסתרת חיפושים אחרונים בלי למחוק אותם מחשבון Pinterest.",
   "search_history_title": "הסתרת היסטוריית החיפוש",
   "search_modules_description": "מסתיר קרוסלות ממומנות ולוחות מומלצים. ״רעיונות בשבילך״ נשאר גלוי.",
+  "search_terms_title": "הסתרת מונחי חיפוש ממומנים",
+  "search_terms_description": "מסתיר הצעות חיפוש עונתיות. משאיר חיפושים אחרונים ורעיונות בשבילך.",
   "search_modules_title": "הסתר מודולים של הלוח בחיפוש",
   "section_backup": "גיבוי",
   "section_content": "תוכן",
@@ -143,5 +150,6 @@
   "download_folder_choose": "בחירת תיקייה",
   "muted_pin_words_placeholder": "לדוגמה: ספוילר",
   "button_back": "חזרה",
-  "button_clear": "ריקון ההיסטוריה"
+  "button_clear": "ריקון ההיסטוריה",
+  "microg_signin_missing": "כדי להתחבר עם Google, התקן את microG-RE והוסף את החשבון שלך."
 }

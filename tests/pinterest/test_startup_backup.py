@@ -43,6 +43,36 @@ public class BackupTest {
  }
  MorpheSettingsBackup.apply("{\\"settings\\":{\\"download_folder\\":\\"\\"}}");check(MorpheSettingsStore.downloadFolder().isEmpty());
 
+ // A suspended group must roundtrip its selected children, not flatten them to false.
+ prefs.values.clear();
+ MorpheSettingsStore.set(MorpheSettingsStore.KEY_ADS_MASTER,false);
+ MorpheSettingsStore.set(MorpheSettingsStore.KEY_HIDE_SHOPPING_PINS,false);
+ String grouped=MorpheSettingsBackup.export(new android.content.Context());
+ org.json.JSONObject groupSettings=new org.json.JSONObject(grouped).getJSONObject("settings");
+ check(!groupSettings.getBoolean("ads_master"));check(groupSettings.getBoolean("disable_ads"));
+ check(!groupSettings.getBoolean("hide_shopping_pins"));check(groupSettings.getBoolean("hide_search_terms"));
+ prefs.values.clear();MorpheSettingsBackup.apply(grouped);
+ check(MorpheSettingsStore.activeAdFilters()==0);
+ MorpheSettingsStore.set(MorpheSettingsStore.KEY_ADS_MASTER,true);
+ check(MorpheSettingsStore.activeAdFilters()==3);check(!MorpheSettingsStore.isShoppingPinsHidden());
+ // Importing an old backup must preserve the existing master and absent child choices.
+ MorpheSettingsStore.set(MorpheSettingsStore.KEY_ADS_MASTER,false);
+ MorpheSettingsBackup.apply("{\\"settings\\":{\\"disable_ads\\":false}}");
+ check(!MorpheSettingsStore.selected(MorpheSettingsStore.KEY_ADS_MASTER));
+ check(MorpheSettingsStore.selected(MorpheSettingsStore.KEY_HIDE_SEARCH_TERMS));
+ // All six suspended groups retain their saved choices through backup and restore.
+ prefs.values.clear();
+ for(String[] children:MorpheSettingsStore.GROUP_MEMBER_KEYS)
+  for(String child:children)MorpheSettingsStore.set(child,true);
+ for(String master:MorpheSettingsStore.GROUP_MASTER_KEYS)MorpheSettingsStore.set(master,false);
+ String allSuspended=MorpheSettingsBackup.export(new android.content.Context());
+ prefs.values.clear();MorpheSettingsBackup.apply(allSuspended);
+ for(String master:MorpheSettingsStore.GROUP_MASTER_KEYS)check(!MorpheSettingsStore.selected(master));
+ for(String[] children:MorpheSettingsStore.GROUP_MEMBER_KEYS)
+  for(String child:children)check(MorpheSettingsStore.selected(child)&&!MorpheSettingsStore.effective(child));
+ for(String master:MorpheSettingsStore.GROUP_MASTER_KEYS)MorpheSettingsStore.set(master,true);
+ for(String[] children:MorpheSettingsStore.GROUP_MEMBER_KEYS)
+  for(String child:children)check(MorpheSettingsStore.effective(child));
  // Every current toggle and string setting, and dependency combinations roundtrip.
  for(boolean enabled:new boolean[]{false,true}) {
   prefs.values.clear();

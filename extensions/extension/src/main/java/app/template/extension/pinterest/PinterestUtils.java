@@ -162,6 +162,7 @@ public final class PinterestUtils {
 
     // Delegate for wallpaper
     public static void addWallpaperOption(final Object menuContainer) {
+        if (!MorpheSettingsStore.effective(MorpheSettingsStore.KEY_WALLPAPER)) return;
         MorpheLog.hookFired(MorpheLog.WALLPAPER,
                 "menu " + (menuContainer == null ? "null" : menuContainer.getClass().getName()));
         whenMenuIsReady(menuContainer, new Runnable() {
@@ -203,6 +204,7 @@ public final class PinterestUtils {
 
     // Copy Link Logic
     public static void addCopyLinkOption(final Object menuContainer) {
+        if (!MorpheSettingsStore.effective(MorpheSettingsStore.KEY_COPY_LINK)) return;
         MorpheLog.hookFired(MorpheLog.COPY_LINK,
                 menuContainer == null ? "null" : menuContainer.getClass().getName());
         whenMenuIsReady(menuContainer, new Runnable() {
@@ -307,7 +309,8 @@ public final class PinterestUtils {
                 || MorpheSettingsStore.effective(MorpheSettingsStore.KEY_HIDE_VIDEO_PINS)
                 || MorpheSettingsStore.effective(MorpheSettingsStore.KEY_HIDE_AI_PINS)
                 || MorpheSettingsStore.isShoppingPinsHidden()
-                || MorpheSettingsStore.isSearchBoardModulesHidden();
+                || MorpheSettingsStore.isSearchBoardModulesHidden()
+                || MorpheSettingsStore.effective(MorpheSettingsStore.KEY_HIDE_SEARCH_TERMS);
     }
 
     /**
@@ -515,17 +518,20 @@ public final class PinterestUtils {
         MutedPinWords words = MutedPinWords.forInput(MorpheSettingsStore.mutedPinWords());
         boolean removeShopping = MorpheSettingsStore.isShoppingPinsHidden();
         boolean removeSearchModules = MorpheSettingsStore.isSearchBoardModulesHidden();
+        boolean removeSearchTerms = MorpheSettingsStore.effective(MorpheSettingsStore.KEY_HIDE_SEARCH_TERMS);
         try {
             synchronized (items) {
                 int total = items.size();
                 int matching = 0;
                 int contentMatches = 0;
+                int searchTermMatches = 0;
                 for (Object item : items) {
+                    if (removeSearchTerms && SearchModuleDetector.isUnwantedSearchTerms(item)) searchTermMatches++;
                     boolean content = !AdDetector.isViewerOwnedPin(item) && ((removeVideos && AdDetector.isVideoPin(item))
                             || (removeAi && AdDetector.isAiLabeledPin(item)) || words.matches(item));
                     if (content) contentMatches++;
                     if (content || isAd(item, removeAds) || isShoppingPin(item, removeShopping)
-                            || isSearchModule(item, removeSearchModules)) {
+                            || isSearchModule(item, removeSearchModules, removeSearchTerms)) {
                         matching++;
                     }
                 }
@@ -540,7 +546,8 @@ public final class PinterestUtils {
                     }
                     return;
                 }
-                if (matching >= total && contentMatches == 0) {
+                // Seasonal-only landing pages may be empty; retain the paging guard for Pin feeds.
+                if (matching >= total && contentMatches == 0 && searchTermMatches != total) {
                     MorpheLog.w(MorpheLog.ADS, "page made only of items to remove (" + total
                             + "): leaving it alone, or the app would think the feed is over");
                     return;
@@ -555,7 +562,7 @@ public final class PinterestUtils {
                 while (iterator.hasNext()) {
                     Object item = iterator.next();
                     boolean ad = isAd(item, removeAds);
-                    boolean module = !ad && isSearchModule(item, removeSearchModules);
+                    boolean module = !ad && isSearchModule(item, removeSearchModules, removeSearchTerms);
                     boolean video = !ad && !module && !AdDetector.isViewerOwnedPin(item) && removeVideos && AdDetector.isVideoPin(item);
                     boolean ai = !ad && !module && !video && !AdDetector.isViewerOwnedPin(item) && removeAi && AdDetector.isAiLabeledPin(item);
                     boolean shoppingPin = !ad && !module && !video && !ai && isShoppingPin(item, removeShopping);
@@ -601,7 +608,7 @@ public final class PinterestUtils {
                     // Canale a sé: sono moduli della ricerca, non annunci, e tenerli distinti
                     // rende leggibile in logcat quale delle due opzioni ha tolto cosa.
                     MorpheLog.i(MorpheLog.SEARCH_MODULES, "removed " + modules
-                            + " search board modules out of " + total);
+                            + " search modules out of " + total);
                 }
             }
         } catch (Throwable t) {
@@ -621,8 +628,9 @@ public final class PinterestUtils {
     }
 
     /** @param enabled se false non si guarda nemmeno il modello: l'opzione è spenta. */
-    private static boolean isSearchModule(Object item, boolean enabled) {
-        return enabled && SearchModuleDetector.isUnwantedSearchModule(item);
+    private static boolean isSearchModule(Object item, boolean boards, boolean terms) {
+        return (boards && SearchModuleDetector.isUnwantedSearchModule(item))
+                || (terms && SearchModuleDetector.isUnwantedSearchTerms(item));
     }
 
     // ------------------------------------------------------------- screenshot (issue #32)

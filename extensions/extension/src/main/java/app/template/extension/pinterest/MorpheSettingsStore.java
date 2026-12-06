@@ -11,6 +11,15 @@ public final class MorpheSettingsStore {
     private static final String TAG = "MorpheSettings";
     private static final String PREFS_NAME = "morphe_settings";
 
+    public static final String KEY_ADS_MASTER = "ads_master";
+    public static final String KEY_CONTENT_MASTER = "content_master";
+    public static final String KEY_BUTTONS_MASTER = "buttons_master";
+    public static final String KEY_DOWNLOAD_MASTER = "download_master";
+    public static final String KEY_SHARING_MASTER = "sharing_master";
+    public static final String KEY_PIN_MASTER = "pin_master";
+    public static final String KEY_VIDEO_DOWNLOAD = "video_download";
+    public static final String KEY_COPY_LINK = "copy_direct_link";
+    public static final String KEY_WALLPAPER = "set_wallpaper";
     public static final String KEY_DISABLE_ADS = "disable_ads";
     public static final String KEY_HIDE_SHOPPING_PINS = "hide_shopping_pins";
     public static final String KEY_HIDE_SEARCH_HISTORY = "hide_search_history";
@@ -21,6 +30,7 @@ public final class MorpheSettingsStore {
     public static final String KEY_DISABLE_EMAIL_CONFIRM_DIALOG = "disable_email_confirm_dialog";
     public static final String KEY_VERBOSE_LOGGING = "verbose_logging";
     public static final String KEY_BOARD_DOWNLOAD = "board_download";
+    public static final String KEY_HIDE_SEARCH_TERMS = "hide_search_terms";
     public static final String KEY_HIDE_SEARCH_BOARD_MODULES = "hide_search_board_modules";
     public static final String KEY_DISABLE_SCREENSHOT_SHARE = "disable_screenshot_share";
     public static final String KEY_SANITIZE_LINKS = "sanitize_links";
@@ -39,6 +49,55 @@ public final class MorpheSettingsStore {
     public static final String KEY_KEEP_HOME_FEED = "keep_home_feed";
     public static final String KEY_HIDE_COMMENTS = "hide_comments";
 
+    /** Individual choices remain stored while the master switch temporarily suspends them. */
+    static final String[] AD_FILTER_KEYS = {
+        KEY_DISABLE_ADS, KEY_HIDE_SHOPPING_PINS, KEY_HIDE_SEARCH_BOARD_MODULES, KEY_HIDE_SEARCH_TERMS
+    };
+
+    static final String[] CONTENT_FILTER_KEYS = {
+        KEY_HIDE_VIDEO_PINS, KEY_HIDE_AI_PINS, KEY_HIDE_SEARCH_HISTORY, KEY_HIDE_COMMENTS
+    };
+    static final String[] BUTTON_KEYS = {
+        KEY_HIDE_LIKE, KEY_HIDE_COMMENT_BUTTON, KEY_HIDE_SEARCH_BUTTON, KEY_HIDE_CREATE_BUTTON,
+        KEY_HIDE_NOTIFICATIONS_BUTTON, KEY_DISABLE_EMAIL_CONFIRM_DIALOG, KEY_INFO_REPLACE
+    };
+    static final String[] DOWNLOAD_KEYS = {
+        KEY_LONG_PRESS_DOWNLOAD, KEY_BOARD_DOWNLOAD, KEY_HIGH_QUALITY_IMAGES,
+        KEY_IMAGE_DOWNLOAD_BUTTON, KEY_VIDEO_DOWNLOAD
+    };
+    static final String[] SHARING_KEYS = {
+        KEY_DISABLE_SCREENSHOT_SHARE, KEY_SANITIZE_LINKS, KEY_SHARE_LINK_ONLY,
+        KEY_SYSTEM_SHARE_SHEET, KEY_EXTERNAL_BROWSER
+    };
+    static final String[] PIN_MENU_KEYS = {KEY_IMAGE_INFO, KEY_COPY_LINK, KEY_WALLPAPER};
+    static final String[] GROUP_MASTER_KEYS = {
+        KEY_ADS_MASTER, KEY_CONTENT_MASTER, KEY_BUTTONS_MASTER,
+        KEY_DOWNLOAD_MASTER, KEY_SHARING_MASTER, KEY_PIN_MASTER
+    };
+    static final String[][] GROUP_MEMBER_KEYS = {
+        AD_FILTER_KEYS, CONTENT_FILTER_KEYS, BUTTON_KEYS, DOWNLOAD_KEYS, SHARING_KEYS, PIN_MENU_KEYS
+    };
+
+    static String masterOf(String key) {
+        for (int i = 0; i < GROUP_MEMBER_KEYS.length; i++)
+            for (String child : GROUP_MEMBER_KEYS[i]) if (child.equals(key)) return GROUP_MASTER_KEYS[i];
+        return null;
+    }
+
+    static boolean selected(String key) {
+        return get(key, defaultOf(key));
+    }
+
+    static boolean backupValue(String key) {
+        return masterOf(key) != null ? selected(key) : effective(key);
+    }
+
+    static int activeAdFilters() {
+        int active = 0;
+        for (String key : AD_FILTER_KEYS) if (effective(key)) active++;
+        return active;
+    }
+
     /**
      * Le impostazioni che si esportano e si importano, nell'ordine in cui compaiono a schermo.
      *
@@ -47,12 +106,22 @@ public final class MorpheSettingsStore {
      * qualcosa che al ripristino non succede.
      */
     public static final String[] KEYS = {
+        KEY_ADS_MASTER,
+        KEY_CONTENT_MASTER,
+        KEY_BUTTONS_MASTER,
+        KEY_DOWNLOAD_MASTER,
+        KEY_SHARING_MASTER,
+        KEY_PIN_MASTER,
+        KEY_VIDEO_DOWNLOAD,
+        KEY_COPY_LINK,
+        KEY_WALLPAPER,
         KEY_DISABLE_ADS,
         KEY_KEEP_HOME_FEED,
         KEY_HIDE_SHOPPING_PINS,
         KEY_HIDE_VIDEO_PINS,
         KEY_HIDE_AI_PINS,
         KEY_HIDE_SEARCH_BOARD_MODULES,
+        KEY_HIDE_SEARCH_TERMS,
         KEY_HIDE_SEARCH_HISTORY,
         KEY_DISABLE_SCREENSHOT_SHARE,
         KEY_SANITIZE_LINKS,
@@ -152,6 +221,10 @@ public final class MorpheSettingsStore {
     private static final String KEY_MUTED_PIN_WORDS = "muted_pin_words";
 
     static String mutedPinWords() {
+        return effective(KEY_CONTENT_MASTER) ? selectedMutedPinWords() : "";
+    }
+
+    static String selectedMutedPinWords() {
         SharedPreferences sp = prefs();
         return sp == null ? "" : sp.getString(KEY_MUTED_PIN_WORDS, "");
     }
@@ -207,7 +280,7 @@ public final class MorpheSettingsStore {
         if (sp != null) {
             SharedPreferences.Editor edit = sp.edit().putBoolean(key, value);
             if (KEY_IMAGE_INFO.equals(key) && !value) edit.putBoolean(KEY_INFO_REPLACE, false);
-            if (KEY_INFO_REPLACE.equals(key) && value && !effective(KEY_IMAGE_INFO))
+            if (KEY_INFO_REPLACE.equals(key) && value && !selected(KEY_IMAGE_INFO))
                 edit.putBoolean(KEY_INFO_REPLACE, false);
             edit.apply();
             Log.i(MorpheLog.TAG, "[settings] " + key + " = " + value);
@@ -226,7 +299,7 @@ public final class MorpheSettingsStore {
         for (java.util.Map.Entry<String, Boolean> value : values.entrySet())
             edit.putBoolean(value.getKey(), value.getValue());
         boolean info = values.containsKey(KEY_IMAGE_INFO)
-                ? values.get(KEY_IMAGE_INFO) : effective(KEY_IMAGE_INFO);
+                ? values.get(KEY_IMAGE_INFO) : selected(KEY_IMAGE_INFO);
         if (!info) edit.putBoolean(KEY_INFO_REPLACE, false);
         if (filter != null) edit.putString(KEY_MENU_FILTER, filter);
         if (startup != null) edit.putString(KEY_STARTUP_TAB, startup);
@@ -261,13 +334,15 @@ public final class MorpheSettingsStore {
 
     /** @return il valore in vigore per questa chiave, salvato o predefinito che sia. */
     public static boolean effective(String key) {
-        boolean value = get(key, defaultOf(key));
+        boolean value = selected(key);
+        String master = masterOf(key);
+        if (master != null && !selected(master)) return false;
         // Also guard legacy/imported preferences that bypass individual toggle writes.
         return value && (!KEY_INFO_REPLACE.equals(key) || effective(KEY_IMAGE_INFO));
     }
 
     static boolean isToggleEnabled(String key) {
-        if (KEY_INFO_REPLACE.equals(key)) return effective(KEY_IMAGE_INFO);
+        if (KEY_INFO_REPLACE.equals(key)) return selected(KEY_IMAGE_INFO);
         if (KEY_HIDE_COMMENT_BUTTON.equals(key) && isCommentsHidden()) return false;
         if (KEY_HIDE_LIKE.equals(key) || KEY_HIDE_COMMENT_BUTTON.equals(key))
             return !effective(KEY_INFO_REPLACE);

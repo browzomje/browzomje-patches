@@ -135,6 +135,7 @@ public final class DownloadFeedback {
 
     /** Preserve the native writer's success/error contract and inspect its actual saved URI. */
     public static Object nativeCallback(Context context, Object callback) {
+        if (!MorpheSettingsStore.effective(MorpheSettingsStore.KEY_DOWNLOAD_MASTER)) return callback;
         if (callback == null) return null;
         try {
             Class<?> contract = callbackContract(callback.getClass());

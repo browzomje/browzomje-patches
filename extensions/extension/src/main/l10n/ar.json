@@ -1,4 +1,9 @@
 {
+  "content_group_title": "إخفاء المحتوى",
+  "buttons_group_title": "الأزرار والواجهة",
+  "ads_group_title": "تعطيل كل الإعلانات",
+  "ads_group_summary": "الفلاتر النشطة: %1/%2",
+  "sharing_group_title": "الروابط والمشاركة",
   "ads_description": "يخفي الدبابيس الإعلانية في الخلاصات والتوصيات ذات الصلة.",
   "ads_title": "تعطيل الإعلانات",
   "app_version_label": "إصدار التطبيق",
@@ -96,6 +101,8 @@
   "search_history_description": "يخفي عمليات البحث الأخيرة دون حذفها من حسابك على Pinterest.",
   "search_history_title": "إخفاء سجل البحث",
   "search_modules_description": "الدوّار المموّل واللوحات المميزة. تبقى \"أفكار لك\".",
+  "search_terms_title": "إخفاء عبارات البحث الممولة",
+  "search_terms_description": "يخفي اقتراحات البحث الموسمية. يحتفظ بعمليات البحث الأخيرة وأفكار لك.",
   "search_modules_title": "إخفاء وحدات اللوحات في البحث",
   "section_backup": "النسخ الاحتياطي",
   "section_content": "المحتوى",
@@ -143,5 +150,6 @@
   "download_folder_choose": "اختيار مجلد",
   "muted_pin_words_placeholder": "مثال: حرق الأحداث",
   "button_back": "رجوع",
-  "button_clear": "إفراغ السجل"
+  "button_clear": "إفراغ السجل",
+  "microg_signin_missing": "لتسجيل الدخول باستخدام Google، ثبّت microG-RE وأضف حسابك."
 }

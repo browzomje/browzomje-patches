@@ -1,4 +1,9 @@
 {
+  "content_group_title": "隐藏内容",
+  "buttons_group_title": "按钮和界面",
+  "ads_group_title": "禁用所有广告",
+  "ads_group_summary": "已启用筛选：%1/%2",
+  "sharing_group_title": "链接和分享",
   "ads_description": "隐藏信息流和相关推荐中的广告 Pin。",
   "ads_title": "禁用广告",
   "app_version_label": "应用版本",
@@ -96,6 +101,8 @@
   "search_history_description": "隐藏最近的搜索，但不会从你的 Pinterest 账号中删除这些记录。",
   "search_history_title": "隐藏搜索历史",
   "search_modules_description": "赞助轮播和精选图板。“为你推荐”会保留。",
+  "search_terms_title": "隐藏赞助搜索词",
+  "search_terms_description": "隐藏季节性搜索建议。保留最近搜索和为你推荐的灵感。",
   "search_modules_title": "隐藏搜索中的图板模块",
   "section_backup": "备份",
   "section_content": "内容",
@@ -143,5 +150,6 @@
   "download_folder_choose": "选择文件夹",
   "muted_pin_words_placeholder": "例如：剧透",
   "button_back": "返回",
-  "button_clear": "清空记录"
+  "button_clear": "清空记录",
+  "microg_signin_missing": "要使用 Google 登录，请安装 microG-RE 并添加您的账号。"
 }

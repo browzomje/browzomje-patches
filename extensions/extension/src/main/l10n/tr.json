@@ -1,4 +1,9 @@
 {
+  "content_group_title": "İçeriği gizle",
+  "buttons_group_title": "Düğmeler ve arayüz",
+  "ads_group_title": "Tüm reklamları devre dışı bırak",
+  "ads_group_summary": "Etkin filtreler: %1/%2",
+  "sharing_group_title": "Bağlantılar ve paylaşım",
   "ads_description": "Akışlarda ve ilgili önerilerde reklam Pinlerini gizler.",
   "ads_title": "Reklamları devre dışı bırak",
   "app_version_label": "Uygulama sürümü",
@@ -96,6 +101,8 @@
   "search_history_description": "Son aramaları Pinterest hesabınızdan silmeden gizler.",
   "search_history_title": "Arama geçmişini gizle",
   "search_modules_description": "Sponsorlu karusel ve öne çıkan panolar. \"Senin için fikirler\" kalır.",
+  "search_terms_title": "Sponsorlu arama terimlerini gizle",
+  "search_terms_description": "Mevsimlik arama önerilerini gizler. Son aramaları ve Sizin için fikirler bölümünü korur.",
   "search_modules_title": "Aramada pano modüllerini gizle",
   "section_backup": "Yedekleme",
   "section_content": "İçerik",
@@ -143,5 +150,6 @@
   "download_folder_choose": "Klasör seç",
   "muted_pin_words_placeholder": "Örnek: spoiler",
   "button_back": "Geri",
-  "button_clear": "Geçmişi temizle"
+  "button_clear": "Geçmişi temizle",
+  "microg_signin_missing": "Google ile oturum açmak için microG-RE yükleyin ve hesabınızı ekleyin."
 }

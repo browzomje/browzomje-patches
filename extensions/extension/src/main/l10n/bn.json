@@ -1,4 +1,9 @@
 {
+  "content_group_title": "কনটেন্ট লুকান",
+  "buttons_group_title": "বোতাম ও ইন্টারফেস",
+  "ads_group_title": "সব বিজ্ঞাপন বন্ধ করুন",
+  "ads_group_summary": "সক্রিয় ফিল্টার: %1/%2",
+  "sharing_group_title": "লিঙ্ক ও শেয়ারিং",
   "ads_description": "ফিড এবং সংশ্লিষ্ট সুপারিশের মধ্যে বিজ্ঞাপন পিন আড়াল করে।",
   "ads_title": "বিজ্ঞাপন নিষ্ক্রিয় করো",
   "app_version_label": "অ্যাপলিকেশন সংস্করণ",
@@ -96,6 +101,8 @@
   "search_history_description": "আপনার Pinterest অ্যাকাউন্ট থেকে সাম্প্রতিক অনুসন্ধান মুছে না ফেলে আড়াল করে।",
   "search_history_title": "অনুসন্ধানের ইতিহাস আড়াল করো",
   "search_modules_description": "স্পন্সর করা ক্যারুসেল এবং প্রদর্শিত বোর্ড। \"আপনার জন্য আইডিয়া\" থাকবে।",
+  "search_terms_title": "স্পনসর করা সার্চ শব্দ লুকান",
+  "search_terms_description": "মৌসুমি সার্চ পরামর্শ লুকায়। সাম্প্রতিক সার্চ এবং আপনার জন্য ধারণা রাখে।",
   "search_modules_title": "অনুসন্ধানে বোর্ড মডিউল আড়াল করো",
   "section_backup": "ব্যাক-আপ",
   "section_content": "উপাদান",
@@ -143,5 +150,6 @@
   "download_folder_choose": "ফোল্ডার বাছুন",
   "muted_pin_words_placeholder": "উদাহরণ: স্পয়লার",
   "button_back": "ফিরে যান",
-  "button_clear": "খালি করুন"
+  "button_clear": "খালি করুন",
+  "microg_signin_missing": "Google দিয়ে সাইন ইন করতে microG-RE ইনস্টল করে আপনার অ্যাকাউন্ট যোগ করুন।"
 }

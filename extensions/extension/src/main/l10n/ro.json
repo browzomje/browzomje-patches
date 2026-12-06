@@ -1,4 +1,9 @@
 {
+  "content_group_title": "Ascunde conținutul",
+  "buttons_group_title": "Butoane și interfață",
+  "ads_group_title": "Dezactivează toate reclamele",
+  "ads_group_summary": "Filtre active: %1/%2",
+  "sharing_group_title": "Linkuri și partajare",
   "ads_description": "Ascunde Pinurile publicitare din feeduri și recomandările aferente.",
   "ads_title": "Dezactivează anunțurile",
   "app_version_label": "Versiunea aplicației",
@@ -96,6 +101,8 @@
   "search_history_description": "Ascunde căutările recente fără a le șterge din contul tău Pinterest.",
   "search_history_title": "Ascunderea istoricului căutărilor",
   "search_modules_description": "Carusel sponsorizat și panouri recomandate. „Idei pentru tine” rămâne.",
+  "search_terms_title": "Ascunde termenii de căutare sponsorizați",
+  "search_terms_description": "Ascunde sugestiile sezoniere. Păstrează căutările recente și Idei pentru tine.",
   "search_modules_title": "Ascunde modulele forumului în căutare",
   "section_backup": "Copie de rezervă",
   "section_content": "Conţinut",
@@ -143,5 +150,6 @@
   "download_folder_choose": "Alege dosarul",
   "muted_pin_words_placeholder": "Exemplu: spoiler",
   "button_back": "Înapoi",
-  "button_clear": "Golește"
+  "button_clear": "Golește",
+  "microg_signin_missing": "Pentru a vă conecta cu Google, instalați microG-RE și adăugați contul dvs."
 }
