@@ -1,3 +1,9 @@
+## [1.23.0](https://github.com/browzomje/browzomje-patches/compare/v1.22.1...v1.23.0) (2026-12-09)
+
+### ✨ New Features
+
+* **Pinterest:** support 14.47 and streamline account switching ([655cb4f](https://github.com/browzomje/browzomje-patches/commit/655cb4fd9f42aefecdcfc1654c95419cb96454c2))
+
 ## [1.22.1](https://github.com/browzomje/browzomje-patches/compare/v1.22.0...v1.22.1) (2026-12-06)
 
 ### 🐛 Bug Fixes
