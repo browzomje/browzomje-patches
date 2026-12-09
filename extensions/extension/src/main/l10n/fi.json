@@ -151,5 +151,8 @@
   "muted_pin_words_placeholder": "Esimerkki: juonipaljastus",
   "button_back": "Takaisin",
   "button_clear": "Tyhjennä",
-  "microg_signin_missing": "Kirjaudu Googlella asentamalla microG-RE ja lisäämällä tilisi."
+  "microg_signin_missing": "Kirjaudu Googlella asentamalla microG-RE ja lisäämällä tilisi.",
+  "account_remove_title": "Poista tili",
+  "account_remove_message": "Poistetaanko tallennettu kirjautuminen tältä laitteelta? Pinterest-tiliäsi ei poisteta. Sinun on kirjauduttava uudelleen käyttääksesi sitä täällä.",
+  "account_remove_failed": "Tallennettua tiliä ei voitu poistaa."
 }

@@ -7,8 +7,10 @@ import app.morphe.patcher.util.smali.InlineSmaliCompiler
 import app.browzomje.patches.shared.Constants.COMPATIBILITY_PINTEREST
 import app.browzomje.patches.shared.PatchLog
 import app.browzomje.patches.shared.inputRegisterCount
+import app.morphe.patcher.Fingerprint
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
@@ -42,6 +44,62 @@ val morpheSettingsEntryPatch = bytecodePatch(
     extendWith("extensions/extension.mpe")
 
     execute {
+        if (packageMetadata.versionName in setOf("14.46.0", "14.47.0")) {
+            val accountRow = Fingerprint(
+                definingClass = "Lcom/pinterest/feature/account/view/AccountSwitcherRowView;",
+                returnType = "V",
+                custom = { candidate, _ -> candidate.parameterTypes.size == 2 &&
+                    candidate.parameterTypes[0].startsWith("L") && candidate.parameterTypes[1] == "Z" },
+            ).method
+            val accountModel = checkNotNull(classDefByOrNull { it.type == accountRow.parameterTypes[0].toString() })
+            check(accountModel.fields.any { it.name == "a" && it.type == "Ljava/lang/String;" })
+            // The native binder reuses p2 for a Gestalt object. Capture all inputs
+            // at entry; View.post applies decoration after native binding/attachment.
+            accountRow.addInstructions(0,
+                "invoke-static/range { p0 .. p2 }, Lapp/browzomje/extension/pinterest/AccountSwitcherActions;->bind(Ljava/lang/Object;Ljava/lang/Object;Z)V",
+            )
+            PatchLog.hooked(PATCH_NAME, accountRow, "saved account row actions; native switch preserved")
+
+            val accountModal = Fingerprint(
+                name = "onViewCreated", returnType = "V",
+                parameters = listOf("Landroid/view/View;", "Landroid/os/Bundle;"),
+                strings = listOf("accountSwitcherUiManager"),
+            ).method
+            val modalCode = accountModal.implementation!!.instructions
+            val setterIndex = modalCode.indices.single { index ->
+                val ref = (modalCode[index] as? ReferenceInstruction)?.reference as? MethodReference
+                ref?.definingClass == "Lcom/pinterest/ui/components/users/UserRep;" &&
+                    ref.returnType == "V" && ref.parameterTypes.map(CharSequence::toString) == listOf("Lkotlin/jvm/functions/Function0;")
+            }
+            val setter = modalCode[setterIndex] as FiveRegisterInstruction
+            val constructor = modalCode[setterIndex - 1] as RegisterRangeInstruction
+            val ref = (constructor as ReferenceInstruction).reference as MethodReference
+            check(constructor.opcode == Opcode.INVOKE_DIRECT_RANGE && constructor.registerCount == 6 &&
+                ref.name == "<init>" && ref.parameterTypes.map(CharSequence::toString) ==
+                    List(4) { "Ljava/lang/Object;" } + "B")
+            val modelRegister = constructor.startRegister + 3
+            check(setter.registerC <= 15 && modelRegister <= 15)
+            accountModal.addInstructions(setterIndex + 1,
+                "invoke-static { v${setter.registerC}, v$modelRegister }, " +
+                    "Lapp/browzomje/extension/pinterest/AccountSwitcherActions;->bindInactive(Ljava/lang/Object;Ljava/lang/Object;)V",
+            )
+            PatchLog.hooked(PATCH_NAME, accountModal, "saved account modal actions; native switch preserved")
+            val transitionTypes = mutableListOf<String>()
+            classDefForEach { owner ->
+                if (owner.fields.any { it.name == "DEFAULT_TRANSITION_WITHOUT_ALPHA_ANIMATION" } &&
+                    owner.methods.any { it.name == "getValue" && it.returnType == "I" && it.parameterTypes.isEmpty() }) transitionTypes.add(owner.type)
+            }
+            val transitionType = transitionTypes.single()
+            val getter = if (packageMetadata.versionName == "14.47.0") "U8" else "Q8"
+            accountModal.addInstructions(0, """
+                const-string v0, "$getter"
+                const-class v1, $transitionType
+                invoke-static {v0, v1}, Lapp/browzomje/extension/pinterest/AccountSwitcherFooter;->configure(Ljava/lang/String;Ljava/lang/Class;)V
+                invoke-static/range {p0 .. p1}, Lapp/browzomje/extension/pinterest/AccountSwitcherFooter;->schedule(Ljava/lang/Object;Ljava/lang/Object;)V
+            """.trimIndent())
+            PatchLog.hooked(PATCH_NAME, accountModal, "fixed add-account footer with native navigation")
+
+        }
         val externalRow = SettingsExternalLinkRow.classDef
         val externalRowType = externalRow.type
         val rowTypes = mutableSetOf<String>()

@@ -151,5 +151,8 @@
   "muted_pin_words_placeholder": "Beispiel: Spoiler",
   "button_back": "Zurück",
   "button_clear": "Leeren",
-  "microg_signin_missing": "Um dich mit Google anzumelden, installiere microG-RE und füge dein Konto hinzu."
+  "microg_signin_missing": "Um dich mit Google anzumelden, installiere microG-RE und füge dein Konto hinzu.",
+  "account_remove_title": "Konto entfernen",
+  "account_remove_message": "Diese gespeicherte Anmeldung von diesem Gerät entfernen? Dein Pinterest-Konto wird nicht gelöscht. Du musst dich erneut anmelden, um es hier zu nutzen.",
+  "account_remove_failed": "Dieses gespeicherte Konto konnte nicht entfernt werden."
 }

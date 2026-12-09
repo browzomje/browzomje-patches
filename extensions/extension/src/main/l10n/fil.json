@@ -151,5 +151,8 @@
   "muted_pin_words_placeholder": "Halimbawa: spoiler",
   "button_back": "Bumalik",
   "button_clear": "I-clear ang history",
-  "microg_signin_missing": "Para mag-sign in gamit ang Google, i-install ang microG-RE at idagdag ang iyong account."
+  "microg_signin_missing": "Para mag-sign in gamit ang Google, i-install ang microG-RE at idagdag ang iyong account.",
+  "account_remove_title": "Alisin ang account",
+  "account_remove_message": "Alisin ang naka-save na login sa device na ito? Hindi made-delete ang iyong Pinterest account. Kakailanganin mong mag-sign in muli para magamit ito rito.",
+  "account_remove_failed": "Hindi maalis ang naka-save na account na ito."
 }

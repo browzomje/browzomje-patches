@@ -151,5 +151,8 @@
   "muted_pin_words_placeholder": "Пример: спойлер",
   "button_back": "Назад",
   "button_clear": "Очистить",
-  "microg_signin_missing": "Чтобы войти через Google, установите microG-RE и добавьте свой аккаунт."
+  "microg_signin_missing": "Чтобы войти через Google, установите microG-RE и добавьте свой аккаунт.",
+  "account_remove_title": "Убрать аккаунт",
+  "account_remove_message": "Убрать сохранённый вход с этого устройства? Ваш аккаунт Pinterest не будет удалён. Для использования здесь потребуется войти снова.",
+  "account_remove_failed": "Не удалось убрать этот сохранённый аккаунт."
 }

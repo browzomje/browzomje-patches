@@ -41,12 +41,14 @@ class CheckVideoFeedDex {
             case "14.43.0" -> new Grid("Lsw1/l0;", "Lsw1/m;", "Lsw1/r;", "z", "j0", "X");
             case "14.44.0" -> new Grid("Ldx1/o0;", "Ldx1/n;", "Ldx1/s;", "y", "g0", "U");
             case "14.45.0" -> new Grid("Lu12/i0;", "Lu12/k;", "Lu12/p;", "w", "g0", "U");
+            case "14.47.0" -> new Grid("Lmqv;", "Lyvk;", "Ldwk;", "y", "g0", "T");
             case "14.46.0" -> new Grid("Ltbv;", "Lejk;", "Ljjk;", "y", "g0", "T");
             default -> throw new IllegalArgumentException("Unsupported test version " + version);
         };
         Download download = switch (version) {
             case "14.45.0" -> new Download("Lcd2/z;", "A", "w", "Lg61/w;", "Lo61/k;", "Lcom/pinterest/api/model/uu;",
                     "Lcom/pinterest/api/model/kl0;", "Lcom/pinterest/api/model/vl0;", "Lcom/pinterest/api/model/tv0;");
+            case "14.47.0" -> new Download("Lapd;", "R", "K", "Lfdy;", "Lc6l;", "Lrxw;", "Lrrb0;", "Lhsb0;", "Ln5g0;");
             case "14.46.0" -> new Download("Lyyd0;", "i", "g", "Lmwx;", "Lqsk;", "Lihw;", "Lb2b0;", "Lt2b0;", "Lxef0;");
             default -> null;
         };

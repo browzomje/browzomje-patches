@@ -151,5 +151,8 @@
   "muted_pin_words_placeholder": "উদাহরণ: স্পয়লার",
   "button_back": "ফিরে যান",
   "button_clear": "খালি করুন",
-  "microg_signin_missing": "Google দিয়ে সাইন ইন করতে microG-RE ইনস্টল করে আপনার অ্যাকাউন্ট যোগ করুন।"
+  "microg_signin_missing": "Google দিয়ে সাইন ইন করতে microG-RE ইনস্টল করে আপনার অ্যাকাউন্ট যোগ করুন।",
+  "account_remove_title": "অ্যাকাউন্ট সরান",
+  "account_remove_message": "এই ডিভাইস থেকে সংরক্ষিত লগইন সরাতে চান? আপনার Pinterest অ্যাকাউন্ট মুছে যাবে না। এখানে ব্যবহার করতে আবার লগইন করতে হবে।",
+  "account_remove_failed": "এই সংরক্ষিত অ্যাকাউন্ট সরানো যায়নি।"
 }

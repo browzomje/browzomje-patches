@@ -151,5 +151,8 @@
   "muted_pin_words_placeholder": "ఉదాహరణ: స్పాయిలర్",
   "button_back": "వెనుకకు",
   "button_clear": "చరిత్రను ఖాళీ చేయి",
-  "microg_signin_missing": "Googleతో సైన్ ఇన్ చేయడానికి, microG-RE ఇన్‌స్టాల్ చేసి మీ ఖాతాను జోడించండి."
+  "microg_signin_missing": "Googleతో సైన్ ఇన్ చేయడానికి, microG-RE ఇన్‌స్టాల్ చేసి మీ ఖాతాను జోడించండి.",
+  "account_remove_title": "ఖాతాను తీసివేయి",
+  "account_remove_message": "ఈ పరికరం నుండి సేవ్ చేసిన లాగిన్‌ను తీసివేయాలా? మీ Pinterest ఖాతా తొలగించబడదు. ఇక్కడ ఉపయోగించడానికి మళ్లీ లాగిన్ కావాలి.",
+  "account_remove_failed": "సేవ్ చేసిన ఈ ఖాతాను తీసివేయలేకపోయాము."
 }

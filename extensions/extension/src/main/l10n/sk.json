@@ -151,5 +151,8 @@
   "muted_pin_words_placeholder": "Príklad: spojler",
   "button_back": "Späť",
   "button_clear": "Vyprázdniť",
-  "microg_signin_missing": "Ak sa chcete prihlásiť cez Google, nainštalujte microG-RE a pridajte svoj účet."
+  "microg_signin_missing": "Ak sa chcete prihlásiť cez Google, nainštalujte microG-RE a pridajte svoj účet.",
+  "account_remove_title": "Odstrániť účet",
+  "account_remove_message": "Odstrániť uložené prihlásenie z tohto zariadenia? Váš účet Pinterest sa nevymaže. Na používanie tu sa budete musieť znova prihlásiť.",
+  "account_remove_failed": "Tento uložený účet sa nepodarilo odstrániť."
 }

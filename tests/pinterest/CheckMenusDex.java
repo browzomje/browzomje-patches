@@ -50,37 +50,38 @@ class CheckMenusDex {
         if (!success) throw new AssertionError(description);
     }
 
-    private static List<Instruction> listForConfig(String apk, boolean latest) throws Exception {
-        return latest ? method(apk, "Lk1r;", "onEventMainThread", "[Lop80;]") : method(apk, "Lja3/u0;", "l");
+    private static List<Instruction> listForConfig(String apk, boolean latest, boolean newest) throws Exception {
+        return newest ? method(apk, "Lbbr;", "l") : latest ? method(apk, "Lk1r;", "onEventMainThread", "[Lop80;]") : method(apk, "Lja3/u0;", "l");
     }
 
     public static void main(String[] args) throws Exception {
         String before = args[0], after = args[1];
-        boolean latest = args.length > 2 && args[2].equals("14.46.0");
-        String boardOwner = latest ? "Lnf5;" : "Ldy0/b;";
-        String rowOwner = latest ? "Lbuu;" : "Lt93/y;";
+        boolean newest = args.length > 2 && args[2].equals("14.47.0");
+        boolean latest = newest || args.length > 2 && args[2].equals("14.46.0");
+        String boardOwner = newest ? "Lbh5;" : latest ? "Lnf5;" : "Ldy0/b;";
+        String rowOwner = newest ? "Lv8v;" : latest ? "Lbuu;" : "Lt93/y;";
         var board = method(after, boardOwner, "a");
         int boardIcon = find(board, EXTENSION + "BoardMenuRowFactory;->boardOptionIcon");
         check(boardIcon >= 0 && find(method(before, boardOwner, "a"), EXTENSION) < 0, "board builder hook");
         var iconCall = (FiveRegisterInstruction) board.get(boardIcon);
         check(iconCall.getRegisterCount() == 2 && iconCall.getRegisterC() == (latest ? 4 : 3)
                 && iconCall.getRegisterD() == (latest ? 7 : 5), "native board enum and dead scratch registers");
-        int configure = find(listForConfig(after, latest), EXTENSION + "ComposePinDownload;->configure");
+        int configure = find(listForConfig(after, latest, newest), EXTENSION + "ComposePinDownload;->configure");
         check(configure == 2, "native list types configured before the original entry code");
         var rowCtor = (RegisterRangeInstruction) board.get(find(board, rowOwner + "-><init>"));
         check(rowCtor.getStartRegister() == 9 && rowCtor.getRegisterCount() == 12, "native board row arguments");
 
-        var saved = method(after, latest ? "Lmcx;" : "Lia3/s0;", "<init>");
+        var saved = method(after, newest ? "Lhtx;" : latest ? "Lmcx;" : "Lia3/s0;", "<init>");
         int saveGate = find(saved, EXTENSION + "SavedPinMenu;->canRepin");
         check(saveGate >= 0 && saved.get(saveGate - 1).getOpcode() == Opcode.IGET_BOOLEAN
                 && saved.get(saveGate + 1).getOpcode() == Opcode.MOVE_RESULT
                 && saved.get(saveGate + 2).getOpcode() == Opcode.IPUT_BOOLEAN, "native repin capability transformation");
 
-        var list = latest ? method(after, "Lk1r;", "onEventMainThread", "[Lop80;]") : method(after, "Lja3/u0;", "l");
+        var list = newest ? method(after, "Lbbr;", "l") : latest ? method(after, "Lk1r;", "onEventMainThread", "[Lop80;]") : method(after, "Lja3/u0;", "l");
         var append = (RegisterRangeInstruction) list.get(find(list, EXTENSION + "ComposePinDownload;->append"));
-        check(append.getStartRegister() == (latest ? 69 : 38) && append.getRegisterCount() == 1, "native Compose action list");
+        check(append.getStartRegister() == (latest && !newest ? 69 : 38) && append.getRegisterCount() == 1, "native Compose action list");
 
-        var effect = method(after, latest ? "Lrvq;" : "Lja3/g;", "invokeSuspend");
+        var effect = method(after, newest ? "Ln9r;" : latest ? "Lrvq;" : "Lja3/g;", "invokeSuspend");
         int download = find(effect, EXTENSION + "ComposePinDownload;->download");
         var call = (FiveRegisterInstruction) effect.get(download);
         check(call.getRegisterCount() == 2 && call.getRegisterC() == (latest ? 14 : 1) && call.getRegisterD() == (latest ? 7 : 5),

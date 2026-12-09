@@ -151,5 +151,8 @@
   "muted_pin_words_placeholder": "Contoh: spoiler",
   "button_back": "Kembali",
   "button_clear": "Kosongkan",
-  "microg_signin_missing": "Untuk log masuk dengan Google, pasang microG-RE dan tambah akaun anda."
+  "microg_signin_missing": "Untuk log masuk dengan Google, pasang microG-RE dan tambah akaun anda.",
+  "account_remove_title": "Alih keluar akaun",
+  "account_remove_message": "Alih keluar log masuk tersimpan ini daripada peranti? Akaun Pinterest anda tidak akan dipadamkan. Anda perlu log masuk semula untuk menggunakannya di sini.",
+  "account_remove_failed": "Akaun tersimpan ini tidak dapat dialih keluar."
 }

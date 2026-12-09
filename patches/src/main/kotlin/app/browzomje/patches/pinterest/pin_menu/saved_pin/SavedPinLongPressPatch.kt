@@ -33,7 +33,7 @@ val hideRepinOnSavedLongPressPatch = bytecodePatch(
 ) {
     compatibleWith(Compatibility(
         name = "Pinterest", packageName = "com.pinterest", apkFileType = ApkFileType.APK,
-        targets = listOf(AppTarget(version = "14.44.0"), AppTarget(version = "14.45.0"), AppTarget(version = "14.46.0")),
+        targets = listOf(AppTarget(version = "14.44.0"), AppTarget(version = "14.45.0"), AppTarget(version = "14.46.0"), AppTarget(version = "14.47.0")),
     ))
     extendWith("extensions/extension.mpe")
     execute {

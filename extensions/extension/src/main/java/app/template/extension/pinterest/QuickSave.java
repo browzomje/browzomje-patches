@@ -94,7 +94,8 @@ public final class QuickSave {
     private enum Api {
         LEGACY("r83.a", "s83.a", "y60.b", "w1", "h", "f"),
         MODERN("zf3.a", "ag3.a", "j70.b", "x1", "i", "g"),
-        FLAT(null, "t2c", "iit", "B1", "h", "f");
+        FLAT(null, "t2c", "iit", "B1", "h", "f"),
+        FLAT_47(null, "n7c", "zwt", "E1", "h", "f");
 
         final String continuation, suspension, success, splitButton, radialLabel, radialIcon;
 
@@ -117,6 +118,7 @@ public final class QuickSave {
             case "com.pinterest.api.model.pe": api = Api.LEGACY; return true;
             case "com.pinterest.api.model.uu": api = Api.MODERN; return true;
             case "ihw": api = Api.FLAT; return true;
+            case "rxw": api = Api.FLAT_47; return true;
             default: return false;
         }
     }
@@ -168,7 +170,7 @@ public final class QuickSave {
 
     public static void bindRadial(Object menu, Object ignoredAnchor, Object action) {
         try {
-            if (action != null && action.getClass().getName().equals("gcx")) {
+            if (action != null && (action.getClass().getName().equals("gcx") || action.getClass().getName().equals("esu"))) {
                 bindRadialPin(menu, field(action, "b"));
             }
         } catch (ReflectiveOperationException | RuntimeException error) {
@@ -269,10 +271,7 @@ public final class QuickSave {
 
     private static void change(View view, Binding binding, String key, Membership known)
             throws ReflectiveOperationException {
-        if (!known.profile && known.boards) {
-            openBoardPicker(view, binding.model);
-            return;
-        }
+        // Toggle profile membership only; null board arguments preserve all boards.
         write(view, binding.pin, key, known, !known.profile);
     }
 
@@ -449,7 +448,7 @@ public final class QuickSave {
     }
 
     private static Object service() throws ReflectiveOperationException {
-        if (api == Api.FLAT) return flatProvider("v4");
+        if (api == Api.FLAT || api == Api.FLAT_47) return flatProvider(api == Api.FLAT_47 ? "s4" : "v4");
         boolean modern = api == Api.MODERN;
         Object application = Class.forName("com.bumptech.glide.c").getMethod(modern ? "j" : "o").invoke(null);
         Object component = Class.forName(modern ? "hd.s" : "w72.u").getMethod(modern ? "o" : "s", Context.class, Class.class)
@@ -463,7 +462,7 @@ public final class QuickSave {
             Activity activity = PinterestUtils.activityOf(view.getContext());
             if (activity == null || activity.isFinishing() || activity.isDestroyed()) return false;
             Object actions = boardPickerActions(activity);
-            actions.getClass().getMethod("f", model.getClass(), String.class, String.class, HashMap.class)
+            actions.getClass().getMethod(api == Api.FLAT_47 ? "e" : "f", model.getClass(), String.class, String.class, HashMap.class)
                     .invoke(actions, model, null, null, new HashMap<>());
             String account = account();
             Object pin = AdDetector.fieldValueBySerializedName(model, "id");
@@ -477,7 +476,7 @@ public final class QuickSave {
     }
 
     private static Object boardPickerActions(Activity activity) throws ReflectiveOperationException {
-        if (api == Api.FLAT) return call(call(activity, "generatedComponent"), "n");
+        if (api == Api.FLAT || api == Api.FLAT_47) return call(call(activity, "generatedComponent"), "n");
         boolean modern = api == Api.MODERN;
         Object component = Class.forName(modern ? "pd.g" : "yb.a0")
                 .getMethod(modern ? "A" : "B", Class.class, Object.class)
@@ -486,15 +485,16 @@ public final class QuickSave {
     }
 
     private static Object flatProvider(String name) throws ReflectiveOperationException {
-        Object application = Class.forName("zo6").getMethod("m").invoke(null);
+        Object application = Class.forName(api == Api.FLAT_47 ? "cqc" : "zo6").getMethod(api == Api.FLAT_47 ? "q" : "m").invoke(null);
         if (application == null) throw new IllegalStateException("Pinterest application is unavailable");
         Object component = call(application, "generatedComponent");
-        return Class.forName("sq00").getMethod("get").invoke(field(component, name));
+        return Class.forName(api == Api.FLAT_47 ? "q910" : "sq00").getMethod("get").invoke(field(component, name));
     }
 
     private static String account() throws ReflectiveOperationException {
         Object session;
         switch (api) {
+            case FLAT_47:
             case FLAT: session = flatProvider("v0"); break;
             case MODERN: session = Class.forName("com.bumptech.glide.c").getMethod("n").invoke(null); break;
             default: session = Class.forName("yb.a0").getMethod("C").invoke(null);

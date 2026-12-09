@@ -151,5 +151,8 @@
   "muted_pin_words_placeholder": "Ejemplo: spoiler",
   "button_back": "Atrás",
   "button_clear": "Vaciar",
-  "microg_signin_missing": "Para iniciar sesión con Google, instala microG-RE y añade tu cuenta."
+  "microg_signin_missing": "Para iniciar sesión con Google, instala microG-RE y añade tu cuenta.",
+  "account_remove_title": "Quitar cuenta",
+  "account_remove_message": "¿Quitar este inicio de sesión guardado de este dispositivo? Tu cuenta de Pinterest no se eliminará. Tendrás que volver a iniciar sesión para usarla aquí.",
+  "account_remove_failed": "No se pudo quitar esta cuenta guardada."
 }

@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+"""Run the production confirmation bridge against a synthetic native Gestalt modal."""
+from test_account_switcher_actions import files as original,EXT
+from pathlib import Path
+import subprocess,tempfile
+files=dict(original)
+for name in ['app/browzomje/extension/pinterest/AccountTest.java','app/browzomje/extension/pinterest/AccountRemovalDialog.java']:del files[name]
+files['android/util/AttributeSet.java']='package android.util;public interface AttributeSet {}'
+files['android/util/DisplayMetrics.java']=files['android/util/DisplayMetrics.java'].replace('public float density','public int widthPixels=1080;public float density')
+files['android/graphics/drawable/ColorDrawable.java']='package android.graphics.drawable;public class ColorDrawable extends Drawable {public ColorDrawable(int color){}}'
+files['android/view/Window.java']='package android.view;public class Window {public static int FEATURE_NO_TITLE=1;public int width;public void setBackgroundDrawable(android.graphics.drawable.Drawable d){}public void setLayout(int w,int h){width=w;}}'
+files['android/app/Dialog.java']='''package android.app;public class Dialog {public static Dialog last;public boolean dismissed,shown;public android.view.View content;public android.view.Window window=new android.view.Window();public Dialog(android.content.Context c){last=this;}public void requestWindowFeature(int f){}public void setCanceledOnTouchOutside(boolean b){}public void setContentView(android.view.View v){content=v;}public void show(){shown=true;}public void dismiss(){dismissed=true;}public android.view.Window getWindow(){return window;}}'''
+files['kotlin/jvm/functions/Function1.java']='package kotlin.jvm.functions;public interface Function1 {Object invoke(Object value);}'
+files['kotlin/Unit.java']='package kotlin;public class Unit {public static final Object a=new Object();}'
+files['com/pinterest/gestalt/modalAlert/b.java']='''package com.pinterest.gestalt.modalAlert;public class b {public Object f,g,i;public GestaltModalAlert.Plain title,body,primary,secondary;public boolean twoButtons;public b(GestaltModalAlert.Plain t,GestaltModalAlert.Plain b,GestaltModalAlert.Plain p,boolean two,GestaltModalAlert.Plain s,Object orientation,Object variant,boolean dismiss,Object checkbox,boolean links,int lines){title=t;body=b;primary=p;twoButtons=two;secondary=s;f=orientation;g=variant;i=checkbox;}}'''
+files['com/pinterest/gestalt/modalAlert/GestaltModalAlert.java']='''package com.pinterest.gestalt.modalAlert;public class GestaltModalAlert extends android.view.View {public static boolean fail;public static final Plain p=new Plain("");public kotlin.jvm.functions.Function1 a,b;public com.pinterest.gestalt.modalAlert.b state;public static class Plain {public final String text;public Plain(String s){text=s;}}public GestaltModalAlert(android.content.Context c,android.util.AttributeSet attrs){super(c);if(fail)throw new IllegalStateException("synthetic native failure");state=new com.pinterest.gestalt.modalAlert.b(p,p,p,false,p,new Object(),new Object(),false,p,false,1);}public com.pinterest.gestalt.modalAlert.b arbitraryGetter(){return state;}public void arbitraryRenderer(com.pinterest.gestalt.modalAlert.b s){state=s;}}'''
+files['app/browzomje/extension/pinterest/DialogTest.java']='''package app.browzomje.extension.pinterest;
+import android.app.Dialog;import android.content.Context;import com.pinterest.gestalt.modalAlert.GestaltModalAlert;
+public class DialogTest {static void check(boolean b,String m){if(!b)throw new AssertionError(m);}public static void main(String[] args){Context context=new Context();int[] writes={0};Runnable confirmed=()->{check(Dialog.last.dismissed,"dismiss before operation");writes[0]++;};AccountRemovalDialog.show(context,confirmed);Dialog d=Dialog.last;check(d.shown&&!d.dismissed&&d.content instanceof GestaltModalAlert,"actual native modal hosted in dialog");GestaltModalAlert modal=(GestaltModalAlert)d.content;check(modal.state.twoButtons&&modal.state.title.text.equals("account_remove_title")&&modal.state.body.text.equals("account_remove_message"),"localized native display state");modal.b.invoke(false);check(d.dismissed&&writes[0]==0,"cancel is read only");AccountRemovalDialog.show(context,confirmed);modal=(GestaltModalAlert)Dialog.last.content;modal.a.invoke(false);check(writes[0]==1,"only primary callback confirms");GestaltModalAlert.fail=true;AccountRemovalDialog.show(context,confirmed);check(Dialog.last.dismissed&&!Dialog.last.shown&&writes[0]==1&&PinterestUtils.failures==1,"native failure cannot remove account or expose an unstyled fallback");System.out.println("PASS native Gestalt display state, localized text, confirm/cancel, dismissal and safe native failure");}}'''
+with tempfile.TemporaryDirectory() as temp:
+ paths=[]
+ for name,text in files.items():
+  p=Path(temp)/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text);paths.append(str(p))
+ subprocess.run(['javac','-d',temp,*paths,str(EXT/'AccountRemovalDialog.java')],check=True)
+ subprocess.run(['java','-cp',temp,'app.browzomje.extension.pinterest.DialogTest'],check=True)

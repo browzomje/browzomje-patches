@@ -55,6 +55,7 @@ class CheckFirebaseRegistrationDex {
             case "14.39.0" -> "Lap/c;";
             case "14.43.0" -> "Ldp/c;";
             case "14.44.0", "14.45.0" -> "Lnp/c;";
+            case "14.47.0" -> "Lohh;";
             case "14.46.0" -> "Lp9h;";
             default -> throw new IllegalArgumentException("Unsupported fixture");
         };

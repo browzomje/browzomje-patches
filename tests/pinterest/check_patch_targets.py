@@ -33,7 +33,7 @@ def run(command, **kwargs):
 listing = run(['java', '-jar', args.cli, 'list-patches', '--patches', args.bundle,
                '-f', 'com.pinterest', '-p', '-v'])
 versions = set(re.findall(r'^\s+(14\.\d+\.\d+)\s*$', listing.stdout + listing.stderr, re.MULTILINE))
-expected_versions = {'14.39.0', '14.43.0', '14.44.0', '14.45.0', '14.46.0'}
+expected_versions = {'14.39.0', '14.43.0', '14.44.0', '14.45.0', '14.46.0', '14.47.0'}
 if versions != expected_versions:
     raise AssertionError(f'Unexpected Pinterest compatibility in built bundle: {sorted(versions)}; '
                          f'expected {sorted(expected_versions)}')
@@ -45,13 +45,14 @@ with tempfile.TemporaryDirectory(prefix='pinterest-targets-') as temp:
     fixtures = [
         ('14.44.0', 'Lcom/pinterest/api/model/pe;', 'Lfixture/OldSurface;', 'Lfixture/CloseupBinder;', 'b'),
         ('14.45.0', 'Lcom/pinterest/api/model/uu;', 'Lfixture/NewSurface;', 'Lfixture/CloseupBinder;', 'b'),
+        ('14.47.0', 'LFixtureNextPin;', 'Lfixture/NextSurface;', 'Lfixture/NextBinder;', 'update'),
         ('14.46.0', 'LFixturePin;', 'Lfixture/UpdatedSurface;', 'Lfixture/UpdatedBinder;', 'bind'),
     ]
     for version, pin, surface, binder, bind_method in fixtures:
         work = root / version
         smali = work / 'smali'
         smali.mkdir(parents=True)
-        radial = ('m(Lfixture/Anchor;Lfixture/SelectedPinCallback;)' if version == '14.46.0'
+        radial = ('m(Lfixture/Anchor;Lfixture/SelectedPinCallback;)' if version in ('14.46.0', '14.47.0')
                   else f'n(Lfixture/Selection;{surface})')
         # Deliberately use different owner names from the real applications.
         # Only the shared Pin type, native widgets, signatures and diagnostics

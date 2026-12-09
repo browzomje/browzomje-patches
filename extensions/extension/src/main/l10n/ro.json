@@ -151,5 +151,8 @@
   "muted_pin_words_placeholder": "Exemplu: spoiler",
   "button_back": "Înapoi",
   "button_clear": "Golește",
-  "microg_signin_missing": "Pentru a vă conecta cu Google, instalați microG-RE și adăugați contul dvs."
+  "microg_signin_missing": "Pentru a vă conecta cu Google, instalați microG-RE și adăugați contul dvs.",
+  "account_remove_title": "Elimină contul",
+  "account_remove_message": "Elimini această autentificare salvată de pe dispozitiv? Contul tău Pinterest nu va fi șters. Va trebui să te autentifici din nou pentru a-l folosi aici.",
+  "account_remove_failed": "Acest cont salvat nu a putut fi eliminat."
 }

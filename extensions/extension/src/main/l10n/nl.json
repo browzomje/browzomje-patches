@@ -151,5 +151,8 @@
   "muted_pin_words_placeholder": "Voorbeeld: spoiler",
   "button_back": "Terug",
   "button_clear": "Legen",
-  "microg_signin_missing": "Installeer microG-RE en voeg je account toe om in te loggen met Google."
+  "microg_signin_missing": "Installeer microG-RE en voeg je account toe om in te loggen met Google.",
+  "account_remove_title": "Account verwijderen",
+  "account_remove_message": "Deze opgeslagen aanmelding van dit apparaat verwijderen? Je Pinterest-account wordt niet verwijderd. Je moet opnieuw inloggen om het hier te gebruiken.",
+  "account_remove_failed": "Dit opgeslagen account kon niet worden verwijderd."
 }

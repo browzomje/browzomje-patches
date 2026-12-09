@@ -151,5 +151,8 @@
   "muted_pin_words_placeholder": "Ví dụ: tiết lộ nội dung",
   "button_back": "Quay lại",
   "button_clear": "Xóa lịch sử",
-  "microg_signin_missing": "Để đăng nhập bằng Google, hãy cài đặt microG-RE và thêm tài khoản của bạn."
+  "microg_signin_missing": "Để đăng nhập bằng Google, hãy cài đặt microG-RE và thêm tài khoản của bạn.",
+  "account_remove_title": "Gỡ tài khoản",
+  "account_remove_message": "Gỡ thông tin đăng nhập đã lưu khỏi thiết bị này? Tài khoản Pinterest của bạn sẽ không bị xóa. Bạn cần đăng nhập lại để sử dụng tại đây.",
+  "account_remove_failed": "Không thể gỡ tài khoản đã lưu này."
 }

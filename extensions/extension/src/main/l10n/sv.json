@@ -151,5 +151,8 @@
   "muted_pin_words_placeholder": "Exempel: spoiler",
   "button_back": "Tillbaka",
   "button_clear": "Töm",
-  "microg_signin_missing": "Installera microG-RE och lägg till ditt konto för att logga in med Google."
+  "microg_signin_missing": "Installera microG-RE och lägg till ditt konto för att logga in med Google.",
+  "account_remove_title": "Ta bort konto",
+  "account_remove_message": "Ta bort den här sparade inloggningen från enheten? Ditt Pinterest-konto raderas inte. Du måste logga in igen för att använda det här.",
+  "account_remove_failed": "Det gick inte att ta bort det här sparade kontot."
 }

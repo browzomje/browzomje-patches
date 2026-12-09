@@ -151,5 +151,8 @@
   "muted_pin_words_placeholder": "Esempio: spoiler",
   "button_back": "Indietro",
   "button_clear": "Svuota",
-  "microg_signin_missing": "Per accedere con Google, installa microG-RE e aggiungi il tuo account."
+  "microg_signin_missing": "Per accedere con Google, installa microG-RE e aggiungi il tuo account.",
+  "account_remove_title": "Rimuovi account",
+  "account_remove_message": "Vuoi rimuovere questo accesso salvato dal dispositivo? Il tuo account Pinterest non verrà eliminato. Per usarlo qui dovrai accedere di nuovo.",
+  "account_remove_failed": "Impossibile rimuovere questo account salvato."
 }

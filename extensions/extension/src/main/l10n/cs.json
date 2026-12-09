@@ -151,5 +151,8 @@
   "muted_pin_words_placeholder": "Příklad: spoiler",
   "button_back": "Zpět",
   "button_clear": "Vyprázdnit",
-  "microg_signin_missing": "Pro přihlášení přes Google nainstalujte microG-RE a přidejte svůj účet."
+  "microg_signin_missing": "Pro přihlášení přes Google nainstalujte microG-RE a přidejte svůj účet.",
+  "account_remove_title": "Odebrat účet",
+  "account_remove_message": "Odebrat uložené přihlášení z tohoto zařízení? Váš účet Pinterest nebude smazán. Pro použití zde se budete muset znovu přihlásit.",
+  "account_remove_failed": "Uložený účet se nepodařilo odebrat."
 }

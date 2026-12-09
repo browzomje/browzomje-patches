@@ -151,5 +151,8 @@
   "muted_pin_words_placeholder": "Voorbeeld: bederwer",
   "button_back": "Terug",
   "button_clear": "Maak leeg",
-  "microg_signin_missing": "Om met Google aan te meld, installeer microG-RE en voeg jou rekening by."
+  "microg_signin_missing": "Om met Google aan te meld, installeer microG-RE en voeg jou rekening by.",
+  "account_remove_title": "Verwyder rekening",
+  "account_remove_message": "Verwyder hierdie gestoorde aanmelding van hierdie toestel? Jou Pinterest-rekening sal nie uitgevee word nie. Jy sal weer moet aanmeld om dit hier te gebruik.",
+  "account_remove_failed": "Kon nie hierdie gestoorde rekening verwyder nie."
 }

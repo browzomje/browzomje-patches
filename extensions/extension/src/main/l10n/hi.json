@@ -151,5 +151,8 @@
   "muted_pin_words_placeholder": "उदाहरण: स्पॉइलर",
   "button_back": "वापस",
   "button_clear": "इतिहास साफ़ करें",
-  "microg_signin_missing": "Google से साइन इन करने के लिए microG-RE इंस्टॉल करें और अपना खाता जोड़ें।"
+  "microg_signin_missing": "Google से साइन इन करने के लिए microG-RE इंस्टॉल करें और अपना खाता जोड़ें।",
+  "account_remove_title": "खाता हटाएँ",
+  "account_remove_message": "इस डिवाइस से सहेजा गया लॉगिन हटाएँ? आपका Pinterest खाता मिटाया नहीं जाएगा। यहाँ इस्तेमाल करने के लिए फिर से लॉगिन करना होगा।",
+  "account_remove_failed": "यह सहेजा गया खाता हटाया नहीं जा सका।"
 }

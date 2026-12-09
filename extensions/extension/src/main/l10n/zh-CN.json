@@ -151,5 +151,8 @@
   "muted_pin_words_placeholder": "例如：剧透",
   "button_back": "返回",
   "button_clear": "清空记录",
-  "microg_signin_missing": "要使用 Google 登录，请安装 microG-RE 并添加您的账号。"
+  "microg_signin_missing": "要使用 Google 登录，请安装 microG-RE 并添加您的账号。",
+  "account_remove_title": "移除账号",
+  "account_remove_message": "要从此设备移除保存的登录信息吗？你的 Pinterest 账号不会被删除。你需要重新登录才能在这里使用。",
+  "account_remove_failed": "无法移除此已保存的账号。"
 }

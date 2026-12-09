@@ -334,7 +334,7 @@ public final class PinterestUtils {
     }
 
     public static void bindContextMenuDownloadSelection(Object menu, Object event, Object callback) {
-        ContextMenuDownload.bindSelection(menu, callback);
+        ContextMenuDownload.bindSelection(menu, event, callback);
     }
 
     public static void bindContextMenuDownloadSelection(Object menuView, Object selection) {

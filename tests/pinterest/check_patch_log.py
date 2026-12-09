@@ -55,9 +55,9 @@ HOOKS = {
     "generic screenshot observer": 1,
 }
 
-SUPPORTED_VERSIONS = ("14.39.0", "14.43.0", "14.44.0", "14.45.0", "14.46.0")
-IMAGE_AND_SAVED_MENU_VERSIONS = {"14.44.0", "14.45.0", "14.46.0"}
-COMPOSE_MENU_VERSIONS = {"14.45.0", "14.46.0"}
+SUPPORTED_VERSIONS = ("14.39.0", "14.43.0", "14.44.0", "14.45.0", "14.46.0", "14.47.0")
+IMAGE_AND_SAVED_MENU_VERSIONS = {"14.44.0", "14.45.0", "14.46.0", "14.47.0"}
+COMPOSE_MENU_VERSIONS = {"14.45.0", "14.46.0", "14.47.0"}
 
 
 def main():
@@ -101,6 +101,9 @@ def main():
     expected_hooks = {**HOOKS, "restore the Firebase Installations certificate header": int(args.firebase_registration)}
     expected_hooks["route credential provider and messaging to microG-RE"] = int(args.microg)
     expected_hooks["bind responsive image download action"] = int(has_image_and_saved_menu)
+    expected_hooks["saved account row actions; native switch preserved"] = int(targets[0] in {"14.46.0", "14.47.0"})
+    expected_hooks["saved account modal actions; native switch preserved"] = int(targets[0] in {"14.46.0", "14.47.0"})
+    expected_hooks["fixed add-account footer with native navigation"] = int(targets[0] in {"14.46.0", "14.47.0"})
     expected_hooks["long-press menu items"] = 1
     expected_hooks["bind the native long-press selection"] = int(has_image_and_saved_menu)
     for marker in ("native board option icons",
@@ -119,7 +122,7 @@ def main():
         actual = sum(marker in line for line in hooks)
         if actual != count:
             errors.append(f"{marker}: expected {count}, found {actual}")
-    expected_meta = int(targets[0] in {"14.43.0", "14.44.0", "14.45.0", "14.46.0"})
+    expected_meta = int(targets[0] in {"14.43.0", "14.44.0", "14.45.0", "14.46.0", "14.47.0"})
     if sum("gate Meta Audience Network consent" in line for line in hooks) != expected_meta:
         errors.append(f"Meta Audience Network: expected {expected_meta} consent hooks")
     if len(re.findall(r"^INFO: Saved to ", log, re.MULTILINE)) != 1:

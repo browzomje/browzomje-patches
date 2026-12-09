@@ -29,6 +29,9 @@ final class PinVideoTracks {
             case "com.pinterest.api.model.kl0":
                 owner = "com.pinterest.api.model.vl0";
                 break;
+            case "rrb0":
+                owner = "hsb0";
+                break;
             case "b2b0":
                 owner = "t2b0";
                 break;
@@ -87,6 +90,9 @@ final class PinVideoTracks {
         switch (menuType.getName()) {
             case "g61.w":
                 actionsType = "o61.k";
+                break;
+            case "fdy":
+                actionsType = "c6l";
                 break;
             case "mwx":
                 actionsType = "qsk";

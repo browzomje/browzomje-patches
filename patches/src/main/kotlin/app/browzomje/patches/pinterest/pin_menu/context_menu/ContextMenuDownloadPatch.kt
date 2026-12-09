@@ -45,6 +45,7 @@ private object ContextMenuShowFingerprint : Fingerprint(
             listOf("Lq80/d;", "Lde/b;"),
             listOf("Lb90/d;", "Lgp1/c;"),
             listOf("Lbp80;", "Lgcx;"),
+            listOf("Lua90;", "Lesu;"),
         )
     },
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
@@ -55,13 +56,15 @@ private object ComposePinMenu : Fingerprint(
     custom = { method, owner ->
         (owner.type == "Lja3/u0;" && method.parameterTypes.map(CharSequence::toString) ==
             listOf("Landroid/app/Activity;", "Lrd2/z;", "Ll22/e;")) ||
+            (owner.type == "Lbbr;" && method.name == "l" && method.parameterTypes.map(CharSequence::toString) ==
+                listOf("Landroid/app/Activity;", "Lhb90;", "Lsz3;")) ||
             (owner.type == "Lk1r;" && method.name == "onEventMainThread" &&
                 method.parameterTypes.map(CharSequence::toString) == listOf("Lop80;"))
     },
 )
 
 private object ComposePinAction : Fingerprint(
-    custom = { _, owner -> owner.type in setOf("Lja3/g;", "Lrvq;") },
+    custom = { _, owner -> owner.type in setOf("Lja3/g;", "Lrvq;", "Ln9r;") },
     name = "invokeSuspend",
     parameters = listOf("Ljava/lang/Object;"),
     returnType = "Ljava/lang/Object;",
@@ -102,11 +105,11 @@ val contextMenuDownloadPatch = bytecodePatch(
 
         // p0 è il menu, p1 la lista dei tasti. Si scrivono per nome: in testa al metodo sono
         // certamente ancora i parametri, e calcolarne l'indice è il modo di sbagliare in silenzio.
-        val bindsSelection = packageMetadata.versionName in setOf("14.44.0", "14.45.0", "14.46.0")
+        val bindsSelection = packageMetadata.versionName in setOf("14.44.0", "14.45.0", "14.46.0", "14.47.0")
         val addItem = if (bindsSelection) "addBoundContextMenuDownloadItem" else "addContextMenuDownloadItem"
         if (bindsSelection) {
             val show = ContextMenuShowFingerprint.method
-            val latest = packageMetadata.versionName == "14.46.0"
+            val latest = packageMetadata.versionName in setOf("14.46.0", "14.47.0")
             val lastParameter = if (latest) "p2" else "p1"
             val signature = if (latest) "Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;"
                 else "Ljava/lang/Object;Ljava/lang/Object;"
@@ -124,13 +127,14 @@ val contextMenuDownloadPatch = bytecodePatch(
         )
         PatchLog.hooked(PATCH_NAME, method, "long-press menu items")
 
-        if (packageMetadata.versionName in setOf("14.45.0", "14.46.0")) {
-            val latest = packageMetadata.versionName == "14.46.0"
+        if (packageMetadata.versionName in setOf("14.45.0", "14.46.0", "14.47.0")) {
+            val latest = packageMetadata.versionName in setOf("14.46.0", "14.47.0")
+            val newest = packageMetadata.versionName == "14.47.0"
             val compose = ComposePinMenu.method
             val code = compose.implementation!!.instructions
             val nativeOptions = code.indexOfFirst {
                 it.opcode == Opcode.INVOKE_VIRTUAL && (it as? ReferenceInstruction)?.reference.toString() ==
-                    (if (latest) "Luut;->v(Lmcx;)Ljava/util/ArrayList;" else "Lh82/a;->q(Lia3/s0;)Ljava/util/ArrayList;")
+                    (if (newest) "Lsvu;->A(Lhtx;)Ljava/util/ArrayList;" else if (latest) "Luut;->v(Lmcx;)Ljava/util/ArrayList;" else "Lh82/a;->q(Lia3/s0;)Ljava/util/ArrayList;")
             }
             check(nativeOptions >= 0 && code[nativeOptions + 1].opcode == Opcode.MOVE_RESULT_OBJECT)
             val listRegister = (code[nativeOptions + 1] as OneRegisterInstruction).registerA
@@ -138,8 +142,8 @@ val contextMenuDownloadPatch = bytecodePatch(
                 invoke-static/range {v$listRegister .. v$listRegister}, $COMPOSE_DOWNLOAD->append(Ljava/util/ArrayList;)V
             """.trimIndent())
             compose.addInstructions(0, """
-                const-class v0, ${if (latest) "Lwib;" else "Lia3/z;"}
-                const-class v1, ${if (latest) "Lilm;" else "Ld52/o0;"}
+                const-class v0, ${if (newest) "Ljnb;" else if (latest) "Lwib;" else "Lia3/z;"}
+                const-class v1, ${if (newest) "Ltxm;" else if (latest) "Lilm;" else "Ld52/o0;"}
                 invoke-static {v0, v1}, $COMPOSE_DOWNLOAD->configure(Ljava/lang/Class;Ljava/lang/Class;)V
             """.trimIndent())
             PatchLog.hooked(PATCH_NAME, compose, "Compose long-press download item")
@@ -148,13 +152,13 @@ val contextMenuDownloadPatch = bytecodePatch(
             val actionCode = action.implementation!!.instructions
             val repin = actionCode.indexOfFirst {
                 it.opcode == Opcode.SGET_OBJECT && (it as? ReferenceInstruction)?.reference.toString() ==
-                    (if (latest) "Llcx;->REPIN:Llcx;" else "Lia3/r0;->REPIN:Lia3/r0;")
+                    (if (newest) "Lgtx;->REPIN:Lgtx;" else if (latest) "Llcx;->REPIN:Llcx;" else "Lia3/r0;->REPIN:Lia3/r0;")
             }
             val decision = repin + if (latest) 1 else 2
             check(repin >= 0 && actionCode[decision].opcode == Opcode.IF_NE)
             val pin = actionCode[repin - 4] as TwoRegisterInstruction
             check(pin.opcode == Opcode.IGET_OBJECT && (pin as ReferenceInstruction).reference.toString() ==
-                (if (latest) "Lcd;->a:Lihw;" else "Lia3/a;->a:Lcom/pinterest/api/model/uu;"))
+                (if (newest) "Lbd;->a:Lrxw;" else if (latest) "Lcd;->a:Lihw;" else "Lia3/a;->a:Lcom/pinterest/api/model/uu;"))
             val option = actionCode[decision] as TwoRegisterInstruction
             val scratch = (actionCode[repin] as OneRegisterInstruction).registerA
             check(option.registerB == scratch)

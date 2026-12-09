@@ -48,7 +48,7 @@ val saveToProfilePatch = bytecodePatch(
         name = "Pinterest",
         packageName = "com.pinterest",
         apkFileType = ApkFileType.APK,
-        targets = listOf(AppTarget(version = "14.44.0"), AppTarget(version = "14.45.0"), AppTarget(version = "14.46.0")),
+        targets = listOf(AppTarget(version = "14.44.0"), AppTarget(version = "14.45.0"), AppTarget(version = "14.46.0"), AppTarget(version = "14.47.0")),
     ))
     extendWith("extensions/extension.mpe")
 
@@ -67,7 +67,7 @@ val saveToProfilePatch = bytecodePatch(
         PatchLog.hooked(PATCH_NAME, module, "bind profile toggle to legacy close-up modules")
 
         val radial = RadialShow.method
-        val latest = packageMetadata.versionName == "14.46.0"
+        val latest = packageMetadata.versionName in setOf("14.46.0", "14.47.0")
         val lastParameter = if (latest) "p2" else "p1"
         val signature = if (latest) "Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;"
             else "Ljava/lang/Object;Ljava/lang/Object;"

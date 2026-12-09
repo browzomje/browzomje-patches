@@ -26,7 +26,7 @@ private val previewCompatibility = Compatibility(
     name = "Pinterest",
     packageName = "com.pinterest",
     apkFileType = ApkFileType.APK,
-    targets = listOf(AppTarget(version = "14.44.0"), AppTarget(version = "14.45.0"), AppTarget(version = "14.46.0")),
+    targets = listOf(AppTarget(version = "14.44.0"), AppTarget(version = "14.45.0"), AppTarget(version = "14.46.0"), AppTarget(version = "14.47.0")),
 )
 
 private fun List<Instruction>.createFactoryIndex(owner: String, result: String) =
@@ -51,6 +51,7 @@ val bottomBarMessagesPatch = bytecodePatch(
         val instructions = implementation.instructions
         val owner = method.definingClass
         val result = when (packageMetadata.versionName) {
+            "14.47.0" -> "Lho6;"
             "14.46.0" -> "Lmm6;"
             "14.45.0" -> "Lwg0/u;"
             else -> "Ldg0/t;"
@@ -87,6 +88,7 @@ val bottomBarCreatePatch = bytecodePatch(
         val method = NavigationTabsFingerprint.method
         val tabs = checkNotNull(method.implementation)
         val result = when (packageMetadata.versionName) {
+            "14.47.0" -> "Lho6;"
             "14.46.0" -> "Lmm6;"
             "14.45.0" -> "Lwg0/u;"
             else -> "Ldg0/t;"

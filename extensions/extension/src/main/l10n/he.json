@@ -151,5 +151,8 @@
   "muted_pin_words_placeholder": "לדוגמה: ספוילר",
   "button_back": "חזרה",
   "button_clear": "ריקון ההיסטוריה",
-  "microg_signin_missing": "כדי להתחבר עם Google, התקן את microG-RE והוסף את החשבון שלך."
+  "microg_signin_missing": "כדי להתחבר עם Google, התקן את microG-RE והוסף את החשבון שלך.",
+  "account_remove_title": "הסרת חשבון",
+  "account_remove_message": "להסיר את פרטי ההתחברות השמורים מהמכשיר הזה? חשבון ה-Pinterest שלך לא יימחק. יהיה עליך להתחבר שוב כדי להשתמש בו כאן.",
+  "account_remove_failed": "לא ניתן להסיר את החשבון השמור הזה."
 }

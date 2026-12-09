@@ -31,7 +31,7 @@ apksigner=$6
 checks=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 
 case "$version" in
-    14.39.0|14.43.0|14.44.0|14.45.0|14.46.0) ;;
+    14.39.0|14.43.0|14.44.0|14.45.0|14.46.0|14.47.0) ;;
     *) printf 'No complete DEX check inventory for Pinterest %s\n' "$version" >&2; exit 2 ;;
 esac
 
@@ -50,7 +50,7 @@ dex_classes=$(mktemp -d)
 trap 'rm -rf -- "$dex_classes"' EXIT
 javac -cp "$cli" -d "$dex_classes" "$checks/CheckRegressionDex.java" "$checks/CheckDownloadFeedbackDex.java" "$checks/CheckBoardPagingDex.java" "$checks/CheckImageDownloadButtonDex.java" "$checks/CheckSettingsEntryDex.java"
 java -cp "$cli:$dex_classes" CheckDownloadFeedbackDex "$original" "$patched"
-if [[ "$version" == 14.44.0 || "$version" == 14.45.0 || "$version" == 14.46.0 ]]; then
+if [[ "$version" == 14.44.0 || "$version" == 14.45.0 || "$version" == 14.46.0 || "$version" == 14.47.0 ]]; then
     java -cp "$cli:$dex_classes" CheckBoardPagingDex "$original" "$patched"
     java -cp "$cli:$dex_classes" CheckImageDownloadButtonDex "$original" "$patched"
     java -cp "$cli:$dex_classes" CheckSettingsEntryDex "$original" "$patched" "$version"
@@ -58,7 +58,7 @@ fi
 if [[ ${#quick[@]} != 0 ]]; then
     java -cp "$cli" "$checks/CheckRegressionDex.java" "$original" "$patched" "$version"
 fi
-if [[ "$version" == 14.45.0 || "$version" == 14.46.0 ]]; then
+if [[ "$version" == 14.45.0 || "$version" == 14.46.0 || "$version" == 14.47.0 ]]; then
     java -cp "$cli" "$checks/CheckMenusDex.java" "$original" "$patched" "$version"
 fi
 if [[ ${#firebase[@]} != 0 ]]; then

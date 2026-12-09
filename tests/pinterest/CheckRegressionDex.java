@@ -89,20 +89,21 @@ class CheckRegressionDex {
             return;
         }
         String version = args[2];
-        boolean flat = version.equals("14.46.0");
+        boolean newest = version.equals("14.47.0");
+        boolean flat = newest || version.equals("14.46.0");
         boolean modern = version.equals("14.45.0");
         check(flat || modern || version.equals("14.44.0"), "unsupported QuickSave fixture: " + version);
-        String pin = flat ? "Lihw;" : modern ? "Lcom/pinterest/api/model/uu;" : "Lcom/pinterest/api/model/pe;";
-        String binder = flat ? "Lq5y;" : modern ? "Leg1/e1;" : "Lmd1/a1;";
-        String config = flat ? "Lmcx;" : modern ? "Lia3/s0;" : "Le33/u0;";
+        String pin = newest ? "Lrxw;" : flat ? "Lihw;" : modern ? "Lcom/pinterest/api/model/uu;" : "Lcom/pinterest/api/model/pe;";
+        String binder = newest ? "Lmmy;" : flat ? "Lq5y;" : modern ? "Leg1/e1;" : "Lmd1/a1;";
+        String config = newest ? "Lhtx;" : flat ? "Lmcx;" : modern ? "Lia3/s0;" : "Le33/u0;";
         if (flat) {
-            checkFlatApi(before, pin);
+            checkFlatApi(before, pin, newest);
         } else {
             checkLegacyApi(before, modern, pin);
         }
         String split = "Lcom/pinterest/gestalt/splitButton/view/GestaltSplitButton;";
         field(before,binder,"b","Lcom/pinterest/gestalt/button/view/GestaltButton;"); field(before,binder,"f",split);
-        method(before,split,flat?"B1":modern?"x1":"w1","[]");
+        method(before,split,newest?"E1":flat?"B1":modern?"x1":"w1","[]");
         method(before,"Lcom/pinterest/gestalt/button/view/GestaltButton;","c","[Landroid/view/View$OnClickListener;]");
         String item = "Lcom/pinterest/ui/menu/ContextMenuItemView;";
         field(before,item,"j","I"); method(before,item,modern?"i":"h","[I]"); method(before,item,modern?"g":"f","[I]");
@@ -111,12 +112,12 @@ class CheckRegressionDex {
         checkBinding(after, "Lcom/pinterest/activity/pin/view/modules/PinCloseupBaseModule;",
                 "updatePin", "["+pin+"]", "bindModule", 2);
         checkBinding(after, "Lcom/pinterest/ui/menu/ContextMenuView;", flat?"m":"n",
-                flat?"[Lbp80;, Lgcx;]":null, "bindRadial", flat?3:2);
+                newest?"[Lua90;, Lesu;]":flat?"[Lbp80;, Lgcx;]":null, "bindRadial", flat?3:2);
         var saved=code(method(after,config,"<init>",null));
         int gate=-1; for(int n=0;n<saved.size();n++) if(ref(saved.get(n)).startsWith(EXT+"SavedPinMenu;->canRepin"))gate=n;
         check(gate>=0&&saved.get(gate-1).getOpcode()==Opcode.IGET_BOOLEAN&&saved.get(gate+1).getOpcode()==Opcode.MOVE_RESULT&&saved.get(gate+2).getOpcode()==Opcode.IPUT_BOOLEAN,"saved menu branch-free capability transformation");
         storage(before, after);
-        int accountMethods = unchangedAccountMethods(before, after, flat);
+        int accountMethods = unchangedAccountMethods(before, after, flat, newest);
         System.out.println("PASS "+version+": QuickSave runtime symbols and hook arguments, saved menu, native image writer, and "+accountMethods+" unchanged native account methods");
     }
 
@@ -134,12 +135,19 @@ class CheckRegressionDex {
         }
     }
 
-    static void checkFlatApi(Map<String,ClassDef> before, String pin) {
+    static void checkFlatApi(Map<String,ClassDef> before, String pin, boolean newest) {
+        if (newest) {
+            checkLatestApi(before, pin);
+            return;
+        }
         method(before,"Lzo6;","m","[]");
         method(before,"Lcom/pinterest/ReleaseHiltApplication;","generatedComponent","[]");
         method(before,"Lddl;","generatedComponent","[]");
         field(before,"Ld8d;","v0","Lrq00;");
         field(before,"Ld8d;","v4","Lrq00;");
+        var providerConsumer = code(method(before,"Lq6d;","a","[]"));
+        check(providerConsumer.stream().anyMatch(i -> ref(i).equals("Ld8d;->v4:Lrq00;"))
+                && providerConsumer.stream().anyMatch(i -> i.getOpcode() == Opcode.CHECK_CAST && ref(i).equals("Lcom/pinterest/repository/pin/PinService;")), "service provider is consumed as native PinService");
         method(before,"Lsq00;","get","[]");
         method(before,"Lpk;","d","[]");
         method(before,"Lo5d;","n","[]");
@@ -154,6 +162,32 @@ class CheckRegressionDex {
         method(before,"Li02;","c","[]");
         for (String name : List.of("c","d","e")) method(before,"Lwkw;",name,"[]");
         for (String name : List.of("h","f")) method(before,"Lga30;",name,"[]");
+    }
+
+    static void checkLatestApi(Map<String,ClassDef> before, String pin) {
+        method(before,"Lcqc;","q","[]");
+        method(before,"Lcom/pinterest/ReleaseHiltApplication;","generatedComponent","[]");
+        method(before,"Lerl;","generatedComponent","[]");
+        field(before,"Lddd;","v0","Lp910;");
+        field(before,"Lddd;","s4","Lp910;");
+        var providerConsumer = code(method(before,"Lqbd;","a","[]"));
+        check(providerConsumer.stream().anyMatch(i -> ref(i).equals("Lddd;->s4:Lp910;"))
+                && providerConsumer.stream().anyMatch(i -> i.getOpcode() == Opcode.CHECK_CAST && ref(i).equals("Lcom/pinterest/repository/pin/PinService;")), "service provider is consumed as native PinService");
+        method(before,"Lq910;","get","[]");
+        method(before,"Lqk;","d","[]");
+        method(before,"Load;","n","[]");
+        method(before,"Lin8;","e","["+pin+", Ljava/lang/String;, Ljava/lang/String;, Ljava/util/HashMap;]");
+        field(before,"Lesu;","b","Ljava/lang/Object;");
+        check(code(method(before,"Lesu;","K1","[]")).stream().anyMatch(i -> ref(i).equals("Lesu;->b:Ljava/lang/Object;")),
+                "native radial callback reads the selected Pin field");
+        field(before,"Lkotlin/coroutines/g;","a",null);
+        field(before,"Ln7c;","COROUTINE_SUSPENDED","Ln7c;");
+        checkPinService(before,"Lcpb;");
+        check(before.get("Lzwt;").getSuperclass().equals("Lcom/pinterest/api/adapter/coroutine/NetworkResponse;"), "native successful network response");
+        field(before,"Lzwt;","a","Ljava/lang/Object;");
+        method(before,"Ld02;","c","[]");
+        for (String name : List.of("c","d","e")) method(before,"Lj1x;",name,"[]");
+        for (String name : List.of("h","f")) method(before,"Lmt30;",name,"[]");
     }
 
     static void checkLegacyApi(Map<String,ClassDef> before, boolean modern, String pin) {
@@ -181,12 +215,12 @@ class CheckRegressionDex {
         method(before,"Lcom/pinterest/repository/pin/PinService;","reconcilePinBoards","[Ljava/lang/String;, Ljava/lang/String;, Ljava/lang/String;, Ljava/lang/Boolean;, Ljava/lang/String;, "+continuation+"]");
     }
 
-    static int unchangedAccountMethods(Map<String,ClassDef> before, Map<String,ClassDef> after, boolean flat) {
+    static int unchangedAccountMethods(Map<String,ClassDef> before, Map<String,ClassDef> after, boolean flat, boolean newest) {
         // The flattened release has no package grouping. Use the policy owner and the account reader.
         var owners=new HashSet<String>();
         for(var type:before.values())for(var m:type.getMethods())if(m.getReturnType().equals("Z") && m.getParameterTypes().isEmpty() && code(m).stream().anyMatch(i->i instanceof ReferenceInstruction r && r.getReference() instanceof StringReference text && text.getString().equals("android_identity_account_switch_suspend")))owners.add(flat ? type.getType() : type.getType().substring(0,type.getType().lastIndexOf('/')+1));
         check(owners.size()==1,"unique native account switch policy anchor");int accountMethods=0;
-        if (flat) owners.add("Lpk;");
+        if (flat) owners.add(newest ? "Lqk;" : "Lpk;");
         for(var type:before.values())if(flat ? owners.contains(type.getType()) : owners.stream().anyMatch(type.getType()::startsWith))for(var m:type.getMethods()) {
             same(m,method(after,type.getType(),m.getName(),m.getParameterTypes().toString()));accountMethods++;
         }

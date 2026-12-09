@@ -151,5 +151,8 @@
   "muted_pin_words_placeholder": "Példa: spoiler",
   "button_back": "Vissza",
   "button_clear": "Ürítés",
-  "microg_signin_missing": "A Google-lal való bejelentkezéshez telepítsd a microG-RE-t, és add hozzá a fiókodat."
+  "microg_signin_missing": "A Google-lal való bejelentkezéshez telepítsd a microG-RE-t, és add hozzá a fiókodat.",
+  "account_remove_title": "Fiók eltávolítása",
+  "account_remove_message": "Eltávolítod ezt a mentett bejelentkezést az eszközről? A Pinterest-fiókod nem törlődik. Az itteni használathoz újra be kell jelentkezned.",
+  "account_remove_failed": "Nem sikerült eltávolítani ezt a mentett fiókot."
 }

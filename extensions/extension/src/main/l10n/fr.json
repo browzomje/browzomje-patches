@@ -151,5 +151,8 @@
   "muted_pin_words_placeholder": "Exemple : spoiler",
   "button_back": "Retour",
   "button_clear": "Vider",
-  "microg_signin_missing": "Pour vous connecter avec Google, installez microG-RE et ajoutez votre compte."
+  "microg_signin_missing": "Pour vous connecter avec Google, installez microG-RE et ajoutez votre compte.",
+  "account_remove_title": "Retirer le compte",
+  "account_remove_message": "Retirer cette connexion enregistrée de cet appareil ? Votre compte Pinterest ne sera pas supprimé. Vous devrez vous reconnecter pour l’utiliser ici.",
+  "account_remove_failed": "Impossible de retirer ce compte enregistré."
 }

@@ -35,7 +35,7 @@ class CheckSettingsEntryDex extends CheckRegressionDex {
         var original = read(args[0]);
         var patched = read(args[1]);
         String version = args[2];
-        boolean usesCallback = version.equals("14.46.0");
+        boolean usesCallback = Set.of("14.46.0", "14.47.0").contains(version);
         String selectionSignature = SELECTION+"("+"Ljava/lang/Object;".repeat(usesCallback ? 3 : 2)+")V";
         var calls = nativeCalls(patched, Set.of(ROW_CLASS, APPEND, CLEANUP, ICONS, selectionSignature));
         var externalRow = externalRow(original);
@@ -44,7 +44,85 @@ class CheckSettingsEntryDex extends CheckRegressionDex {
         checkSettingsList(original, calls, externalRow.getType(), rowInterface, version);
         checkIconBinding(original, calls.get(ICONS), rowInterface);
         checkRadialSelection(original, calls.get(selectionSignature), usesCallback);
+        if (usesCallback) checkAccountActions(original, patched);
         System.out.println("PASS "+version+": settings row class, list and icon hooks, native instructions, and radial selection registers");
+    }
+
+    private static void checkAccountActions(Map<String, ClassDef> original, Map<String, ClassDef> patched) {
+        String target = EXT+"AccountSwitcherActions;->bind(Ljava/lang/Object;Ljava/lang/Object;Z)V";
+        CallSite site = nativeCalls(patched, Set.of(target)).get(target);
+        Method source = originalMethod(original, site.method());
+        check(source.getDefiningClass().equals("Lcom/pinterest/feature/account/view/AccountSwitcherRowView;")
+                && source.getParameterTypes().size() == 2 && source.getParameterTypes().get(1).equals("Z"),
+                "account action hook belongs to the native model/current-account binder");
+        String model = source.getParameterTypes().get(0).toString();
+        check(original.get(model).getFields().iterator().hasNext(), "native account model exists");
+        boolean hasId = false;
+        for (var field : original.get(model).getFields()) if (field.getName().equals("a") && field.getType().equals("Ljava/lang/String;")) hasId = true;
+        check(hasId, "saved-login identity is the native string ID field");
+        check(site.index() == 0, "capture original current-account boolean before register reuse");
+        checkRange(site, source.getImplementation().getRegisterCount() - 3, 3);
+        compareNative(source, site.method(), Set.of(0), false);
+        check(code(source).stream().anyMatch(i -> ref(i).equals("Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V")),
+                "native row switch callback remains in the binder");
+        String modalTarget = EXT+"AccountSwitcherActions;->bindInactive(Ljava/lang/Object;Ljava/lang/Object;)V";
+        CallSite modal = nativeCalls(patched, Set.of(modalTarget)).get(modalTarget);
+        Method modalSource = originalMethod(original, modal.method());
+        var modalBefore = code(modalSource);
+        var modalAfter = code(modal.method());
+        var bind = (FiveRegisterInstruction) modalAfter.get(modal.index());
+        var nativeSetter = (FiveRegisterInstruction) modalAfter.get(modal.index() - 1);
+        var nativeCtor = (RegisterRangeInstruction) modalAfter.get(modal.index() - 2);
+        check(bind.getRegisterCount() == 2 && bind.getRegisterC() == nativeSetter.getRegisterC()
+                && bind.getRegisterD() == nativeCtor.getStartRegister() + 3,
+                "long-press modal receives exact native row and saved-account model");
+        check(ref(modalAfter.get(modal.index()-1)).startsWith("Lcom/pinterest/ui/components/users/UserRep;->")
+                && ref(modalAfter.get(modal.index()-1)).endsWith("(Lkotlin/jvm/functions/Function0;)V"),
+                "modal decoration follows the native inactive-account switch callback");
+        check(modalAfter.get(modal.index()+1).getOpcode() == Opcode.GOTO, "current-account branch bypasses decoration");
+        String footerSchedule = EXT+"AccountSwitcherFooter;->schedule(Ljava/lang/Object;Ljava/lang/Object;)V";
+        CallSite footer = nativeCalls(patched, Set.of(footerSchedule)).get(footerSchedule);
+        check(footer.method().equals(modal.method()) && footer.index() == 3, "account-list row captures original fragment and view at entry");
+        checkRange(footer, modalSource.getImplementation().getRegisterCount() - 3, 2);
+        check(ref(modalAfter.get(2)).equals(EXT+"AccountSwitcherFooter;->configure(Ljava/lang/String;Ljava/lang/Class;)V"), "native Add Account navigation configured before scheduling");
+        compareNative(modalSource, modal.method(), Set.of(0, 1, 2, 3, modal.index()), false);
+        String getter = ((com.android.tools.smali.dexlib2.iface.reference.StringReference)((ReferenceInstruction)modalAfter.get(0)).getReference()).getString();
+        String transition = ((com.android.tools.smali.dexlib2.iface.reference.TypeReference)((ReferenceInstruction)modalAfter.get(1)).getReference()).getType();
+        check(getter.equals(modal.method().getDefiningClass().equals("Leb;") ? "U8" : "Q8"), "correct version-specific inherited router getter");
+        check(original.get(transition) != null, "native transition class exists");
+        boolean transitionField = false;
+        for (var field : original.get(transition).getFields()) if (field.getName().equals("DEFAULT_TRANSITION_WITHOUT_ALPHA_ANIMATION")) transitionField = true;
+        check(transitionField, "native transition enum constant exists");
+        method(original, transition, "getValue", "[]");
+        method(original, "Lcom/pinterest/navigation/Navigation;", "J", "[Lcom/pinterest/framework/screens/ScreenLocation;, Ljava/lang/String;, I]");
+        var location = original.get("Lcom/pinterest/settingsAccount/framework/screens/SettingsAccountFeatureLocation;");
+        boolean addLocation = false;
+        for (var field : location.getFields()) if (field.getName().equals("SETTINGS_ADD_ACCOUNT")) addLocation = true;
+        check(addLocation, "native Add Account location exists");
+        String nativeModal = "Lcom/pinterest/gestalt/modalAlert/GestaltModalAlert;";
+        String nativeState = "Lcom/pinterest/gestalt/modalAlert/b;";
+        method(original, nativeModal, "<init>", "[Landroid/content/Context;, Landroid/util/AttributeSet;]");
+        field(original, nativeModal, "a", "Lkotlin/jvm/functions/Function1;");
+        field(original, nativeModal, "b", "Lkotlin/jvm/functions/Function1;");
+        String plain = null;
+        for (var f : original.get(nativeModal).getFields()) if (f.getName().equals("p")) plain = f.getType();
+        check(plain != null, "native plain text wrapper from modal defaults");
+        method(original, plain, "<init>", "[Ljava/lang/String;]");
+        int readers=0, renderers=0, constructors=0;
+        for (var m : original.get(nativeModal).getMethods()) {
+            if (m.getParameterTypes().isEmpty() && m.getReturnType().equals(nativeState)) readers++;
+            if (m.getParameterTypes().toString().equals("["+nativeState+"]") && m.getReturnType().equals("V")) renderers++;
+        }
+        for (var m : original.get(nativeState).getMethods()) if (m.getName().equals("<init>") && m.getParameterTypes().size()==11) constructors++;
+        check(readers==1 && renderers==1 && constructors==1, "unambiguous native Gestalt state/renderer contracts");
+        for (String name : List.of("f","g","i")) field(original,nativeState,name,null);
+        boolean exactModel = modalBefore.stream().anyMatch(i -> ref(i).equals(model) && i.getOpcode() == Opcode.CHECK_CAST
+                && i instanceof OneRegisterInstruction register && register.getRegisterA() == bind.getRegisterD());
+        check(exactModel, "modal saved-account register matches the native model cast");
+        var bridge = code(method(patched, EXT+"PinterestUtils;", "bindContextMenuDownloadSelection",
+                "[Ljava/lang/Object;, Ljava/lang/Object;, Ljava/lang/Object;]"));
+        check(bridge.stream().anyMatch(i -> ref(i).equals(EXT+"ContextMenuDownload;->bindSelection(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)V")),
+                "radial bridge retains both event and optional callback");
     }
 
     private static ClassDef externalRow(Map<String, ClassDef> original) {

@@ -27,3 +27,15 @@ Add `--firebase-registration` and `--microg` only when those options were select
 Verify close-up Save/removal, the split button, a long press opening the native board picker, and the radial Save action on reversible public fixtures. Confirm the fixture's membership is restored. Check image downloads from the native overflow and long-press surfaces, including a path without a cached close-up Pin. Both image paths should create new files in `Download/Pinterest/Pins`; existing files are not moved. Board subfolders remain separate.
 
 For account switching, check both profile long press and Settings, verify the selected account in the picker after each operation, and restore the original account. A toast or a refreshed Home feed alone is not evidence of a successful switch. Repeat on the reported Android release and account experiment when available. Preserved DEX and a passing test on another Android release do not establish that an account-dependent report is fixed.
+
+
+## Local test version numbering
+
+After fetching main, run `python3 tools/next_test_version.py --artifacts <apk-directory>`
+to choose the next local test version from `origin/main:gradle.properties`.
+The script advances the patch version and increments the largest existing test
+revision across app versions and variants. A new stable release resets the test
+counter under the next patch version. It reads release metadata and artifact
+names only; it does not modify tracked release files or publish anything.
+Pass its output as `MORPHE_BUILD_VERSION` to the local build wrapper. Use the same
+explicit version when checking the candidate against a previous app version.

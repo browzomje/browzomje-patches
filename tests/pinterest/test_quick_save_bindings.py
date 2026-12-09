@@ -159,7 +159,7 @@ public class FlatFixture {
   final boolean saved;
   Data(boolean s){saved=s;}
   public boolean d(){return saved;}
-  public List<?> c(){return List.of();}
+  public List<?> c(){return service.boards?List.of("synthetic-board"):List.of();}
   public List<?> e(){return List.of();}
   public String h(){return "success";}
   public Boolean f(){return saved;}
@@ -170,7 +170,7 @@ public class FlatFixture {
   public Object c(){return data;}
  }
  public static class Service implements com.pinterest.repository.pin.PinService {
-  boolean profile,delayed,failed,desired;
+  boolean profile,boards,delayed,failed,desired;
   String lastPin;
   Continuation pending;
   Object response(){return new iit(new Envelope(profile));}
@@ -220,6 +220,14 @@ public class FlatFixture {
   check(service.profile&&binder.b.selected,"profile save confirmed");
   binder.b.hold.onLongClick(binder.b);
   check(pickers==1,"activity component opens the native picker");
+  ihw boarded=new ihw("303");service.profile=false;service.boards=true;
+  Binder boardBinder=new Binder();QuickSave.bindButton(boardBinder,0,boarded);
+  boardBinder.b.click.onClick(boardBinder.b);
+  check(service.profile&&service.boards&&pickers==1,"board-only Pin saves directly to profile without opening picker");
+  boardBinder.b.click.onClick(boardBinder.b);
+  check(!service.profile&&service.boards,"profile removal retains existing board membership");
+  service.profile=true;service.boards=false;
+
   binder.b.visibility=8;
   QuickSave.bindButton(binder,0,pin);
   check(binder.f.text.click!=null,"split text button bound through its updated accessor");
@@ -266,3 +274,14 @@ def run(sources, cases):
 
 run(SOURCES, [('fixture.Test', 'false'), ('fixture.Test', 'true')])
 run(FLAT_SOURCES, [('FlatFixture',)])
+
+# Exercise the new release through the same production-code failure/account scenarios.
+import re
+renames = {"ihw": "rxw", "gcx": "esu", "zo6": "cqc", "sq00": "q910",
+           "iit": "zwt", "t2c": "n7c", "B1": "E1", "v4": "s4"}
+def renamed47(value):
+    value = re.sub(r"\b(?:" + "|".join(renames) + r")\b", lambda m: renames[m[0]], value)
+    return value.replace("Application m()", "Application q()").replace("14.46", "14.47").replace("void f(rxw", "void e(rxw")
+latest={renamed47(name): renamed47(content) for name, content in FLAT_SOURCES.items()}
+latest['FlatFixture.java']=latest['FlatFixture.java'].replace('public final q910 s4=()->service;', 'public final q910 s4=()->service;public final q910 v4=()->{throw new AssertionError("old provider is unrelated on 14.47");};')
+run(latest, [('FlatFixture',)])

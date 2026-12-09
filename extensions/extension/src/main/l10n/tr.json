@@ -151,5 +151,8 @@
   "muted_pin_words_placeholder": "Örnek: spoiler",
   "button_back": "Geri",
   "button_clear": "Geçmişi temizle",
-  "microg_signin_missing": "Google ile oturum açmak için microG-RE yükleyin ve hesabınızı ekleyin."
+  "microg_signin_missing": "Google ile oturum açmak için microG-RE yükleyin ve hesabınızı ekleyin.",
+  "account_remove_title": "Hesabı kaldır",
+  "account_remove_message": "Bu cihazdan kayıtlı giriş kaldırılsın mı? Pinterest hesabınız silinmez. Burada kullanmak için tekrar giriş yapmanız gerekir.",
+  "account_remove_failed": "Bu kayıtlı hesap kaldırılamadı."
 }

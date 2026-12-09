@@ -151,5 +151,8 @@
   "muted_pin_words_placeholder": "Example: spoiler",
   "button_back": "Back",
   "button_clear": "Clear history",
-  "microg_signin_missing": "To sign in with Google, install microG-RE and add your account."
+  "microg_signin_missing": "To sign in with Google, install microG-RE and add your account.",
+  "account_remove_title": "Remove account",
+  "account_remove_message": "Remove this saved login from this device? Your Pinterest account will not be deleted. You will need to sign in again to use it here.",
+  "account_remove_failed": "Could not remove this saved account."
 }

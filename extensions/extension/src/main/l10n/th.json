@@ -151,5 +151,8 @@
   "muted_pin_words_placeholder": "ตัวอย่าง: สปอยล์",
   "button_back": "ย้อนกลับ",
   "button_clear": "ล้างประวัติ",
-  "microg_signin_missing": "หากต้องการลงชื่อเข้าใช้ด้วย Google ให้ติดตั้ง microG-RE แล้วเพิ่มบัญชีของคุณ"
+  "microg_signin_missing": "หากต้องการลงชื่อเข้าใช้ด้วย Google ให้ติดตั้ง microG-RE แล้วเพิ่มบัญชีของคุณ",
+  "account_remove_title": "นำบัญชีออก",
+  "account_remove_message": "นำข้อมูลเข้าสู่ระบบที่บันทึกไว้ออกจากอุปกรณ์นี้หรือไม่ บัญชี Pinterest ของคุณจะไม่ถูกลบ คุณจะต้องเข้าสู่ระบบอีกครั้งเพื่อใช้งานที่นี่",
+  "account_remove_failed": "ไม่สามารถนำบัญชีที่บันทึกไว้นี้ออกได้"
 }

@@ -151,5 +151,8 @@
   "muted_pin_words_placeholder": "예: 스포일러",
   "button_back": "뒤로",
   "button_clear": "기록 비우기",
-  "microg_signin_missing": "Google로 로그인하려면 microG-RE를 설치하고 계정을 추가하세요."
+  "microg_signin_missing": "Google로 로그인하려면 microG-RE를 설치하고 계정을 추가하세요.",
+  "account_remove_title": "계정 제거",
+  "account_remove_message": "이 기기에서 저장된 로그인을 제거할까요? Pinterest 계정 자체는 삭제되지 않습니다. 여기서 사용하려면 다시 로그인해야 합니다.",
+  "account_remove_failed": "이 저장된 계정을 제거할 수 없습니다."
 }

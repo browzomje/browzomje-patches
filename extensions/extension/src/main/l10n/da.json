@@ -151,5 +151,8 @@
   "muted_pin_words_placeholder": "Eksempel: spoiler",
   "button_back": "Tilbage",
   "button_clear": "Tøm",
-  "microg_signin_missing": "Installer microG-RE, og tilføj din konto for at logge ind med Google."
+  "microg_signin_missing": "Installer microG-RE, og tilføj din konto for at logge ind med Google.",
+  "account_remove_title": "Fjern konto",
+  "account_remove_message": "Fjern dette gemte login fra denne enhed? Din Pinterest-konto bliver ikke slettet. Du skal logge ind igen for at bruge den her.",
+  "account_remove_failed": "Denne gemte konto kunne ikke fjernes."
 }

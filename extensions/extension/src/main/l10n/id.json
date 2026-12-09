@@ -151,5 +151,8 @@
   "muted_pin_words_placeholder": "Contoh: spoiler",
   "button_back": "Kembali",
   "button_clear": "Kosongkan",
-  "microg_signin_missing": "Untuk masuk dengan Google, instal microG-RE dan tambahkan akun Anda."
+  "microg_signin_missing": "Untuk masuk dengan Google, instal microG-RE dan tambahkan akun Anda.",
+  "account_remove_title": "Hapus akun tersimpan",
+  "account_remove_message": "Hapus login tersimpan ini dari perangkat? Akun Pinterest Anda tidak akan dihapus. Anda perlu login lagi untuk menggunakannya di sini.",
+  "account_remove_failed": "Tidak dapat menghapus akun tersimpan ini."
 }

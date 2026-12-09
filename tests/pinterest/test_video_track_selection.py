@@ -54,7 +54,7 @@ public class VideoTrackSelectionTest {
         check(PinVideoTracks.selectedMp4(tracks, "321", 0) == null, "do not choose another page");
         check("another-page".equals(PinVideoTracks.selectedMp4(tracks, "321", 1)), "match known page");
         check(PinVideoTracks.selectedMp4(tracks, null, 0) == null, "missing selection");
-        for (String pageModel : List.of("com.pinterest.api.model.kl0", "b2b0")) {
+        for (String pageModel : List.of("com.pinterest.api.model.kl0", "b2b0", "rrb0")) {
             var constructor = Class.forName(pageModel).getConstructor(boolean.class);
             Object image = constructor.newInstance(false);
             Object clip = constructor.newInstance(true);
@@ -68,7 +68,7 @@ public class VideoTrackSelectionTest {
                 "unknown model cannot identify a unique page: " + pageModel);
         }
 
-        for (String menuModel : List.of("g61.w", "mwx")) {
+        for (String menuModel : List.of("g61.w", "mwx", "fdy")) {
             var menuType = Class.forName(menuModel);
             var actionsType = menuType.getField("g").getType();
             var createActions = actionsType.getConstructor(boolean.class, boolean.class);
@@ -162,7 +162,7 @@ with tempfile.TemporaryDirectory() as directory:
     root = Path(directory)
     sources = [EXTENSION / name for name in ("PinVideoTracks.java", "AdDetector.java")]
     fixtures = {"VideoTrackSelectionTest.java": TEST, "MorpheLog.java": LOG_STUB}
-    for package, page, predicate in (("com.pinterest.api.model", "kl0", "vl0"), ("", "b2b0", "t2b0")):
+    for package, page, predicate in (("com.pinterest.api.model", "kl0", "vl0"), ("", "b2b0", "t2b0"), ("", "rrb0", "hsb0")):
         prefix = f"package {package};\n" if package else ""
         fixtures[f"{page}.java"] = prefix + PAGE % (page, page)
         fixtures[f"{predicate}.java"] = prefix + PREDICATE % (predicate, page)
@@ -170,6 +170,8 @@ with tempfile.TemporaryDirectory() as directory:
     fixtures["k.java"] = "package o61;\n" + ACTIONS % ("k", "k")
     fixtures["mwx.java"] = MENU % ("mwx", "qsk", "mwx", "qsk")
     fixtures["qsk.java"] = ACTIONS % ("qsk", "qsk")
+    fixtures["fdy.java"] = MENU % ("fdy", "c6l", "fdy", "c6l")
+    fixtures["c6l.java"] = ACTIONS % ("c6l", "c6l")
     for name, contents in fixtures.items():
         source = root / name
         source.write_text(contents)

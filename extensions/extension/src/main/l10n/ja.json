@@ -151,5 +151,8 @@
   "muted_pin_words_placeholder": "例：ネタバレ",
   "button_back": "戻る",
   "button_clear": "履歴を消去",
-  "microg_signin_missing": "Google でログインするには、microG-RE をインストールしてアカウントを追加してください。"
+  "microg_signin_missing": "Google でログインするには、microG-RE をインストールしてアカウントを追加してください。",
+  "account_remove_title": "アカウントを削除",
+  "account_remove_message": "このデバイスから保存済みのログインを削除しますか？Pinterest アカウント自体は削除されません。ここで使用するには再度ログインする必要があります。",
+  "account_remove_failed": "この保存済みアカウントを削除できませんでした。"
 }

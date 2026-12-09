@@ -151,5 +151,8 @@
   "muted_pin_words_placeholder": "Primjer: spojler",
   "button_back": "Natrag",
   "button_clear": "Isprazni",
-  "microg_signin_missing": "Za prijavu putem Googlea instalirajte microG-RE i dodajte svoj račun."
+  "microg_signin_missing": "Za prijavu putem Googlea instalirajte microG-RE i dodajte svoj račun.",
+  "account_remove_title": "Ukloni račun",
+  "account_remove_message": "Ukloniti ovu spremljenu prijavu s ovog uređaja? Vaš Pinterest račun neće biti izbrisan. Morat ćete se ponovno prijaviti da biste ga ovdje koristili.",
+  "account_remove_failed": "Nije moguće ukloniti ovaj spremljeni račun."
 }

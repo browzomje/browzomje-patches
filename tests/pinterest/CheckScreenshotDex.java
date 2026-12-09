@@ -35,6 +35,8 @@ class CheckScreenshotDex {
                     "Lid1/c;->i(Lbc3/i0;Lwz2/g;Lvc0/z;)V", "Lht2/m;->a(Lht2/i;" + ACTIVITY + ")V");
             case "14.45.0" -> List.of("Lfu/m;->Y9(Lfu/m;Lcom/pinterest/api/model/uu;)V",
                     "Lag1/k;->h(Ljj3/h0;Lv63/h;Lgd0/a0;)V", "Lyz2/l;->a(Lyz2/h;" + ACTIVITY + ")V");
+            case "14.47.0" -> List.of("Ljqy;->ja(Lrxw;)V", "Lltu;->e(Ll7c;Lbj90;Lbhg;)V",
+                    "Lpd60;->a(Lld60;" + ACTIVITY + ")V");
             case "14.46.0" -> List.of("Lo9y;->fa(Lihw;)V", "Lzeu;->e(Lr2c;Lhx80;Lw9g;)V",
                     "Ljt50;->a(Lft50;" + ACTIVITY + ")V");
             default -> throw new IllegalArgumentException("Unsupported Pinterest version " + args[2]);

@@ -151,5 +151,8 @@
   "muted_pin_words_placeholder": "مثال: حرق الأحداث",
   "button_back": "رجوع",
   "button_clear": "إفراغ السجل",
-  "microg_signin_missing": "لتسجيل الدخول باستخدام Google، ثبّت microG-RE وأضف حسابك."
+  "microg_signin_missing": "لتسجيل الدخول باستخدام Google، ثبّت microG-RE وأضف حسابك.",
+  "account_remove_title": "إزالة الحساب",
+  "account_remove_message": "هل تريد إزالة تسجيل الدخول المحفوظ من هذا الجهاز؟ لن يُحذف حسابك على Pinterest. ستحتاج إلى تسجيل الدخول مجددًا لاستخدامه هنا.",
+  "account_remove_failed": "تعذرت إزالة هذا الحساب المحفوظ."
 }

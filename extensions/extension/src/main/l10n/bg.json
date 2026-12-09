@@ -151,5 +151,8 @@
   "muted_pin_words_placeholder": "Пример: спойлер",
   "button_back": "Назад",
   "button_clear": "Изпразване",
-  "microg_signin_missing": "За вход с Google инсталирайте microG-RE и добавете акаунта си."
+  "microg_signin_missing": "За вход с Google инсталирайте microG-RE и добавете акаунта си.",
+  "account_remove_title": "Премахване на акаунт",
+  "account_remove_message": "Да се премахне ли запазеното влизане от това устройство? Акаунтът ви в Pinterest няма да бъде изтрит. Ще трябва да влезете отново, за да го използвате тук.",
+  "account_remove_failed": "Запазеният акаунт не можа да бъде премахнат."
 }

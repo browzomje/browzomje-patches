@@ -151,5 +151,8 @@
   "muted_pin_words_placeholder": "Приклад: спойлер",
   "button_back": "Назад",
   "button_clear": "Очистити",
-  "microg_signin_missing": "Щоб увійти через Google, установіть microG-RE та додайте свій обліковий запис."
+  "microg_signin_missing": "Щоб увійти через Google, установіть microG-RE та додайте свій обліковий запис.",
+  "account_remove_title": "Прибрати обліковий запис",
+  "account_remove_message": "Прибрати збережений вхід із цього пристрою? Ваш обліковий запис Pinterest не буде видалено. Для використання тут потрібно буде ввійти знову.",
+  "account_remove_failed": "Не вдалося прибрати цей збережений обліковий запис."
 }
