@@ -22,6 +22,10 @@ public final class AccountSwitcherActions {
     private static final String STORE = "PREF_MY_USER_USER_ACCOUNTS_4";
     private AccountSwitcherActions() {}
 
+    /** Observer of every saved-account row Pinterest binds; used by the account lock to switch. */
+    interface RowListener { void onRow(View row, String id, boolean current); }
+    static volatile RowListener rowListener;
+
     public static void bindInactive(Object row, Object model) {
         bind(row, model, false);
     }
@@ -33,6 +37,8 @@ public final class AccountSwitcherActions {
             Object value = model.getClass().getField("a").get(model);
             if (!(value instanceof String) || !((String) value).matches("[0-9]+")) return;
             String id = (String) value;
+            RowListener listener = rowListener;
+            if (listener != null) listener.onRow(row, id, current);
             row.post(() -> decorate(row, id, current));
         } catch (ReflectiveOperationException | RuntimeException unavailable) {
             // An unrecognized row keeps its native behavior and layout.
