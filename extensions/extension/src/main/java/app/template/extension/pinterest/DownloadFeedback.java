@@ -93,8 +93,7 @@ public final class DownloadFeedback {
     private static void showSuccess(Context context, String directory) {
         dismissLastSuccess();
         Resources resources = context.getResources();
-        int id = resources.getIdentifier("pin_image_download_success", "string", "com.pinterest");
-        String title = resources.getString(id);
+        String title = successTitle(context);
         String plain = directory == null ? title : title + "\n" + directory;
         String rich = directory == null ? TextUtils.htmlEncode(title) : html(title, directory);
         lastSuccess = PinterestReflection.showCancelableToast(context, rich, 5000, true);
@@ -104,6 +103,21 @@ public final class DownloadFeedback {
             toast.show();
             lastSuccess = toast::cancel;
         }
+    }
+
+    private static String successTitle(Context context) {
+        Resources resources = context.getResources();
+        // Clone patches can rename the resource table as well as the application package.
+        for (String packageName : new String[] { "com.pinterest", context.getPackageName() }) {
+            int id = resources.getIdentifier("pin_image_download_success", "string", packageName);
+            if (id == 0) continue;
+            try {
+                return resources.getString(id);
+            } catch (Resources.NotFoundException unavailable) {
+                // A missing success label must never turn a completed download into a crash.
+            }
+        }
+        return MorpheStrings.get(MorpheStrings.IMAGE_DOWNLOAD_SAVED);
     }
 
     private static void scoped(Completion completion, Runnable callback) {
@@ -121,7 +135,7 @@ public final class DownloadFeedback {
         String text = resources.getString(id);
         Completion completion = CURRENT.get();
         if (completion != null
-                && id == resources.getIdentifier("pin_image_download_success", "string", "com.pinterest")) {
+                && "pin_image_download_success".equals(resources.getResourceEntryName(id))) {
             completion.requested = true;
             return ""; // Keep native callbacks and cleanup, present one owned confirmation afterwards.
         }

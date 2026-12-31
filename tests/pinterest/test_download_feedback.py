@@ -7,12 +7,15 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'extensions/extension/src/main/java/app/template/extension/pinterest/DownloadFeedback.java'
 STUBS = {
- 'app/browzomje/extension/pinterest/MorpheStrings.java': 'package app.browzomje.extension.pinterest;class MorpheStrings {static String get(String k){return "Downloading image…";}}',
+ 'app/browzomje/extension/pinterest/MorpheStrings.java': 'package app.browzomje.extension.pinterest;class MorpheStrings {static final String IMAGE_DOWNLOAD_SAVED="image_download_saved";static String get(String k){return k.equals(IMAGE_DOWNLOAD_SAVED)?"Image saved":"Downloading image…";}}',
  'app/browzomje/extension/pinterest/MorpheSettingsStore.java': 'package app.browzomje.extension.pinterest;class MorpheSettingsStore {static boolean enabled=true;static String KEY_DOWNLOAD_MASTER="downloads";static boolean effective(String k){return enabled;}static String downloadFolder(){return "";}static String normalizeDownloadFolder(String value){return value;}}',
  'android/content/res/Resources.java': '''package android.content.res;
  public class Resources {
-  public int getIdentifier(String name,String type,String pkg){return name.equals("pin_image_download_success")?7:0;}
-  public String getString(int id){return id==7?"Image downloaded!":"Other message";}
+  public static class NotFoundException extends RuntimeException {}
+  public String resourcePackage="com.pinterest"; public boolean missing,stale;
+  public int getIdentifier(String name,String type,String pkg){return !missing&&pkg.equals(resourcePackage)&&name.equals("pin_image_download_success")?7:0;}
+  public String getString(int id){if(id==0||(id==7&&stale))throw new NotFoundException();return id==7?"Image downloaded!":"Other message";}
+  public String getResourceEntryName(int id){if(id==0)throw new NotFoundException();return id==7?"pin_image_download_success":"other";}
  }''',
  'android/os/Handler.java': 'package android.os;public class Handler {public Handler(Looper l){}public boolean post(Runnable r){r.run();return true;}public boolean postDelayed(Runnable r,long delay){r.run();return true;}}',
  'android/os/Looper.java': 'package android.os;public class Looper {public static Looper getMainLooper(){return new Looper();}}',
@@ -27,7 +30,9 @@ STUBS = {
  'android/content/Context.java': '''package android.content;
  public class Context {
   public final ContentResolver resolver=new ContentResolver();
-  public Context getApplicationContext(){return this;}public android.content.res.Resources getResources(){return new android.content.res.Resources();}
+  public String packageName="com.pinterest";public String getPackageName(){return packageName;}
+  public final android.content.res.Resources resources=new android.content.res.Resources();
+  public Context getApplicationContext(){return this;}public android.content.res.Resources getResources(){return resources;}
   public ContentResolver getContentResolver(){return resolver;}
  }''',
  'android/content/ContentResolver.java': '''package android.content;
@@ -121,7 +126,18 @@ public class FeedbackTest {
   check(PinterestReflection.messages.size()==before,"unrelated exports do not gain a toast");
   check(DownloadFeedback.nativeCallback(context,null)==null,"null callback preserved");
   Object unknown=new Object();check(DownloadFeedback.nativeCallback(context,unknown)==unknown,"unknown callback preserved");
-  System.out.println("PASS required repeated confirmations, one terminal message, callback exceptions, native URI paths and scope isolation");
+  context.packageName="com.pinterest.morphe";
+  context.resources.resourcePackage=context.packageName;
+  DownloadFeedback.completed(context,"clone","Pinterest/Pins",()->check(message().isEmpty(),"cloned native duplicate suppressed"));
+  check(last().equals("Image downloaded!<br>Download/Pinterest/Pins"),"cloned resource namespace resolved");
+  context.resources.missing=true;
+  DownloadFeedback.completed(context,"missing","Pinterest/Pins",null);
+  check(last().equals("Image saved<br>Download/Pinterest/Pins"),"missing label uses localized success fallback");
+  context.resources.missing=false;context.resources.stale=true;
+  DownloadFeedback.completed(context,"stale","Pinterest/Pins",null);
+  check(last().equals("Image saved<br>Download/Pinterest/Pins"),"unreadable label uses localized success fallback");
+  context.resources.stale=false;
+  System.out.println("PASS cloned/missing resources, required repeated confirmations, one terminal message, callback exceptions, native URI paths and scope isolation");
  }
 }''',
 }
