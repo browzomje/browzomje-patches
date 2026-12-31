@@ -109,7 +109,12 @@ public class SettingsTest {
   MorpheSettingsStore.set(MorpheSettingsStore.KEY_KEEP_HOME_FEED,true);
   check(HomeFeedRefresh.shouldKeepFeed(),"keep feed gate");
   MorpheSettingsStore.set(MorpheSettingsStore.KEY_HIDE_AI_PINS, false);
+  String glass=MorpheSettingsStore.KEY_LIQUID_GLASS;
+  check(!MorpheSettingsStore.defaultOf(glass),"glass is opt-in");
+  MorpheSettingsStore.set(glass,true);
+  check(MorpheSettingsStore.effective(glass),"glass enabled explicitly");
   MorpheSettingsStore.applyRecommended();
+  check(!MorpheSettingsStore.effective(glass),"preset leaves glass off");
   check(MorpheSettingsStore.effective(MorpheSettingsStore.KEY_HIDE_AI_PINS),"recommended preset hides AI labels");
   check(MorpheSettingsStore.effective(replace)&&!MorpheSettingsStore.isToggleEnabled(like),"preset dependency");
   check(!HomeFeedRefresh.shouldKeepFeed(),"recommended preset disables keep feed");

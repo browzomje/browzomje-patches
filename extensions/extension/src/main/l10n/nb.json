@@ -121,6 +121,8 @@
   "startup_profile": "Lagret",
   "startup_search": "Søk",
   "startup_tab_description": "Bare når du åpner fra app-ikonet. Skjult søk faller tilbake til Hjem.",
+  "liquid_glass_title": "Flytende glass",
+  "liquid_glass_description": "Gi knappene på den nederste navigasjonslinjen en gjennomskinnelig glasseffekt.",
   "startup_tab_title": "Oppstartsskjerm",
   "success": "Bakgrunnsbilde satt.",
   "system_share_sheet_description": "Bruker Androids delingsmeny for pins. Tavler, profiler og samtaler beholder Pinterest-menyen.",

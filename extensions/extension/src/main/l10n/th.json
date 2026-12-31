@@ -121,6 +121,8 @@
   "startup_profile": "รายการที่บันทึกไว้",
   "startup_search": "ค้นหา",
   "startup_tab_description": "มีผลเมื่อเปิดจากไอคอนแอปเท่านั้น หากซ่อนแท็บค้นหา ระบบจะเปิดหน้าแรกแทน",
+  "liquid_glass_title": "กระจกเหลว",
+  "liquid_glass_description": "เพิ่มเอฟเฟกต์กระจกโปร่งแสงให้ปุ่มบนแถบนำทางด้านล่าง",
   "startup_tab_title": "หน้าจอเริ่ม",
   "success": "ตั้งค่าวอลเปเปอร์แล้ว",
   "system_share_sheet_description": "ใช้เมนูแชร์ของ Android สำหรับพิน ส่วนบอร์ด โปรไฟล์ และการสนทนายังใช้เมนู Pinterest",

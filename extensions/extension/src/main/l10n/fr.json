@@ -121,6 +121,8 @@
   "startup_profile": "Enregistrés",
   "startup_search": "Recherche",
   "startup_tab_description": "Uniquement depuis l’icône. Si Recherche est masquée, ouvre l’accueil.",
+  "liquid_glass_title": "Verre liquide",
+  "liquid_glass_description": "Applique un effet de verre translucide aux boutons de la barre de navigation du bas.",
   "startup_tab_title": "Écran de démarrage",
   "success": "Fond d'écran défini.",
   "system_share_sheet_description": "Partage les épingles via le panneau d'Android, qui atteint toutes les applications installées. Tableaux, profils et conversations gardent celui de Pinterest.",

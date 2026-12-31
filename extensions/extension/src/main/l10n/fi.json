@@ -121,6 +121,8 @@
   "startup_profile": "Tallennetut",
   "startup_search": "Etsi",
   "startup_tab_description": "Vain avattaessa sovelluskuvakkeesta. Piilotettu haku palaa takaisin aloitusnäyttöön.",
+  "liquid_glass_title": "Nestemäinen lasi",
+  "liquid_glass_description": "Lisää alareunan navigointipainikkeisiin läpikuultavan lasitehosteen.",
   "startup_tab_title": "Käynnistysnäyttö",
   "success": "Taustakuva asetettu.",
   "system_share_sheet_description": "Käyttää Pin-lisäyksille Androidin jakovalikkoa. Taulut, profiilit ja keskustelut käyttävät edelleen Pinterestin valikkoa.",

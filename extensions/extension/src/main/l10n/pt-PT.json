@@ -121,6 +121,8 @@
   "startup_profile": "Guardados",
   "startup_search": "Pesquisa",
   "startup_tab_description": "Só ao abrir pelo ícone. Se a pesquisa estiver oculta, abre o início.",
+  "liquid_glass_title": "Vidro líquido",
+  "liquid_glass_description": "Aplica um efeito de vidro translúcido aos botões da barra de navegação inferior.",
   "startup_tab_title": "Ecrã inicial",
   "success": "Papel de parede definido.",
   "system_share_sheet_description": "Usa o menu de partilha do Android para Pins. Os quadros, perfis e conversas mantêm o menu do Pinterest.",

@@ -141,6 +141,10 @@ public final class MorpheSettingsActivity extends Activity {
         // 14.28 "Crea" e "Notifiche" non stanno nemmeno più nella barra ma in alto a destra.
         addSectionHeader(root, MorpheStrings.get(MorpheStrings.SECTION_NAVBAR), "ic_vr_home_gestalt");
         if (StartupTab.isAvailable()) addStartupTabRow(root);
+        if (android.os.Build.VERSION.SDK_INT >= 31 && LiquidGlassNav.isAvailable()) {
+            addToggleRow(root, MorpheStrings.get("liquid_glass_title"), MorpheStrings.get("liquid_glass_description"),
+                    MorpheSettingsStore.KEY_LIQUID_GLASS, MorpheSettingsStore.selected(MorpheSettingsStore.KEY_LIQUID_GLASS));
+        }
         if (HomeFeedRefresh.isAvailable()) addToggleRow(root, MorpheStrings.get(MorpheStrings.KEEP_HOME_FEED_TITLE),
                 MorpheStrings.get(MorpheStrings.KEEP_HOME_FEED_DESCRIPTION),
                 MorpheSettingsStore.KEY_KEEP_HOME_FEED,
@@ -1369,7 +1373,7 @@ public final class MorpheSettingsActivity extends Activity {
                 MorpheSettingsStore.set(prefKey, isChecked);
                 refreshPinDependencies();
                 if (adsGroupSummary != null) adsGroupSummary.setText(adGroupSummary());
-                showRestartNotice();
+                if (!MorpheSettingsStore.KEY_LIQUID_GLASS.equals(prefKey)) showRestartNotice();
             }
         });
         settingToggles.put(prefKey, toggle);

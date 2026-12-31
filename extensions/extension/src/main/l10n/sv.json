@@ -121,6 +121,8 @@
   "startup_profile": "Sparat",
   "startup_search": "Sök",
   "startup_tab_description": "Endast när du öppnar från appens ikon. Dold sökning faller tillbaka till Startsidan.",
+  "liquid_glass_title": "Flytande glas",
+  "liquid_glass_description": "Ge knapparna i det nedre navigeringsfältet en genomskinlig glaseffekt.",
   "startup_tab_title": "Startskärmen",
   "success": "Bakgrundsbild ändrad.",
   "system_share_sheet_description": "Använder Androids delningsmeny för pins. Anslagstavlor, profiler och konversationer behåller Pinterests meny.",

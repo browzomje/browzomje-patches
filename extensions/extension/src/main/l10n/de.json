@@ -121,6 +121,8 @@
   "startup_profile": "Gemerkt",
   "startup_search": "Suche",
   "startup_tab_description": "Nur beim Öffnen über das App-Symbol. Bei ausgeblendeter Suche wird Home geöffnet.",
+  "liquid_glass_title": "Flüssiges Glas",
+  "liquid_glass_description": "Verleiht den Schaltflächen der unteren Navigationsleiste einen durchscheinenden Glaseffekt.",
   "startup_tab_title": "Startbildschirm",
   "success": "Hintergrundbild festgelegt.",
   "system_share_sheet_description": "Teilt Pins über den Android-Dialog, der alle installierten Apps erreicht. Pinnwände, Profile und Unterhaltungen behalten den Dialog von Pinterest.",
