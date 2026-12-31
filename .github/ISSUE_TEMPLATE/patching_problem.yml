@@ -73,9 +73,11 @@ body:
 - type: textarea
   id: log
   attributes:
-    label: Patching or installation log
-    description: Attach the exported Manager log or CLI output. Remove tokens and personal information. If unavailable,
-      explain why.
+    label: Patching or installation log and screenshots
+    description: |-
+      Attach the exported Manager log or CLI output. Remove tokens and personal information. If unavailable, explain why.
+      Please resize large phone screenshots using an HTML `<img>` tag with `width="280"` (or `width="320"`) instead of raw `![image](url)`.
+      Example: `<img width="280" alt="Patch error screenshot" src="https://github.com/user-attachments/assets/example-id" />`
   validations:
     required: true
 - type: checkboxes
