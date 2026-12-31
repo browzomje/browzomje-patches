@@ -19,25 +19,37 @@ public class AccountLockStoreTest {
  }
  public static void main(String[] args) {
   Mem kv = new Mem();
-  check(!AccountLockStore.isEnabled(kv), "disabled by default");
+  check(!AccountLockStore.isEnabled(kv), "disabled automatically when no account has a PIN");
   check(AccountLockStore.setPassword(kv, "101", "482915".toCharArray()) == AccountLockStore.SetResult.OK, "set first");
+  check(AccountLockStore.isEnabled(kv), "enabled automatically once an account has a PIN");
   check(AccountLockStore.setPassword(kv, "202", "736104".toCharArray()) == AccountLockStore.SetResult.OK, "set second");
   check(AccountLockStore.configuredCount(kv) == 2, "two configured");
   check("101".equals(AccountLockStore.match(kv, "482915".toCharArray())), "first password opens first account");
   check("202".equals(AccountLockStore.match(kv, "736104".toCharArray())), "second password opens second account");
+  check(AccountLockStore.verifyAccount(kv, "101", "482915".toCharArray()), "verifyAccount accepts owning PIN");
+  check(!AccountLockStore.verifyAccount(kv, "101", "736104".toCharArray()), "verifyAccount rejects another account PIN");
+  check(!AccountLockStore.verifyAccount(kv, "101", "482916".toCharArray()), "verifyAccount rejects wrong PIN");
+  check(!AccountLockStore.verifyAccount(kv, "999", "482915".toCharArray()), "verifyAccount rejects missing account");
+  check(!AccountLockStore.verifyAccount(kv, "../x", "482915".toCharArray()), "verifyAccount rejects invalid id");
+  check(!AccountLockStore.verifyAccount(kv, "101", new char[0]), "verifyAccount rejects empty PIN");
   check(AccountLockStore.match(kv, "482916".toCharArray()) == null, "wrong password matches nothing");
   check(AccountLockStore.match(kv, new char[0]) == null, "empty password matches nothing");
-  check(AccountLockStore.setPassword(kv, "202", "482915".toCharArray()) == AccountLockStore.SetResult.DUPLICATE, "no shared password");
-  check("202".equals(AccountLockStore.match(kv, "736104".toCharArray())), "rejected duplicate leaves old password");
+  check(AccountLockStore.setPassword(kv, "202", "482915".toCharArray()) == AccountLockStore.SetResult.OK, "shared PIN allowed");
+  check(AccountLockStore.matchAll(kv, "482915".toCharArray()).equals(Arrays.asList("101", "202")), "matchAll returns every matching account");
+  check(AccountLockStore.setPassword(kv, "202", "736104".toCharArray()) == AccountLockStore.SetResult.OK, "restore second PIN");
   check(AccountLockStore.setPassword(kv, "101", "482915".toCharArray()) == AccountLockStore.SetResult.OK, "same account may re-set its own password");
   check(AccountLockStore.setPassword(kv, "101", "123".toCharArray()) == AccountLockStore.SetResult.TOO_SHORT, "short password rejected");
   check(AccountLockStore.setPassword(kv, "101", "12ab56".toCharArray()) == AccountLockStore.SetResult.NOT_NUMERIC, "letters rejected");
   check(AccountLockStore.setPassword(kv, "101", "1234567890123".toCharArray()) == AccountLockStore.SetResult.TOO_LONG, "13 digits rejected");
   check(AccountLockStore.setPassword(kv, "../x", "12345678".toCharArray()) == AccountLockStore.SetResult.INVALID_ID, "malformed id rejected");
   for (String value : kv.map.values()) check(!value.contains("482915") && !value.contains("736104"), "plaintext never stored");
-  AccountLockStore.setPassword(kv, "101", "482915".toCharArray());
-  AccountLockStore.setPassword(kv, "303", "482915".toCharArray()); // duplicate, rejected
-  check(!AccountLockStore.hasPassword(kv, "303"), "duplicate never stored");
+  check(AccountLockStore.timeoutMinutes(kv) == AccountLockStore.DEFAULT_TIMEOUT_MIN, "default timeout 5 min");
+  AccountLockStore.setTimeoutMinutes(kv, 0);
+  check(AccountLockStore.timeoutMinutes(kv) == 0 && AccountLockStore.timeoutMs(kv) == 0L, "immediate timeout");
+  AccountLockStore.setTimeoutMinutes(kv, 60);
+  check(AccountLockStore.timeoutMinutes(kv) == 60 && AccountLockStore.timeoutMs(kv) == 3_600_000L, "60 min timeout");
+  AccountLockStore.setTimeoutMinutes(kv, 999);
+  check(AccountLockStore.timeoutMinutes(kv) == AccountLockStore.DEFAULT_TIMEOUT_MIN, "invalid timeout falls back to default");
   String before = kv.map.get("acct_101");
   AccountLockStore.setPassword(kv, "101", "482915".toCharArray());
   check(!before.equals(kv.map.get("acct_101")), "fresh salt on every save");

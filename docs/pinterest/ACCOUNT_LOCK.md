@@ -17,24 +17,34 @@ contain letters and cannot be typed on the pad; set each account's PIN again.
 - Once per app process, a full-screen lock covers the main UI. It is shown from
   `MainActivity.onCreate` (stable class and method, the same anchor as the startup-tab
   patch), posted to the main looper so Pinterest finishes its own start-up first.
-- Each saved account can have one password, set in Morphe settings > Account lock. The typed
-  password selects the account: it unlocks the app and switches to that account.
-- Two accounts cannot share a password. A password must have at least four characters.
-- Nothing is locked until the switch is turned on and at least one password exists, so a
-  fresh install or an empty list cannot lock the owner out.
-- The lock returns after the app has been in the background for 5 minutes (`RELOCK_AFTER_MS` in
-  `AccountLock`). Background time is the time with no started activity, measured with the
-  elapsed-realtime clock, so phone sleep counts. Coming back sooner than that does not ask again.
-  Rotation and short app switches do not count. A killed process starts locked anyway.
+- Each saved account can have one PIN, set in Morphe settings > Security > Account lock. Multiple
+  accounts may share the same PIN; when a typed PIN matches more than one account, a chooser lets
+  the user pick which account to open.
+- A PIN must have 4 to 12 digits.
+- Lock activation is automatic: if no account has a PIN, Pinterest opens without locking; if at
+  least one account has a PIN, the lock is active.
+- The lock returns after a fresh `MainActivity` launch (including manual account switches inside
+  Pinterest) and after the app has been in the background for the configured timeout (`0`, `1`,
+  `5`, `15`, `60`, or `180` minutes; default `5`).
+- The **Account lock** row under **Security** uses a cogwheel icon to open the account sheet directly
+  so unlocked accounts can set their own PIN. The timeout picker uses a top-left back arrow.
+- Tapping a locked account opens **Change PIN** / **Disable PIN** directly when that account's
+  authenticated session is still open within the configured timeout; otherwise it verifies that
+  account's current PIN first. All PIN dialogs are marked `FLAG_SECURE`.
 - While the lock is on, every activity window of the app is marked `FLAG_SECURE` (applied on create, on
   start, and when the switch or the PIN list changes in settings): the app shows blank in the recents list
   and cannot be screenshotted or screen-recorded. Turning the lock off removes the flag again. Dialog
   windows that Pinterest opens itself are separate windows and are not covered.
 - Back minimizes the app instead of dismissing the lock. The lock window is `FLAG_SECURE`.
 - After five wrong attempts the lock waits 30 s, doubling per failure up to 15 min. The
-  counter is persisted, so restarting the app does not reset it.
-- Any failure while setting up the lock opens the app unlocked and logs under channel
-  `account-lock`.
+  counter is persisted, so restarting the app does not reset it. The same lockout applies when
+  verifying a PIN to disable the lock or to open actions for an existing account PIN.
+- The lock fails closed: any failure while setting up the lock UI keeps `unlocked = false` and
+  moves the task back / finishes the activity rather than opening the app unlocked.
+- The app is only unlocked after `AccountSwitchBridge` confirms the target account is already
+  active or its native switch row closed the picker (or triggered `MainActivity` recreation). If
+  switching fails or times out, the app remains locked with an error message.
+- Diagnostics logs under channel `account-lock` never include account IDs or usernames.
 
 ## Storage
 
@@ -85,9 +95,9 @@ pages and similar); only if that is missing does the structural search run. The 
 because a remembered "active account" can be stale after a manual switch; once the picker has shown
 other accounts and nothing new binds for 1 s, the wanted account is the active one and the picker is closed.
 
-If the profile tab cannot be found (for example when the profile button is hidden), the user is
-unlocked and told to switch manually. Each step is shown on the `account-lock` line of the Morphe
-settings Diagnostics screen.
+If the profile tab cannot be found (for example when the profile button is hidden), the app stays
+locked and shows an error on the lock screen. Each step is shown on the `account-lock` line of the
+Morphe settings Diagnostics screen without account IDs or usernames.
 
 ## Verification status
 
@@ -104,8 +114,9 @@ settings Diagnostics screen.
 Per AGENTS.md, treat the last four as unverified until recorded here. The profile-tab search
 is the most likely part to need a version-specific adjustment.
 
-## Not localized
+## Localization
 
-Strings are English constants in `AccountLock`, `AccountLockSettings` and
-`AccountSwitchBridge`. Move them into the `l10n` catalogs before release so the locale validators
-pass.
+All user-visible strings for the lock screen, PIN prompts, settings row, dialogs, and loading cover
+are stored in `extensions/extension/src/main/l10n/*.json` under `account_lock_*` keys (38 tables)
+and resolved via `MorpheStrings.get(...)`. The top-level settings row is searchable in both the
+active locale and English through `MorpheSettingsActivity`.

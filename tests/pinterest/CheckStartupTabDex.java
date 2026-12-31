@@ -13,15 +13,34 @@ class CheckStartupTabDex {
  static List<Instruction> code(Method m){var list=new ArrayList<Instruction>();m.getImplementation().getInstructions().forEach(list::add);return list;}
  static String ref(Instruction i){return i instanceof ReferenceInstruction r?r.getReference().toString():"";}
  public static void main(String[]args)throws Exception {
+ boolean withAccountLock=Arrays.asList(args).contains("--account-lock");
  var before=load(args[0]);var after=load(args[1]);String type="Lcom/pinterest/activityLibrary/activity/task/activity/MainActivity;";int modified=0;
  for(Method source:before.get(type).getMethods()) {
   if(source.getImplementation()==null)continue;
   Method target=null;for(Method m:after.get(type).getMethods())if(source.toString().equals(m.toString()))target=m;
-  check(target!=null,"original method retained");var a=code(source);var b=code(target);int added=source.getName().equals("onCreate")?1:0;
+  check(target!=null,"original method retained");var a=code(source);var b=code(target);
+  int added=source.getName().equals("onCreate")?(withAccountLock?2:1):0;
+  if(withAccountLock&&source.getName().equals("onCreate")) {
+   String first=ref(b.get(0)),second=ref(b.get(1));
+   check(b.get(0).getOpcode()==Opcode.INVOKE_STATIC_RANGE&&b.get(1).getOpcode()==Opcode.INVOKE_STATIC_RANGE,"wide entry calls");
+   check((first.contains("StartupTab;->onMainCreate(")&&second.contains("AccountLock;->onMainCreate("))
+         ||(second.contains("StartupTab;->onMainCreate(")&&first.contains("AccountLock;->onMainCreate(")),"startup + account lock hooks");
+   var r0=(RegisterRangeInstruction)b.get(0);var r1=(RegisterRangeInstruction)b.get(1);
+   int regs=target.getImplementation().getRegisterCount();
+   check(r0.getRegisterCount()==2&&r0.getStartRegister()==regs-2&&r1.getRegisterCount()==2&&r1.getStartRegister()==regs-2,"Activity and saved state passed");
+   var extension=after.get("Lapp/browzomje/extension/pinterest/AccountLock;");
+   boolean available=false;
+   for(Method m:extension.getMethods())if(m.getName().equals("isAvailable")){
+    var body=code(m);
+    available=body.get(0) instanceof NarrowLiteralInstruction v&&v.getNarrowLiteral()==1&&body.get(1).getOpcode()==Opcode.RETURN;
+   }
+   check(available,"AccountLock.isAvailable() returns true");
+   modified++;
+  }
   check(b.size()==a.size()+added,"only onCreate entry changed");
   check(source.getImplementation().getRegisterCount()==target.getImplementation().getRegisterCount(),"frame unchanged");
   for(int i=0;i<a.size();i++)check(a.get(i).getOpcode()==b.get(i+added).getOpcode()&&ref(a.get(i)).equals(ref(b.get(i+added))),"native router/lifecycle retained");
-  if(added==1){modified++;check(b.get(0).getOpcode()==Opcode.INVOKE_STATIC_RANGE,"wide entry call");check(ref(b.get(0)).contains("StartupTab;->onMainCreate(Ljava/lang/Object;Ljava/lang/Object;)V"),"startup hook");var range=(RegisterRangeInstruction)b.get(0);check(range.getRegisterCount()==2&&range.getStartRegister()==target.getImplementation().getRegisterCount()-2,"Activity and saved state passed");}
+  if(!withAccountLock&&added==1){modified++;check(b.get(0).getOpcode()==Opcode.INVOKE_STATIC_RANGE,"wide entry call");check(ref(b.get(0)).contains("StartupTab;->onMainCreate(Ljava/lang/Object;Ljava/lang/Object;)V"),"startup hook");var range=(RegisterRangeInstruction)b.get(0);check(range.getRegisterCount()==2&&range.getStartRegister()==target.getImplementation().getRegisterCount()-2,"Activity and saved state passed");}
  }
  String launcher="Lcom/pinterest/activity/PinterestActivity;";int launcherHooks=0;
  for(Method source:before.get(launcher).getMethods()) {

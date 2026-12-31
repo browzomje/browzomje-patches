@@ -14,7 +14,6 @@ import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayDeque;
@@ -30,12 +29,17 @@ import java.util.regex.Pattern;
  * that row's own click, which is exactly what tapping it would do. {@link AccountSwitcherActions}
  * reports every bound saved-account row through {@link AccountSwitcherActions#rowListener}.
  *
- * <p>When the account is already known to be active (see {@link AccountNames#currentHint}) the
- * picker is not opened at all. Every step is written to the "account-lock" line of the Morphe
- * Diagnostics screen.
+ * <p>Every step is written to the "account-lock" line of the Morphe Diagnostics screen without
+ * logging account IDs or usernames. The caller is only notified via {@link Callback#onConfirmed()}
+ * once the target account is verified active or its switch row closed the picker.
  */
 final class AccountSwitchBridge {
     private AccountSwitchBridge() {}
+
+    interface Callback {
+        void onConfirmed();
+        void onFailed();
+    }
 
     private static final String CHANNEL = "account-lock";
     private static final long WAIT_MS = 3500L;
@@ -54,10 +58,12 @@ final class AccountSwitchBridge {
     private static boolean installed;
     private static String pending;
     private static boolean awaiting;
+    private static boolean switchTriggered;
     private static int settleToken;
     private static WeakReference<View> modalRoot = new WeakReference<>(null);
     private static Activity owner;
     private static boolean inProgress;
+    private static Callback callback;
     private static Dialog loading;
     private static int loadingToken;
 
@@ -71,21 +77,46 @@ final class AccountSwitchBridge {
     }
 
     /** Starts a switch to the saved account with this id. */
-    static boolean request(final Activity activity, final String id) {
-        if (!AccountLockStore.validId(id)) return false;
+    static boolean request(final Activity activity, final String id, final Callback cb) {
+        if (!AccountLockStore.validId(id)) {
+            if (cb != null) cb.onFailed();
+            return false;
+        }
         pending = id;
         owner = activity;
+        callback = cb;
+        switchTriggered = false;
         modalRoot = new WeakReference<>(null);
         inProgress = true;
         showLoading(activity, MAX_LOADING_MS);
-        status("unlocked; opening the account picker");
-        // Let the lock dialog leave the screen before the native picker is opened.
-        new Handler(Looper.getMainLooper()).postDelayed(() -> open(activity, id), 300L);
+        status("verifying target account; opening the account picker");
+        // Let the loading cover draw before the native picker is opened.
+        MAIN.postDelayed(() -> open(activity, id), 300L);
         return loading != null;
     }
 
+    private static void notifyConfirmed() {
+        final Callback cb = callback;
+        callback = null;
+        if (cb != null) MAIN.post(cb::onConfirmed);
+    }
+
+    private static void notifyFailed() {
+        final Callback cb = callback;
+        callback = null;
+        if (cb != null) MAIN.post(cb::onFailed);
+    }
+
     private static void open(final Activity activity, final String id) {
-        if (!id.equals(pending) || activity.isFinishing() || activity.isDestroyed()) return;
+        if (!id.equals(pending) || activity.isFinishing() || activity.isDestroyed()) {
+            if (id.equals(pending)) {
+                pending = null;
+                awaiting = false;
+                endFlow();
+                notifyFailed();
+            }
+            return;
+        }
         View tab = findProfileTab(activity.getWindow().getDecorView());
         boolean byId = tab != null && PROFILE_TAB_ID.equals(idOf(tab));
         // Rows can bind while the long press is still being handled, so listen before firing it.
@@ -95,14 +126,13 @@ final class AccountSwitchBridge {
             awaiting = false;
             pending = null;
             endFlow();
-            status(tab == null ? "profile tab not found; switch manually"
-                    : "profile tab ignored the long press; switch manually");
-            Toast.makeText(activity, "Unlocked. Open the account switcher to change account.",
-                    Toast.LENGTH_LONG).show();
+            status(tab == null ? "profile tab not found; staying locked"
+                    : "profile tab ignored the long press; staying locked");
+            notifyFailed();
             return;
         }
         status("picker opened (" + (byId ? "profile tab by id" : "profile tab by search") + "); waiting for the account rows");
-        new Handler(Looper.getMainLooper()).postDelayed(() -> finish(activity, id), WAIT_MS);
+        MAIN.postDelayed(() -> finish(activity, id), WAIT_MS);
     }
 
     /** Receives each saved-account row as Pinterest binds it. Inactive rows only switch. */
@@ -113,8 +143,9 @@ final class AccountSwitchBridge {
             modalRoot = new WeakReference<>(row.getRootView());
             addCover(row);
         });
-        MorpheLog.i(CHANNEL, "picker row bound for " + id + " (wanted " + pending + ")");
-        if (current || !pending.equals(id)) {
+        boolean matches = pending.equals(id);
+        MorpheLog.i(CHANNEL, "picker row bound (" + (matches ? (current ? "active" : "target") : "other") + ")");
+        if (current || !matches) {
             scheduleSettle();
             return;
         }
@@ -126,13 +157,20 @@ final class AccountSwitchBridge {
         row.postDelayed(() -> {
             boolean clicked = clickNative(row);
             status(clicked ? "clicked the native account row" : "the native row had nothing to click");
+            if (!clicked) {
+                closePicker(0, false);
+                return;
+            }
+            switchTriggered = true;
             row.postDelayed(() -> {
                 if (row.isAttachedToWindow()) {
                     status("picker still open after the click; closing it");
-                    closePicker(0);
+                    switchTriggered = false;
+                    closePicker(0, false);
                 } else {
                     AccountNames.setCurrent(row.getContext(), target);
                     status("switch requested; picker closed");
+                    notifyConfirmed();
                     hideLoadingSoon();
                 }
             }, VERIFY_MS);
@@ -154,19 +192,22 @@ final class AccountSwitchBridge {
         }, SETTLE_MS);
     }
 
-    /** No inactive row appeared for the account: it is already active, so close the picker. */
+    /** No inactive row appeared for the account: confirm only if the picker actually showed other accounts. */
     private static void finish(Activity activity, String id) {
         if (!id.equals(pending)) return;
         pending = null;
         awaiting = false;
-        if (!pickerRows(activity).isEmpty()) {
+        boolean verifiedActive = !pickerRows(activity).isEmpty();
+        if (verifiedActive) {
             // The picker is on screen and none of its other accounts is this one: it is the active one.
             AccountNames.setCurrent(activity, id);
             status("this account is already active; closing the picker");
+            closePicker(0, true);
         } else {
             status("the picker never showed its accounts");
+            endFlow();
+            notifyFailed();
         }
-        closePicker(0);
     }
 
     /** The row's own click first; then any clickable child or close ancestor that owns the callback. */
@@ -206,20 +247,28 @@ final class AccountSwitchBridge {
      * bound row once it is attached), then to the activity. It never taps or clicks anything, so it
      * cannot select an account by accident.
      */
-    private static void closePicker(final int step) {
+    private static void closePicker(final int step, final boolean confirmWhenClosed) {
         final Activity activity = owner;
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
             endFlow();
+            notifyFailed();
             return;
         }
         if (pickerRows(activity).isEmpty()) {
             status("picker closed");
-            hideLoadingSoon();
+            if (confirmWhenClosed) {
+                notifyConfirmed();
+                hideLoadingSoon();
+            } else {
+                endFlow();
+                notifyFailed();
+            }
             return;
         }
         if (step >= 3) {
             status("could not close the picker automatically");
             endFlow();
+            notifyFailed();
             return;
         }
         View decor = activity.getWindow().getDecorView();
@@ -229,22 +278,31 @@ final class AccountSwitchBridge {
         window.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK));
         window.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BACK));
         if (window == decor) activity.onBackPressed();
-        MAIN.postDelayed(() -> closePicker(step + 1), CLOSE_STEP_MS);
+        MAIN.postDelayed(() -> closePicker(step + 1, confirmWhenClosed), CLOSE_STEP_MS);
     }
 
-    /** Called when the main activity is created again during a switch: keep the screen covered. */
-    static void onMainRecreated(final Activity activity) {
-        if (!inProgress) return;
+    /**
+     * Called when the main activity is created again during a switch.
+     * Returns {@code true} only when a target row click triggered the recreation.
+     */
+    static boolean onMainRecreated(final Activity activity) {
+        if (!inProgress || !switchTriggered) return false;
+        switchTriggered = false;
         owner = activity;
+        notifyConfirmed();
         try {
             showLoading(activity, RECREATE_LOADING_MS);
         } catch (RuntimeException early) {
             MAIN.post(() -> showLoading(activity, RECREATE_LOADING_MS));
         }
+        return true;
     }
 
     private static void endFlow() {
         inProgress = false;
+        switchTriggered = false;
+        pending = null;
+        awaiting = false;
         hideLoading();
     }
 
@@ -263,11 +321,15 @@ final class AccountSwitchBridge {
             dialog.show();
             loading = dialog;
         } catch (RuntimeException failure) {
-            MorpheLog.w(CHANNEL, "loading screen unavailable: " + failure);
+            MorpheLog.w(CHANNEL, "loading screen unavailable");
         }
         final int token = ++loadingToken;
         MAIN.postDelayed(() -> {
-            if (token == loadingToken) endFlow();
+            if (token == loadingToken) {
+                boolean hadCallback = callback != null;
+                endFlow();
+                if (hadCallback) notifyFailed();
+            }
         }, maxMs);
     }
 
@@ -318,7 +380,7 @@ final class AccountSwitchBridge {
         spinner.setIndeterminateTintList(ColorStateList.valueOf(theme.accent));
         box.addView(spinner);
         TextView label = new TextView(context);
-        label.setText("Loading\u2026");
+        label.setText(MorpheStrings.get("account_lock_loading"));
         label.setTextColor(theme.secondary);
         label.setTextSize(16);
         label.setGravity(Gravity.CENTER);

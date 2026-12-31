@@ -47,6 +47,10 @@ public class SearchTest {
    Locale.setDefault(Locale.forLanguageTag(language));
    var values = PinterestStringCatalog.forLanguage(language);
    check(values.length == keys.length, language);
+   String lockTitle = MorpheStrings.get("account_lock_title");
+   check(MorpheStrings.normalizeSearch(MorpheStrings.searchAliases(lockTitle)).contains("account lock"),
+         language + " can find Account lock in English");
+   check(!MorpheStrings.get("account_lock_description").trim().isEmpty(), language + " account lock description");
    for (int i = 0; i < keys.length; i++) {
     String key = keys[i], visible = values[i];
     check(MorpheStrings.get(key).equals(visible), language + "/" + key);

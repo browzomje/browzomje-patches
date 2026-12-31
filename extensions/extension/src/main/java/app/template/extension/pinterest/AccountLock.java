@@ -6,10 +6,12 @@ import android.app.Dialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Outline;
+import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
-import android.os.Handler;
 import android.os.Bundle;
+import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.view.Gravity;
@@ -18,28 +20,28 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
 import android.view.Window;
-import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
 /**
- * Full-screen lock shown once per app process, before the Pinterest UI can be used.
+ * Full-screen lock shown on fresh launches, account switches, and after the configured background
+ * timeout has elapsed.
  *
- * <p>The PIN typed here selects the account: each saved account has its own PIN
- * (see {@link AccountLockStore}), entered on a number pad, and a correct one unlocks the app and asks
- * {@link AccountSwitchBridge} to make that account the active one.
- *
- * <p>This is an app-level privacy lock, not encryption. Pinterest's own session data is not
- * protected by it.
+ * <p>The PIN typed here selects the account: each saved account can have a PIN (multiple accounts
+ * may share the same PIN, showing a chooser when more than one matches), and a verified match asks
+ * {@link AccountSwitchBridge} to make that account active before unlocking. Saved accounts without
+ * a PIN are shown below the keypad so they can still be opened directly.
  */
 public final class AccountLock {
     private AccountLock() {}
@@ -47,11 +49,11 @@ public final class AccountLock {
     static final String PREFS = "morphe_account_lock";
     private static final String CHANNEL = "account-lock";
 
-    /** The app locks again after it has been in the background for this long. */
-    static final long RELOCK_AFTER_MS = 5L * 60_000L;
-
     private static boolean unlocked;
+    private static String authenticatedAccountId;
+    private static long authenticatedAt = -1L;
     private static Dialog dialog;
+    private static PinPadView currentPad;
     private static boolean lifecycleRegistered;
     private static long backgroundedAt = -1L;
     private static final Set<Activity> SECURED = Collections.newSetFromMap(new WeakHashMap<Activity, Boolean>());
@@ -59,6 +61,26 @@ public final class AccountLock {
 
     /** Replaced with {@code true} by the patch; the settings row stays hidden otherwise. */
     public static boolean isAvailable() { return false; }
+
+    static boolean isActive(Context context) {
+        return AccountLockStore.isEnabled(kv(context));
+    }
+
+    static void markAccountAuthenticated(String id) {
+        authenticatedAccountId = id;
+        authenticatedAt = SystemClock.elapsedRealtime();
+    }
+
+    private static void clearSession() {
+        authenticatedAccountId = null;
+        authenticatedAt = -1L;
+    }
+
+    static boolean isAccountSessionOpen(Context context, String id) {
+        if (!unlocked || id == null || !id.equals(authenticatedAccountId) || authenticatedAt < 0) return false;
+        long limit = AccountLockStore.timeoutMs(kv(context));
+        return limit > 0 && (SystemClock.elapsedRealtime() - authenticatedAt) < limit;
+    }
 
     static AccountLockStore.Kv kv(Context context) {
         final SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
@@ -80,40 +102,70 @@ public final class AccountLock {
     public static void onMainCreate(Object owner, Object savedState) {
         if (!(owner instanceof Activity)) return;
         final Activity activity = (Activity) owner;
+        boolean active = false;
         try {
             AccountSwitchBridge.install();
             registerLifecycle(activity);
+            active = isActive(activity);
             applySecure(activity);
-            if (unlocked) {
-                // The main activity was re-created (an account switch does this): forget which account was active.
+            if (AccountSwitchBridge.onMainRecreated(activity)) {
+                // MainActivity was recreated by a confirmed switch triggered from the lock screen.
                 AccountNames.clearCurrent(activity);
-                AccountSwitchBridge.onMainRecreated(activity);
-                return;
-            }
-            AccountLockStore.Kv kv = kv(activity);
-            // Never lock without a usable password: that would lock the owner out.
-            if (!AccountLockStore.isEnabled(kv) || AccountLockStore.configuredCount(kv) == 0) {
                 unlocked = true;
                 return;
             }
-            // Show the lock right away so the home screen is never drawn first; only if that is not
-            // possible yet, wait for the activity to finish its own start-up.
-            try {
-                show(activity);
-            } catch (RuntimeException early) {
-                new Handler(Looper.getMainLooper()).post(() -> show(activity));
+            if (!active) {
+                unlocked = true;
+                return;
             }
+            // Any fresh MainActivity creation (including manual account switches inside Pinterest)
+            // re-locks immediately so switching back to a locked account always requires its PIN.
+            if (savedState == null) {
+                unlocked = false;
+                clearSession();
+                AccountNames.clearCurrent(activity);
+            }
+            if (unlocked) {
+                return;
+            }
+            showOrFailClosed(activity);
         } catch (RuntimeException failure) {
-            // A broken lock must never prevent the app from opening.
-            MorpheLog.w(CHANNEL, "lock unavailable: " + failure);
-            unlocked = true;
+            MorpheLog.w(CHANNEL, "lock setup failed");
+            if (active) failClosed(activity);
+            else unlocked = true;
+        }
+    }
+
+    private static void showOrFailClosed(final Activity activity) {
+        try {
+            show(activity);
+        } catch (RuntimeException early) {
+            new Handler(Looper.getMainLooper()).post(() -> {
+                if (unlocked || activity.isFinishing() || activity.isDestroyed()) return;
+                try {
+                    show(activity);
+                } catch (RuntimeException retryFailed) {
+                    MorpheLog.w(CHANNEL, "lock UI unavailable");
+                    failClosed(activity);
+                }
+            });
+        }
+    }
+
+    private static void failClosed(Activity activity) {
+        unlocked = false;
+        clearSession();
+        try {
+            activity.moveTaskToBack(true);
+            activity.finishAffinity();
+        } catch (RuntimeException ignored) {
+            // Stay locked even if the activity cannot be closed here.
         }
     }
 
     /**
      * Tracks when no activity of the app is started any more (the app is in the background) and locks
-     * again if that lasted {@link #RELOCK_AFTER_MS}. The elapsed-realtime clock keeps counting while
-     * the phone sleeps. A process that was killed in the meantime starts locked anyway.
+     * again once the configured timeout has elapsed (0 = lock immediately on return).
      */
     private static void registerLifecycle(Activity activity) {
         if (lifecycleRegistered) return;
@@ -126,20 +178,16 @@ public final class AccountLock {
                 if (fromBackground && backgroundedAt >= 0) {
                     long away = SystemClock.elapsedRealtime() - backgroundedAt;
                     backgroundedAt = -1L;
-                    if (away >= RELOCK_AFTER_MS && unlocked) {
-                        AccountLockStore.Kv kv = kv(started);
-                        if (AccountLockStore.isEnabled(kv) && AccountLockStore.configuredCount(kv) > 0) {
-                            unlocked = false;
-                            MorpheLog.i(CHANNEL, "locked again after " + (away / 1000) + " s in the background");
-                        }
+                    AccountLockStore.Kv kv = kv(started);
+                    long limit = AccountLockStore.timeoutMs(kv);
+                    if (away >= limit && unlocked && AccountLockStore.isEnabled(kv)) {
+                        unlocked = false;
+                        clearSession();
+                        MorpheLog.i(CHANNEL, "locked again after " + (away / 1000) + " s in the background");
                     }
                 }
                 if (!unlocked && (dialog == null || !dialog.isShowing())) {
-                    try {
-                        show(started);
-                    } catch (RuntimeException early) {
-                        new Handler(Looper.getMainLooper()).post(() -> show(started));
-                    }
+                    showOrFailClosed(started);
                 }
             }
 
@@ -155,15 +203,9 @@ public final class AccountLock {
         });
     }
 
-    /**
-     * While the lock is on, every window of the app is marked secure: the app shows blank in the recents
-     * list and cannot be screenshotted or screen-recorded, like the lock screen itself. Turning the lock
-     * off lifts it again.
-     */
     static void applySecure(Activity activity) {
         try {
-            AccountLockStore.Kv kv = kv(activity);
-            boolean want = AccountLockStore.isEnabled(kv) && AccountLockStore.configuredCount(kv) > 0;
+            boolean want = isActive(activity);
             Window window = activity.getWindow();
             if (want) {
                 window.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
@@ -181,6 +223,7 @@ public final class AccountLock {
         if (dialog != null) {
             try { dialog.dismiss(); } catch (RuntimeException gone) { /* already detached */ }
             dialog = null;
+            currentPad = null;
         }
         final AccountLockStore.Kv kv = kv(activity);
         final LockTheme theme = LockTheme.of(activity);
@@ -216,28 +259,34 @@ public final class AccountLock {
                 }
             });
             icon.setClipToOutline(true);
-            column.addView(icon, new LinearLayout.LayoutParams(dp(activity, 64), dp(activity, 64)));
+            column.addView(icon, new LinearLayout.LayoutParams(dp(activity, 60), dp(activity, 60)));
         }
-        TextView title = text(activity, "Enter your PIN", 22, theme.text);
-        title.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+        TextView title = text(activity, MorpheStrings.get("account_lock_enter_pin"), 22, theme.text);
+        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         title.setGravity(Gravity.CENTER);
-        title.setPadding(0, dp(activity, 20), 0, 0);
+        title.setPadding(0, dp(activity, 18), 0, 0);
         column.addView(title);
-        TextView subtitle = text(activity, "Pinterest is locked", 14, theme.secondary);
+        TextView subtitle = text(activity, MorpheStrings.get("account_lock_locked_subtitle"), 14, theme.secondary);
         subtitle.setGravity(Gravity.CENTER);
-        subtitle.setPadding(0, dp(activity, 6), 0, dp(activity, 24));
+        subtitle.setPadding(0, dp(activity, 6), 0, dp(activity, 20));
         column.addView(subtitle);
 
         final PinPadView pad = new PinPadView(activity, theme, null);
         pad.setListener(pin -> attempt(activity, kv, lock, pad, pin));
         column.addView(pad, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        // Let the user switch directly to any saved account that does not have a PIN set.
+        Map<String, String> unlockedList = AccountLockSettings.unlockedAccounts(activity);
+        if (!unlockedList.isEmpty()) {
+            column.addView(buildUnlockedSwitcher(activity, lock, pad, theme, unlockedList));
+        }
+
         column.addView(spacer(activity));
 
         lock.setContentView(column);
         Window window = lock.getWindow();
         if (window != null) {
-            // Keep the lock (and whatever is typed) out of screenshots and the recents preview.
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE
                     | WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
             window.setStatusBarColor(theme.background);
@@ -245,10 +294,73 @@ public final class AccountLock {
             styleBars(window, theme);
         }
         dialog = lock;
+        currentPad = pad;
         lock.show();
         column.requestApplyInsets();
         long remaining = AccountLockStore.lockoutRemaining(kv, System.currentTimeMillis());
         if (remaining > 0) pad.setError(waitMessage(remaining));
+    }
+
+    private static View buildUnlockedSwitcher(final Activity activity, final Dialog lock, final PinPadView pad,
+                                              LockTheme theme, Map<String, String> accounts) {
+        LinearLayout section = new LinearLayout(activity);
+        section.setOrientation(LinearLayout.VERTICAL);
+        section.setGravity(Gravity.CENTER_HORIZONTAL);
+        LinearLayout.LayoutParams sectionParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        sectionParams.topMargin = dp(activity, 20);
+        section.setLayoutParams(sectionParams);
+
+        TextView label = text(activity, MorpheStrings.get("account_lock_open_unlocked"), 12, theme.secondary);
+        label.setGravity(Gravity.CENTER);
+        label.setPadding(0, 0, 0, dp(activity, 10));
+        section.addView(label);
+
+        HorizontalScrollView scroll = new HorizontalScrollView(activity);
+        scroll.setHorizontalScrollBarEnabled(false);
+        LinearLayout row = new LinearLayout(activity);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER);
+        int chipGap = dp(activity, 8);
+        for (final Map.Entry<String, String> entry : accounts.entrySet()) {
+            final String accountId = entry.getKey();
+            String accountName = entry.getValue();
+            LinearLayout chip = new LinearLayout(activity);
+            chip.setOrientation(LinearLayout.HORIZONTAL);
+            chip.setGravity(Gravity.CENTER_VERTICAL);
+            chip.setPadding(dp(activity, 8), dp(activity, 6), dp(activity, 12), dp(activity, 6));
+            GradientDrawable bg = new GradientDrawable();
+            bg.setShape(GradientDrawable.RECTANGLE);
+            bg.setCornerRadius(dp(activity, 999));
+            bg.setColor(theme.key);
+            bg.setStroke(Math.max(1, dp(activity, 1)), theme.border);
+            chip.setBackground(bg);
+            chip.setClickable(true);
+            chip.setFocusable(true);
+
+            View avatar = AccountNames.avatarView(activity, accountId, accountName, dp(activity, 26), theme);
+            chip.addView(avatar, new LinearLayout.LayoutParams(dp(activity, 26), dp(activity, 26)));
+
+            TextView name = text(activity, accountName, 13, theme.text);
+            name.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            name.setSingleLine(true);
+            name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            name.setMaxWidth(dp(activity, 140));
+            LinearLayout.LayoutParams nameParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            nameParams.setMarginStart(dp(activity, 8));
+            chip.addView(name, nameParams);
+
+            chip.setOnClickListener(v -> switchToAccount(activity, lock, pad, accountId, false));
+            LinearLayout.LayoutParams chipParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            chipParams.setMargins(chipGap / 2, 0, chipGap / 2, 0);
+            row.addView(chip, chipParams);
+        }
+        scroll.addView(row);
+        section.addView(scroll, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        return section;
     }
 
     private static void attempt(final Activity activity, final AccountLockStore.Kv kv, final Dialog lock,
@@ -266,35 +378,71 @@ public final class AccountLock {
         pad.setError(null);
         // PBKDF2 is deliberately slow: keep it off the UI thread.
         new Thread(() -> {
-            final String id = AccountLockStore.match(kv, pin);
+            final List<String> matches = AccountLockStore.matchAll(kv, pin);
             java.util.Arrays.fill(pin, '\0');
             activity.runOnUiThread(() -> {
-                pad.setBusy(false);
-                pad.clearPin();
-                if (id == null) {
+                if (matches.isEmpty()) {
+                    pad.setBusy(false);
+                    pad.clearPin();
                     AccountLockStore.recordFailure(kv, System.currentTimeMillis());
                     long wait = AccountLockStore.lockoutRemaining(kv, System.currentTimeMillis());
-                    pad.setError(wait > 0 ? waitMessage(wait) : "Wrong PIN. Try again.");
+                    pad.setError(wait > 0 ? waitMessage(wait) : MorpheStrings.get("account_lock_wrong_pin"));
                     pad.shake();
                     return;
                 }
                 AccountLockStore.recordSuccess(kv);
-                unlocked = true;
-                dialog = null;
-                MorpheLog.i(CHANNEL, "unlocked");
-                // Start the switch first: its loading screen is in place before the lock goes away.
-                boolean covered = AccountSwitchBridge.request(activity, id);
-                Runnable dismissLock = () -> {
-                    try { lock.dismiss(); } catch (RuntimeException gone) { /* already detached */ }
-                };
-                // Let the loading screen draw its first frame before the lock goes away.
-                if (covered) new Handler(Looper.getMainLooper()).postDelayed(dismissLock, 150L);
-                else dismissLock.run();
+                if (matches.size() == 1) {
+                    switchToAccount(activity, lock, pad, matches.get(0), true);
+                } else {
+                    pad.setBusy(false);
+                    pad.clearPin();
+                    AccountLockSettings.showMatchingAccounts(activity, matches,
+                            chosenId -> switchToAccount(activity, lock, pad, chosenId, true));
+                }
             });
         }, "morphe-account-lock").start();
     }
 
-    /** Dark or light system bar icons to match the lock's background. */
+    /** Switches to the chosen account and unlocks only once AccountSwitchBridge confirms it. */
+    private static void switchToAccount(final Activity activity, final Dialog lock,
+                                        final PinPadView pad, final String id,
+                                        final boolean authenticatedByPin) {
+        pad.setBusy(true);
+        pad.clearPin();
+        pad.setError(null);
+        boolean covered = AccountSwitchBridge.request(activity, id, new AccountSwitchBridge.Callback() {
+            @Override public void onConfirmed() {
+                unlocked = true;
+                if (authenticatedByPin) markAccountAuthenticated(id);
+                else clearSession();
+                dialog = null;
+                currentPad = null;
+                MorpheLog.i(CHANNEL, "unlocked");
+                try { lock.dismiss(); } catch (RuntimeException gone) { /* already detached */ }
+            }
+
+            @Override public void onFailed() {
+                unlocked = false;
+                clearSession();
+                MorpheLog.w(CHANNEL, "account switch unconfirmed; staying locked");
+                if (activity.isFinishing() || activity.isDestroyed()) return;
+                if (dialog != lock || !lock.isShowing()) {
+                    showOrFailClosed(activity);
+                }
+                if (currentPad != null) {
+                    currentPad.setBusy(false);
+                    currentPad.clearPin();
+                    currentPad.setError(MorpheStrings.get("account_lock_switch_failed"));
+                    currentPad.shake();
+                }
+            }
+        });
+        if (!covered) {
+            pad.setBusy(true);
+        }
+    }
+
+    @android.annotation.TargetApi(30)
     private static void styleBars(Window window, LockTheme theme) {
         if (Build.VERSION.SDK_INT >= 30) {
             WindowInsetsController controller = window.getInsetsController();
@@ -323,10 +471,14 @@ public final class AccountLock {
         return space;
     }
 
-    private static String waitMessage(long millis) {
+    static String waitMessage(long millis) {
         long seconds = (millis + 999) / 1000;
-        return seconds >= 60 ? "Too many attempts. Try again in " + ((seconds + 59) / 60) + " min"
-                : "Too many attempts. Try again in " + seconds + " s";
+        if (seconds >= 60) {
+            return MorpheStrings.get("account_lock_wait_min")
+                    .replace("%1", String.valueOf((seconds + 59) / 60));
+        }
+        return MorpheStrings.get("account_lock_wait_sec")
+                .replace("%1", String.valueOf(seconds));
     }
 
     private static TextView text(Context context, String value, int sp, int color) {
