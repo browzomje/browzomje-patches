@@ -13,11 +13,29 @@ class CheckStartupTabDex {
  static List<Instruction> code(Method m){var list=new ArrayList<Instruction>();m.getImplementation().getInstructions().forEach(list::add);return list;}
  static String ref(Instruction i){return i instanceof ReferenceInstruction r?r.getReference().toString():"";}
  public static void main(String[]args)throws Exception {
+ boolean glass=Arrays.asList(args).contains("--liquid-glass");
  var before=load(args[0]);var after=load(args[1]);String type="Lcom/pinterest/activityLibrary/activity/task/activity/MainActivity;";int modified=0;
  for(Method source:before.get(type).getMethods()) {
   if(source.getImplementation()==null)continue;
   Method target=null;for(Method m:after.get(type).getMethods())if(source.toString().equals(m.toString()))target=m;
   check(target!=null,"original method retained");var a=code(source);var b=code(target);int added=source.getName().equals("onCreate")?1:0;
+  if(glass && added==1) {
+   String hook="Lapp/browzomje/extension/pinterest/LiquidGlassNav;->onMainCreate(Ljava/lang/Object;Ljava/lang/Object;)V";
+   int index=ref(b.get(0)).equals(hook)?0:1;
+   Instruction call=b.remove(index);
+   check(call.getOpcode()==Opcode.INVOKE_STATIC_RANGE && ref(call).equals(hook),"glass entry before native code");
+   var range=(RegisterRangeInstruction)call;
+   check(range.getRegisterCount()==2 && range.getStartRegister()==target.getImplementation().getRegisterCount()-2,
+         "glass receives Activity and saved state");
+   var extension=after.get("Lapp/browzomje/extension/pinterest/LiquidGlassNav;");
+   boolean available=false;
+   for(Method m:extension.getMethods()) if(m.getName().equals("isAvailable")) {
+    var body=code(m);
+    available=body.get(0) instanceof NarrowLiteralInstruction value && value.getNarrowLiteral()==1
+              && body.get(1).getOpcode()==Opcode.RETURN;
+   }
+   check(available,"glass settings enabled in patched extension");
+  }
   check(b.size()==a.size()+added,"only onCreate entry changed");
   check(source.getImplementation().getRegisterCount()==target.getImplementation().getRegisterCount(),"frame unchanged");
   for(int i=0;i<a.size();i++)check(a.get(i).getOpcode()==b.get(i+added).getOpcode()&&ref(a.get(i)).equals(ref(b.get(i+added))),"native router/lifecycle retained");

@@ -121,6 +121,8 @@
   "startup_profile": "שמורים",
   "startup_search": "חיפוש",
   "startup_tab_description": "חל רק בפתיחה מסמל האפליקציה. אם החיפוש מוסתר, האפליקציה תיפתח בדף הבית.",
+  "liquid_glass_title": "זכוכית נוזלית",
+  "liquid_glass_description": "הוספת אפקט של זכוכית חצי שקופה לכפתורי הניווט בתחתית המסך.",
   "startup_tab_title": "מסך פתיחה",
   "success": "הרקע הוגדר.",
   "system_share_sheet_description": "משתמש בתפריט השיתוף של Android לפינים. לוחות, פרופילים ושיחות ממשיכים להשתמש בתפריט של Pinterest.",

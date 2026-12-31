@@ -121,6 +121,8 @@
   "startup_profile": "Gemt",
   "startup_search": "Søg",
   "startup_tab_description": "Kun ved åbning fra app-ikonet. Skjult søgning falder tilbage til Start.",
+  "liquid_glass_title": "Flydende glas",
+  "liquid_glass_description": "Giv knapperne på den nederste navigationslinje en gennemsigtig glaseffekt.",
   "startup_tab_title": "Opstartsskærm",
   "success": "Baggrund indstillet.",
   "system_share_sheet_description": "Bruger Androids delingsmenu til pins. Tavler, profiler og samtaler beholder Pinterests menu.",

@@ -1,5 +1,7 @@
 package app.browzomje.patches.pinterest.appearance.liquid_glass_nav
 
+import app.browzomje.patches.pinterest.morphe_settings.morpheSettingsEntryPatch
+import app.browzomje.patches.shared.forceReturn
 import app.browzomje.patches.shared.PatchLog
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.ApkFileType
@@ -19,7 +21,7 @@ private const val EXTENSION = "Lapp/browzomje/extension/pinterest/LiquidGlassNav
 @Suppress("unused")
 val liquidGlassNavPatch = bytecodePatch(
     name = PATCH_NAME,
-    description = "Replaces the white rounded tiles of the floating bottom navigation with liquid glass that bends and blurs the feed behind it. Android 12 or newer.",
+    description = "Adds an optional Liquid Glass switch to Morphe navigation settings. Off by default. Requires Android 12 or newer.",
     default = false,
 ) {
     compatibleWith(
@@ -30,6 +32,7 @@ val liquidGlassNavPatch = bytecodePatch(
             targets = listOf(AppTarget(version = "14.46.0"), AppTarget(version = "14.47.0")),
         )
     )
+    dependsOn(morpheSettingsEntryPatch)
     extendWith("extensions/extension.mpe")
 
     execute {
@@ -38,6 +41,8 @@ val liquidGlassNavPatch = bytecodePatch(
             0,
             "invoke-static/range {p0 .. p1}, $EXTENSION->onMainCreate(Ljava/lang/Object;Ljava/lang/Object;)V",
         )
+        mutableClassDefBy(EXTENSION).methods.single { it.name == "isAvailable" }
+            .forceReturn("const/4 v0, 0x1\nreturn v0")
         PatchLog.hooked(PATCH_NAME, create, "glass tiles for FloatingBottomNavBar, found by name at runtime")
     }
 }

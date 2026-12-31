@@ -121,6 +121,8 @@
   "startup_profile": "Mentettek",
   "startup_search": "Keresés",
   "startup_tab_description": "Csak az alkalmazás ikonjáról való megnyitáskor. A Rejtett keresés visszakerül a Kezdőlapra.",
+  "liquid_glass_title": "Folyékony üveg",
+  "liquid_glass_description": "Áttetsző üveghatást ad az alsó navigációs sáv gombjainak.",
   "startup_tab_title": "Az indítóképernyő",
   "success": "Háttérkép beállítva.",
   "system_share_sheet_description": "A pinekhez az Android megosztási menüjét használja. A táblák, profilok és beszélgetések továbbra is a Pinterest menüjét használják.",

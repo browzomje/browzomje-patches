@@ -121,6 +121,8 @@
   "startup_profile": "Guardados",
   "startup_search": "Buscar",
   "startup_tab_description": "Solo al abrir desde el icono. Si Buscar está oculto, abre Inicio.",
+  "liquid_glass_title": "Cristal líquido",
+  "liquid_glass_description": "Aplica un efecto de cristal translúcido a los botones de la barra de navegación inferior.",
   "startup_tab_title": "Pantalla inicial",
   "success": "Fondo de pantalla establecido.",
   "system_share_sheet_description": "Comparte los pines con el panel de Android, que llega a todas las apps instaladas. Tableros, perfiles y conversaciones mantienen el panel de Pinterest.",

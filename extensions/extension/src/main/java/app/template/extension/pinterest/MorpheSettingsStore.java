@@ -9,7 +9,7 @@ import android.util.Log;
 public final class MorpheSettingsStore {
 
     private static final String TAG = "MorpheSettings";
-    private static final String PREFS_NAME = "morphe_settings";
+    static final String PREFS_NAME = "morphe_settings";
 
     public static final String KEY_ADS_MASTER = "ads_master";
     public static final String KEY_CONTENT_MASTER = "content_master";
@@ -46,6 +46,7 @@ public final class MorpheSettingsStore {
     public static final String KEY_HIGH_QUALITY_IMAGES = "high_quality_images";
     public static final String KEY_HIDE_AI_PINS = "hide_ai_pins";
     public static final String KEY_HIDE_VIDEO_PINS = "hide_video_pins";
+    public static final String KEY_LIQUID_GLASS = "liquid_glass";
     public static final String KEY_KEEP_HOME_FEED = "keep_home_feed";
     public static final String KEY_HIDE_COMMENTS = "hide_comments";
 
@@ -117,6 +118,7 @@ public final class MorpheSettingsStore {
         KEY_WALLPAPER,
         KEY_DISABLE_ADS,
         KEY_KEEP_HOME_FEED,
+        KEY_LIQUID_GLASS,
         KEY_HIDE_SHOPPING_PINS,
         KEY_HIDE_VIDEO_PINS,
         KEY_HIDE_AI_PINS,
@@ -316,7 +318,7 @@ public final class MorpheSettingsStore {
      * delle opzioni mai toccate.
      */
     static boolean defaultOf(String key) {
-        return !KEY_KEEP_HOME_FEED.equals(key) && !KEY_HIDE_VIDEO_PINS.equals(key)
+        return !KEY_LIQUID_GLASS.equals(key) && !KEY_KEEP_HOME_FEED.equals(key) && !KEY_HIDE_VIDEO_PINS.equals(key)
                 && !KEY_HIDE_SEARCH_BUTTON.equals(key) && !KEY_HIDE_SEARCH_HISTORY.equals(key)
                 && java.util.Arrays.asList(KEYS).contains(key);
     }

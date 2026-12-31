@@ -121,6 +121,8 @@
   "startup_profile": "Spremljeno",
   "startup_search": "Traži",
   "startup_tab_description": "Samo pri otvaranju s ikone aplikacije. Skriveno pretraživanje vraća se na početnu stranicu.",
+  "liquid_glass_title": "Tekuće staklo",
+  "liquid_glass_description": "Dodaje efekt prozirnog stakla gumbima na donjoj navigacijskoj traci.",
   "startup_tab_title": "Početni zaslon",
   "success": "Pozadina postavljena.",
   "system_share_sheet_description": "Za pinove upotrebljava Androidov izbornik za dijeljenje. Ploče, profili i razgovori i dalje upotrebljavaju Pinterestov izbornik.",

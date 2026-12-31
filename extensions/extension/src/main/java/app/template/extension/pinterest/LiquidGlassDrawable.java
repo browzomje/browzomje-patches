@@ -62,7 +62,10 @@ final class LiquidGlassDrawable extends Drawable {
     private final Drawable original;
     private final float radius;
     private final float density;
-    private View source;
+    private final View source;
+    private final Runnable onFailure;
+    private boolean failed;
+    private final RectF rimRect = new RectF();
     private final RenderNode node = new RenderNode("liquid-glass");
     private final Paint veil = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -74,7 +77,8 @@ final class LiquidGlassDrawable extends Drawable {
     private int effectWidth = -1;
     private int effectHeight = -1;
 
-    LiquidGlassDrawable(View tile, View source, Drawable original, float radius) {
+    LiquidGlassDrawable(View tile, View source, Drawable original, float radius, Runnable onFailure) {
+        this.onFailure = onFailure;
         this.tile = tile;
         this.source = source;
         this.original = original;
@@ -91,8 +95,6 @@ final class LiquidGlassDrawable extends Drawable {
 
     Drawable original() { return original; }
 
-    void setSource(View source) { this.source = source; }
-
     @Override
     public void draw(Canvas canvas) {
         Rect bounds = getBounds();
@@ -107,25 +109,32 @@ final class LiquidGlassDrawable extends Drawable {
         canvas.translate(bounds.left, bounds.top);
         boolean glass = false;
         View backdrop = source;
-        if (canvas.isHardwareAccelerated() && backdrop != null && backdrop.isAttachedToWindow()) {
+        if (!failed && canvas.isHardwareAccelerated() && backdrop != null && backdrop.isAttachedToWindow()) {
             try {
                 recordBackdrop(backdrop, bounds, w, h);
-                canvas.save();
-                canvas.clipPath(clip);
-                canvas.drawRenderNode(node);
-                canvas.restore();
+                int saved = canvas.save();
+                try {
+                    canvas.clipPath(clip);
+                    canvas.drawRenderNode(node);
+                } finally {
+                    canvas.restoreToCount(saved);
+                }
                 glass = true;
             } catch (RuntimeException failure) {
-                glass = false; // fall back to plain frost below
+                failed = true;
+                MorpheLog.w("liquid-glass", "Rendering failed, restoring native navigation");
+                onFailure.run();
             }
         }
         if (!glass) canvas.drawPath(clip, frost);
         canvas.drawPath(clip, veil);
         float inset = rim.getStrokeWidth() / 2f;
-        RectF rimRect = new RectF(inset, inset, w - inset, h - inset);
-        rim.setShader(new LinearGradient(0f, 0f, w, h,
-                new int[] {0xE6FFFFFF, 0x33FFFFFF, 0x99FFFFFF}, new float[] {0f, 0.5f, 1f},
-                Shader.TileMode.CLAMP));
+        if (rim.getShader() == null || rimRect.right != w - inset || rimRect.bottom != h - inset) {
+            rimRect.set(inset, inset, w - inset, h - inset);
+            rim.setShader(new LinearGradient(0f, 0f, w, h,
+                    new int[] {0xE6FFFFFF, 0x33FFFFFF, 0x99FFFFFF}, new float[] {0f, 0.5f, 1f},
+                    Shader.TileMode.CLAMP));
+        }
         canvas.drawRoundRect(rimRect, radius - inset, radius - inset, rim);
         canvas.restore();
     }

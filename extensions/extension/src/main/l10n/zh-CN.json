@@ -121,6 +121,8 @@
   "startup_profile": "已保存",
   "startup_search": "搜索",
   "startup_tab_description": "仅从应用图标启动时生效。搜索已隐藏时打开主页。",
+  "liquid_glass_title": "液态玻璃",
+  "liquid_glass_description": "为底部导航栏按钮添加半透明磨砂玻璃效果。",
   "startup_tab_title": "启动页面",
   "success": "壁纸设置成功。",
   "system_share_sheet_description": "通过 Android 自带的分享面板分享 Pin，可发送到所有已安装的应用。图板、个人主页和对话仍使用 Pinterest 的面板。",

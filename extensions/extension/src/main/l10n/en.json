@@ -121,6 +121,8 @@
   "startup_profile": "Saved",
   "startup_search": "Search",
   "startup_tab_description": "Only when opening from the app icon. Hidden Search falls back to Home.",
+  "liquid_glass_title": "Liquid Glass",
+  "liquid_glass_description": "Give the bottom navigation buttons a translucent, blurred glass effect.",
   "startup_tab_title": "Startup screen",
   "success": "Wallpaper set.",
   "system_share_sheet_description": "Uses the Android share menu for Pins. Boards, profiles and conversations keep the Pinterest menu.",
