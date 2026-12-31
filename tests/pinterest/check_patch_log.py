@@ -103,7 +103,7 @@ def main():
     hooks = [line for line in log.splitlines() if "[morphe]" in line and ": hooked to " in line]
     expected_hooks = {**HOOKS, "restore the Firebase Installations certificate header": int(args.firebase_registration)}
     expected_hooks["glass tiles for FloatingBottomNavBar"] = int(args.liquid_glass)
-    expected_hooks["route credential provider and messaging to microG-RE"] = int(args.microg)
+    expected_hooks["route credential provider and messaging to Morphe MicroG 8.0+"] = int(args.microg)
     expected_hooks["bind responsive image download action"] = int(has_image_and_saved_menu)
     expected_hooks["saved account row actions; native switch preserved"] = int(targets[0] in {"14.46.0", "14.47.0"})
     expected_hooks["saved account modal actions; native switch preserved"] = int(targets[0] in {"14.46.0", "14.47.0"})

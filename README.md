@@ -32,7 +32,7 @@
 | [Download pin from long press](#download-pin-from-long-press) | Adds a download action to the long-press pin menu, including the list layout on Pinterest 14.45.0. |  |
 | [Download video](#download-video) | Adds a "Download video" option to the pin menu, saving the clip to the Downloads folder. |  |
 | [Filter pin menu actions](#filter-pin-menu-actions) | Hides selected native pin menu actions by their localized labels, one per line. |  |
-| [GmsCore support for Pinterest](#gmscore-support-for-pinterest) | Enables Google sign-in and push registration through microG-RE when available. Email sign-in remains available. |  |
+| [GmsCore support for Pinterest](#gmscore-support-for-pinterest) | Enables Google sign-in and push registration through Morphe MicroG 8.0+ when available. Email sign-in remains available. |  |
 | [Hide Create nav button](#hide-create-nav-button) | Hides the "+" (create Pin) navigation button, when enabled in Morphe settings. |  |
 | [Hide Notifications nav button](#hide-notifications-nav-button) | Hides the notifications navigation button, when enabled in Morphe settings. |  |
 | [Hide Search nav button](#hide-search-nav-button) | Hides the search navigation button, when enabled in Morphe settings. |  |
@@ -91,9 +91,10 @@ Add this repository as a patch source in Morphe Manager. Choose a supported app
 version from the list above, select the patches you want, then patch and install
 the APK.
 
-For Pinterest, email and password sign-in works without microG-RE. To use Google
-sign-in, enable **GmsCore support for Pinterest** and add your Google account to
-microG-RE first.
+For Pinterest Google sign-in, enable **GmsCore support for Pinterest** and add
+your Google account to Morphe MicroG 8.0+ first. See the
+[authentication notes](docs/pinterest/AUTHENTICATION.md) for provider compatibility
+and the email/password diagnostic comparison.
 
 ## Development
 

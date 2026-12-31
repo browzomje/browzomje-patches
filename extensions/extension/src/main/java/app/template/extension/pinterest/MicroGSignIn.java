@@ -14,8 +14,8 @@ public final class MicroGSignIn {
     public static boolean canStart() {
         android.app.Application context = MorpheSettingsStore.appContext();
         if (context == null) return false;
-        Intent signIn = new Intent("app.revanced.android.gms.auth.api.identity.service.signin.START")
-                .setPackage("app.revanced.android.gms");
+        Intent signIn = new Intent("app.morphe.android.gms.auth.api.identity.service.signin.START")
+                .setPackage("app.morphe.android.gms");
         if (context.getPackageManager().resolveService(signIn, 0) != null) return true;
         PinterestUtils.showNativeToast(context, MorpheStrings.get(MorpheStrings.MICROG_SIGNIN_MISSING));
         return false;

@@ -23,7 +23,7 @@ import org.w3c.dom.Element
 
 private const val PATCH_NAME = "GmsCore support for Pinterest"
 private const val STOCK_PACKAGE = "com.google.android.gms"
-private const val MICROG_PACKAGE = "app.revanced.android.gms"
+private const val MICROG_PACKAGE = "app.morphe.android.gms"
 private const val ORIGINAL_SIGNER_SHA1 = "b6a74dbcb894b0f73d8c485c72eb1247a8f027ca"
 private const val MESSAGING_RECEIVE = "com.google.android.c2dm.intent.RECEIVE"
 private const val MESSAGING_REGISTER = "com.google.android.c2dm.intent.REGISTER"
@@ -31,7 +31,7 @@ private const val TOKEN_REQUEST = "com.google.iid.TOKEN_REQUEST"
 private const val GOOGLE_SIGN_IN = "com.google.android.gms.auth.api.identity.service.signin.START"
 private const val IDENTITY_CREDENTIALS = "com.google.android.gms.identitycredentials.service.START"
 
-// Endpoint names shared by Pinterest 14.43.0 and the supported microG-RE provider.
+// Endpoint names shared by Pinterest 14.43.0 and the supported Morphe MicroG 8.0+ provider.
 private val routedNames = setOf(
     "com.google", STOCK_PACKAGE, MESSAGING_RECEIVE, MESSAGING_REGISTER, TOKEN_REQUEST,
     "com.google.android.c2dm.permission.SEND", "com.google.android.c2dm.permission.RECEIVE",
@@ -60,12 +60,12 @@ private val routedAuthorities = setOf(
 
 private fun microGName(value: String): String? {
     if (value in routedNames || value in routedAuthorities) {
-        return "app.revanced" + value.removePrefix("com.google")
+        return "app.morphe" + value.removePrefix("com.google")
     }
     if (!value.startsWith("content://")) return null
     val authority = value.removePrefix("content://").substringBefore('/')
     if (authority !in routedAuthorities) return null
-    return "content://app.revanced" + value.removePrefix("content://com.google")
+    return "content://app.morphe" + value.removePrefix("content://com.google")
 }
 
 private val microGManifestPatch = resourcePatch {
@@ -109,7 +109,7 @@ private data class FieldRoute(val owner: String, val name: String, val value: St
 @Suppress("unused")
 val pinterestGmsCorePatch = bytecodePatch(
     name = PATCH_NAME,
-    description = "Enables Google sign-in and push registration through microG-RE when available. Email sign-in remains available.",
+    description = "Enables Google sign-in and push registration through Morphe MicroG 8.0+ when available. Email sign-in remains available.",
     default = true,
 ) {
     compatibleWith(Compatibility(
@@ -238,6 +238,6 @@ val pinterestGmsCorePatch = bytecodePatch(
 
         PatchLog.hooked(PATCH_NAME, mutableClassDefBy(frameworkMethod.definingClass).methods.single {
             it.name == frameworkMethod.name && it.parameterTypes.isEmpty() && it.returnType == "Z"
-        }, "route credential provider and messaging to microG-RE")
+        }, "route credential provider and messaging to Morphe MicroG 8.0+")
     }
 }
