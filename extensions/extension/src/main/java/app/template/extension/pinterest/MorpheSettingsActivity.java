@@ -149,6 +149,10 @@ public final class MorpheSettingsActivity extends Activity {
                 MorpheStrings.get(MorpheStrings.KEEP_HOME_FEED_DESCRIPTION),
                 MorpheSettingsStore.KEY_KEEP_HOME_FEED,
                 MorpheSettingsStore.effective(MorpheSettingsStore.KEY_KEEP_HOME_FEED));
+        if (AccountLock.isAvailable()) {
+            addSectionHeader(root, MorpheStrings.get("section_security"), "ic_vr_lock_gestalt");
+            AccountLockSettings.addRow(this, root);
+        }
         addBackupSection(root);
         addDiagnosticsSection(root);
 
