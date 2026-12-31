@@ -1,3 +1,10 @@
+## [1.24.0-dev.2](https://github.com/browzomje/browzomje-patches/compare/v1.24.0-dev.1...v1.24.0-dev.2) (2026-12-31)
+
+### 🐛 Bug Fixes
+
+* **Pinterest:** handle cloned download feedback ([45e1129](https://github.com/browzomje/browzomje-patches/commit/45e112926f08312f913604c6eda16f3abe030666)), closes [#88](https://github.com/browzomje/browzomje-patches/issues/88)
+* **Pinterest:** route GmsCore support to Morphe MicroG 8 ([f8a4a8f](https://github.com/browzomje/browzomje-patches/commit/f8a4a8fac7ecd79865e1a9b0029798c8c6fac8d1)), closes [#85](https://github.com/browzomje/browzomje-patches/issues/85)
+
 ## [1.24.0-dev.1](https://github.com/browzomje/browzomje-patches/compare/v1.23.0...v1.24.0-dev.1) (2026-12-31)
 
 ### 🐛 Bug Fixes
