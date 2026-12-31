@@ -1,0 +1,51 @@
+name: App version / compatibility request
+description: Request support for a new version of a supported app.
+title: 'feat: support Pinterest '
+body:
+- type: markdown
+  attributes:
+    value: Search open and closed issues first. Check the currently supported versions in [the README](https://github.com/browzomje/browzomje-patches#readme). Do **not** upload copyrighted APK/XAPK/APKM files.
+- type: input
+  id: app_version
+  attributes:
+    label: App and exact target version
+    description: 'For example: Pinterest 14.48.0 (do not write "latest").'
+  validations:
+    required: true
+- type: dropdown
+  id: format
+  attributes:
+    label: Distribution format
+    description: Format available from the source page.
+    options:
+    - Universal APK
+    - XAPK / APKM / Split bundle
+    - Not sure
+  validations:
+    required: true
+- type: input
+  id: source_link
+  attributes:
+    label: Source page URL (metadata only)
+    description: Link to a trusted listing (for example, APKMirror). Do not attach the APK file itself.
+  validations:
+    required: false
+- type: textarea
+  id: notes
+  attributes:
+    label: Notes and screenshots
+    description: |-
+      Mention any UI changes or broken patches you noticed on this version.
+      Please resize large phone screenshots using an HTML `<img>` tag with `width="280"` (or `width="320"`) instead of raw `![image](url)`.
+      Example: `<img width="280" alt="New UI screenshot" src="https://github.com/user-attachments/assets/example-id" />`
+  validations:
+    required: false
+- type: checkboxes
+  id: checks
+  attributes:
+    label: Before submitting
+    options:
+    - label: I searched open and closed issues for duplicates.
+      required: true
+    - label: I did not upload copyrighted APK files or private information.
+      required: true

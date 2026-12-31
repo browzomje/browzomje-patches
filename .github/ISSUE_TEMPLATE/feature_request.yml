@@ -47,7 +47,10 @@ body:
   id: alternatives
   attributes:
     label: Alternatives and examples
-    description: Other approaches, screenshots, recordings or public example Pin links. Avoid private boards.
+    description: |-
+      Other approaches, screenshots, recordings, or public example Pin links. Avoid private boards.
+      Please resize large phone screenshots using an HTML `<img>` tag with `width="280"` (or `width="320"`) instead of raw `![image](url)`.
+      Example: `<img width="280" alt="UI example" src="https://github.com/user-attachments/assets/example-id" />`
   validations:
     required: false
 - type: checkboxes

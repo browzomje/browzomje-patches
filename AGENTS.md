@@ -13,6 +13,16 @@
 - Preserve native inputs, callbacks, and fallback behavior. For media actions, use the current selection supplied by the app and keep the identity tied to the request. Validate data before replacing the native action. Cover old saved state and check persistence and retry paths when changing background work.
 - Keep fixture values synthetic or deliberately public. Keep device logs, app dumps, screenshots, credentials, APKs, and extracted upstream source out of commits. Use neutral English for commits and public documentation.
 
+## User-facing features, settings, and safety
+
+- **Morphe settings integration**: Every new user-facing feature must expose a control in `MorpheSettingsActivity`, gated by an `isAvailable()` method flipped to `true` by the patch (and guarded by `Build.VERSION.SDK_INT` when API-gated). Optional or experimental features must be opt-in (`default = false` on the patch, `defaultOf(key) == false` in `MorpheSettingsStore`, and excluded from `applyRecommended()`). When feasible, apply preference changes live via `SharedPreferences.OnSharedPreferenceChangeListener` without requiring an app restart, and skip `showRestartNotice()` for live keys.
+- **Localization and settings search**: Never hardcode user-visible strings in Java extension classes. Add all titles, descriptions, labels, and messages to every catalog under `extensions/extension/src/main/l10n/*.json` (38 tables) with matching placeholders (`%1`, `%2`, …). Ensure every new setting is searchable in both the active locale and English: top-level rows in `MorpheSettingsActivity` are indexed automatically via `searchableText` + `MorpheStrings.searchAliases`; controls inside settings dialogs or panels must also be registered in `SettingsGroups.ENTRIES`. Validate with `python3 tests/pinterest/check_settings_locales.py`, `python3 tests/pinterest/test_settings_search.py`, `python3 tests/pinterest/test_settings_dependencies.py`, and (when adding store keys) `python3 tests/pinterest/test_startup_backup.py`.
+- **Android Lint, rendering efficiency, and security/privacy**:
+  - Annotate SDK-guarded calls with `@TargetApi(...)` (or isolate newer SDK types in a dedicated static inner class) so `./gradlew build` and Android Lint pass with zero `NewApi` errors.
+  - Never run unconditional per-frame `ViewTreeObserver.OnPreDrawListener` loops that call `invalidate()` every frame (causes continuous idle rendering and battery drain); use event-driven listeners (`OnScrollChangedListener`, `OnGlobalLayoutListener`, `OnWindowFocusChangeListener`), cache shaders and paints across `draw()`, and detach observers when disabled or detached.
+  - Never log account IDs, usernames, tokens, PINs, or private Pin data to Android logcat or `MorpheLog`.
+  - Security and lock features must fail closed (never unlock on setup failure), confirm the target state before unlocking, enforce lockout on all PIN verification paths, and require verifying the existing PIN before disabling protection or changing/removing a PIN.
+
 ## Test workflow
 
 1. Run `./gradlew build` with the configured JDK, Android SDK, and package dependencies. It compiles the bundle and runs lint.

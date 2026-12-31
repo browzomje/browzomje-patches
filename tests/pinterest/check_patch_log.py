@@ -69,6 +69,7 @@ def main():
     parser.add_argument("--bottom-bar-messages", action="store_true", help="expect the optional Messages tab")
     parser.add_argument("--bottom-bar-create", action="store_true", help="expect the optional Create button")
     parser.add_argument("--quick-save", action="store_true", help="expect the optional quick save patch")
+    parser.add_argument("--liquid-glass", action="store_true", help="expect the optional glass navigation hook")
     args = parser.parse_args()
     log = args.log.read_text()
     targets = re.findall(r"Filtering patches for com\.pinterest v(\S+)\.\.\.", log)
@@ -80,6 +81,8 @@ def main():
 
     applied = Counter(re.findall(r"^INFO: Applied: (.+?)\s*$", log, re.MULTILINE))
     expected = Counter(PATCHES)
+    if args.liquid_glass:
+        expected["Liquid glass navigation"] = 1
     has_image_and_saved_menu = targets[0] in IMAGE_AND_SAVED_MENU_VERSIONS
     has_compose_menu = targets[0] in COMPOSE_MENU_VERSIONS
     if has_image_and_saved_menu:
@@ -99,7 +102,8 @@ def main():
     errors.extend(f"unexpected or repeated patch: {name}" for name in applied - expected)
     hooks = [line for line in log.splitlines() if "[morphe]" in line and ": hooked to " in line]
     expected_hooks = {**HOOKS, "restore the Firebase Installations certificate header": int(args.firebase_registration)}
-    expected_hooks["route credential provider and messaging to microG-RE"] = int(args.microg)
+    expected_hooks["glass tiles for FloatingBottomNavBar"] = int(args.liquid_glass)
+    expected_hooks["route credential provider and messaging to Morphe MicroG 8.0+"] = int(args.microg)
     expected_hooks["bind responsive image download action"] = int(has_image_and_saved_menu)
     expected_hooks["saved account row actions; native switch preserved"] = int(targets[0] in {"14.46.0", "14.47.0"})
     expected_hooks["saved account modal actions; native switch preserved"] = int(targets[0] in {"14.46.0", "14.47.0"})

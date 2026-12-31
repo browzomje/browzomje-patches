@@ -1,3 +1,32 @@
+## [1.24.0-dev.3](https://github.com/browzomje/browzomje-patches/compare/v1.24.0-dev.2...v1.24.0-dev.3) (2026-12-31)
+
+### 🐛 Bug Fixes
+
+* **pinterest:** harden account lock security, UX, and localization ([f1bded5](https://github.com/browzomje/browzomje-patches/commit/f1bded5a650b3130fe77c3e87cb73ae0155c741e))
+* **pinterest:** refine account lock UX, per-account sessions, and native switcher tracking ([0eb640e](https://github.com/browzomje/browzomje-patches/commit/0eb640e86c59744e47c4226cad3ac115e0511446))
+
+### ✨ New Features
+
+* add a PIN account lock that also switches accounts ([b890469](https://github.com/browzomje/browzomje-patches/commit/b890469e88a26dd3c0f84f8447ceb967b047a129))
+
+## [1.24.0-dev.2](https://github.com/browzomje/browzomje-patches/compare/v1.24.0-dev.1...v1.24.0-dev.2) (2026-12-31)
+
+### 🐛 Bug Fixes
+
+* **Pinterest:** handle cloned download feedback ([45e1129](https://github.com/browzomje/browzomje-patches/commit/45e112926f08312f913604c6eda16f3abe030666)), closes [#88](https://github.com/browzomje/browzomje-patches/issues/88)
+* **Pinterest:** route GmsCore support to Morphe MicroG 8 ([f8a4a8f](https://github.com/browzomje/browzomje-patches/commit/f8a4a8fac7ecd79865e1a9b0029798c8c6fac8d1)), closes [#85](https://github.com/browzomje/browzomje-patches/issues/85)
+
+## [1.24.0-dev.1](https://github.com/browzomje/browzomje-patches/compare/v1.23.0...v1.24.0-dev.1) (2026-12-31)
+
+### 🐛 Bug Fixes
+
+* **pinterest:** annotate guarded Android APIs in liquid glass navigation ([1337b6f](https://github.com/browzomje/browzomje-patches/commit/1337b6f838b9624344d260f9a29f4420641bea21))
+* **pinterest:** make liquid glass opt-in, localized, and event-driven ([1f13eed](https://github.com/browzomje/browzomje-patches/commit/1f13eed596427ef13ffc959e11002c9b4f1e047e))
+
+### ✨ New Features
+
+* add liquid glass navigation ([3c48024](https://github.com/browzomje/browzomje-patches/commit/3c48024dc73d3dda16c21aa145e4a6afa46dfdde))
+
 ## [1.23.0](https://github.com/browzomje/browzomje-patches/compare/v1.22.1...v1.23.0) (2026-12-09)
 
 ### ✨ New Features

@@ -7,18 +7,19 @@
 ## Patch list
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.23.0](https://github.com/browzomje/browzomje-patches/releases/tag/v1.23.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;46 patches total
+> **[v1.24.0-dev.3](https://github.com/browzomje/browzomje-patches/releases/tag/v1.24.0-dev.3)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;48 patches total
 <details open>
-<summary>📦 Pinterest&nbsp;&nbsp;•&nbsp;&nbsp;41 patches</summary>
+<summary>📦 Pinterest&nbsp;&nbsp;•&nbsp;&nbsp;43 patches</summary>
 <br>
 
 **🎯 Supported versions:**
 
-| 14.39.0 | 14.43.0 | 14.44.0 | 14.45.0 | 14.46.0 | 14.47.0 |
-| :---: | :---: | :---: | :---: | :---: | :---: |
+| 14.46.0 | 14.47.0 |
+| :---: | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
+| [Account lock](#account-lock) | Shows a lock screen on launch. Each saved account gets its own password, and the password you type opens that account. Passwords are set in Morphe settings. |  |
 | [Choose startup tab](#choose-startup-tab) | Choose Home, Search or Saved for fresh launcher starts. Keeps deep links, notifications and restored sessions unchanged. Configure in Morphe settings. |  |
 | [Copy direct link](#copy-direct-link) | Adds a "Copy direct link" option to the pin menu, copying the direct CDN media link instead of the Pinterest web link. |  |
 | [Disable AppsFlyer tracking](#disable-appsflyer-tracking) | Neutralises the AppsFlyer attribution SDK, so no install, event or uninstall data leaves the device. |  |
@@ -32,7 +33,7 @@
 | [Download pin from long press](#download-pin-from-long-press) | Adds a download action to the long-press pin menu, including the list layout on Pinterest 14.45.0. |  |
 | [Download video](#download-video) | Adds a "Download video" option to the pin menu, saving the clip to the Downloads folder. |  |
 | [Filter pin menu actions](#filter-pin-menu-actions) | Hides selected native pin menu actions by their localized labels, one per line. |  |
-| [GmsCore support for Pinterest](#gmscore-support-for-pinterest) | Enables Google sign-in and push registration through microG-RE when available. Email sign-in remains available. |  |
+| [GmsCore support for Pinterest](#gmscore-support-for-pinterest) | Enables Google sign-in and push registration through Morphe MicroG 8.0+ when available. Email sign-in remains available. |  |
 | [Hide Create nav button](#hide-create-nav-button) | Hides the "+" (create Pin) navigation button, when enabled in Morphe settings. |  |
 | [Hide Notifications nav button](#hide-notifications-nav-button) | Hides the notifications navigation button, when enabled in Morphe settings. |  |
 | [Hide Search nav button](#hide-search-nav-button) | Hides the search navigation button, when enabled in Morphe settings. |  |
@@ -44,6 +45,7 @@
 | [Hide screenshot share menu](#hide-screenshot-share-menu) | Removes the panel Pinterest opens after a screenshot, and stops it watching for screenshots where possible. |  |
 | [Hide search history](#hide-search-history) | Hides the "Recent searches" section on the search screen and below the search bar. Pinterest still logs searches server-side. |  |
 | [Keep Home feed](#keep-home-feed) | Keeps the Home feed when returning to Home instead of refreshing automatically. Pull-to-refresh remains available. Off by default and in the recommended preset; enable it in Morphe settings. |  |
+| [Liquid glass navigation](#liquid-glass-navigation) | Adds an optional Liquid Glass switch to Morphe navigation settings. Off by default. Requires Android 12 or newer. |  |
 | [Morphe runtime names](#morphe-runtime-names) | Resolves the class Pinterest builds its toasts with, so Morphe's messages look like the app's own. |  |
 | [Morphe settings entry](#morphe-settings-entry) | Adds the "Morphe" item to the Account Settings list to open the toggle screen. |  |
 | [Morphe settings screen (label)](#morphe-settings-screen-label) | Renames the reused string resource for the "Morphe" entry in Settings, across all languages. |  |
@@ -90,9 +92,10 @@ Add this repository as a patch source in Morphe Manager. Choose a supported app
 version from the list above, select the patches you want, then patch and install
 the APK.
 
-For Pinterest, email and password sign-in works without microG-RE. To use Google
-sign-in, enable **GmsCore support for Pinterest** and add your Google account to
-microG-RE first.
+For Pinterest Google sign-in, enable **GmsCore support for Pinterest** and add
+your Google account to Morphe MicroG 8.0+ first. See the
+[authentication notes](docs/pinterest/AUTHENTICATION.md) for provider compatibility
+and the email/password diagnostic comparison.
 
 ## Development
 

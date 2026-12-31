@@ -36,6 +36,13 @@ body:
     description: Morphe Manager / CLI version; mention other patch sources used.
   validations:
     required: true
+- type: input
+  id: microg_cloner
+  attributes:
+    label: MicroG / app cloner (if applicable)
+    description: 'For example: Morphe MicroG 8.0+, Dual Apps / Island / Shelter, or none.'
+  validations:
+    required: false
 - type: textarea
   id: settings
   attributes:
@@ -76,8 +83,10 @@ body:
   id: evidence
   attributes:
     label: Logs and screenshots
-    description: Attach relevant logs, screenshots or a short recording. Remove private data. Do not paste an entire
-      unrelated log.
+    description: |-
+      Attach relevant logs, screenshots, or a short recording. Remove private data and do not paste an entire unrelated log.
+      Please resize large phone screenshots using an HTML `<img>` tag with `width="280"` (or `width="320"`) instead of raw `![image](url)`.
+      Example: `<img width="280" alt="Settings toggle screenshot" src="https://github.com/user-attachments/assets/example-id" />`
   validations:
     required: false
 - type: checkboxes

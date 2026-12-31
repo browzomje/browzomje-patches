@@ -13,15 +13,40 @@ class CheckStartupTabDex {
  static List<Instruction> code(Method m){var list=new ArrayList<Instruction>();m.getImplementation().getInstructions().forEach(list::add);return list;}
  static String ref(Instruction i){return i instanceof ReferenceInstruction r?r.getReference().toString():"";}
  public static void main(String[]args)throws Exception {
+ boolean glass=Arrays.asList(args).contains("--liquid-glass");
+ boolean withAccountLock=Arrays.asList(args).contains("--account-lock");
  var before=load(args[0]);var after=load(args[1]);String type="Lcom/pinterest/activityLibrary/activity/task/activity/MainActivity;";int modified=0;
  for(Method source:before.get(type).getMethods()) {
   if(source.getImplementation()==null)continue;
   Method target=null;for(Method m:after.get(type).getMethods())if(source.toString().equals(m.toString()))target=m;
   check(target!=null,"original method retained");var a=code(source);var b=code(target);int added=source.getName().equals("onCreate")?1:0;
+  int regs=target.getImplementation().getRegisterCount();
+  if(added==1) {
+   var optionalHooks=new ArrayList<String>();
+   if(glass)optionalHooks.add("Lapp/browzomje/extension/pinterest/LiquidGlassNav;");
+   if(withAccountLock)optionalHooks.add("Lapp/browzomje/extension/pinterest/AccountLock;");
+   for(String ext:optionalHooks) {
+    String hook=ext+"->onMainCreate(Ljava/lang/Object;Ljava/lang/Object;)V";
+    int idx=-1;
+    for(int i=0;i<=optionalHooks.size() && i<b.size();i++)if(ref(b.get(i)).equals(hook)){idx=i;break;}
+    check(idx>=0,"missing entry hook "+hook);
+    Instruction call=b.remove(idx);
+    check(call.getOpcode()==Opcode.INVOKE_STATIC_RANGE,"wide entry call "+hook);
+    var range=(RegisterRangeInstruction)call;
+    check(range.getRegisterCount()==2&&range.getStartRegister()==regs-2,"Activity and saved state passed to "+hook);
+    var extension=after.get(ext);
+    boolean available=false;
+    for(Method m:extension.getMethods())if(m.getName().equals("isAvailable")){
+     var body=code(m);
+     available=body.get(0) instanceof NarrowLiteralInstruction v&&v.getNarrowLiteral()==1&&body.get(1).getOpcode()==Opcode.RETURN;
+    }
+    check(available,"isAvailable() returns true for "+ext);
+   }
+  }
   check(b.size()==a.size()+added,"only onCreate entry changed");
-  check(source.getImplementation().getRegisterCount()==target.getImplementation().getRegisterCount(),"frame unchanged");
+  check(source.getImplementation().getRegisterCount()==regs,"frame unchanged");
   for(int i=0;i<a.size();i++)check(a.get(i).getOpcode()==b.get(i+added).getOpcode()&&ref(a.get(i)).equals(ref(b.get(i+added))),"native router/lifecycle retained");
-  if(added==1){modified++;check(b.get(0).getOpcode()==Opcode.INVOKE_STATIC_RANGE,"wide entry call");check(ref(b.get(0)).contains("StartupTab;->onMainCreate(Ljava/lang/Object;Ljava/lang/Object;)V"),"startup hook");var range=(RegisterRangeInstruction)b.get(0);check(range.getRegisterCount()==2&&range.getStartRegister()==target.getImplementation().getRegisterCount()-2,"Activity and saved state passed");}
+  if(added==1){modified++;check(b.get(0).getOpcode()==Opcode.INVOKE_STATIC_RANGE,"wide entry call");check(ref(b.get(0)).contains("StartupTab;->onMainCreate(Ljava/lang/Object;Ljava/lang/Object;)V"),"startup hook");var range=(RegisterRangeInstruction)b.get(0);check(range.getRegisterCount()==2&&range.getStartRegister()==regs-2,"Activity and saved state passed");}
  }
  String launcher="Lcom/pinterest/activity/PinterestActivity;";int launcherHooks=0;
  for(Method source:before.get(launcher).getMethods()) {

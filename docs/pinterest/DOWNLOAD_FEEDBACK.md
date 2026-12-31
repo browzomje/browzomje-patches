@@ -24,3 +24,31 @@ Board requests form a durable FIFO. Only its head loads board pages, and only on
 5. Queue two boards. Check intermediate counts, a separate temporary queued notice and one active board at a time. The second must begin only after the first finishes.
 6. Background and reopen the app during a batch. Check that current progress returns and the queue retains its order.
 7. Check a board with more Pins than initially visible, including sections and direct videos. Compare saved, failed and skipped counts with actual output. Streaming-only videos remain explicitly skipped for external-app handling.
+
+## Cloned application resources (#88)
+
+Success feedback first looks up the native label in the original resource
+namespace and then in the active application package. It never reads string ID
+zero. If the label is absent or unreadable, it uses the existing localized
+`image_download_saved` catalog entry while retaining the actual destination.
+Native duplicate suppression identifies the resource by entry name so it also
+works when a clone patch renames the resource package.
+
+`test_download_feedback.py` covers original and cloned namespaces, missing and
+unreadable labels, preserved callbacks and one terminal confirmation.
+`android_download_feedback_smoke.py --sdk <SDK> --output-dir <LOCAL_OUTPUT>` runs
+the production helper in a disposable synthetic package using real Android
+resources. It checks the missing original namespace, cloned-label lookup,
+duplicate suppression and missing-label fallback, then uninstalls its fixture.
+It does not read or modify Pinterest sessions. All generated APKs, keys and raw
+instrumentation output stay in the supplied local output directory.
+
+Gradle build/lint, all 37 JVM suites and full APK/DEX checks passed on Pinterest
+14.47.0 and 14.46.0. The Android fixture passed on an authorized device. Full
+Android 17 behavior and the exact third-party clone combination from the report
+remain unverified.
+
+The in-place Pinterest 14.47.0 candidate also passed a public-fixture image
+download: installed APK digest matched, the resulting image was complete and
+Pinterest remained resumed afterwards. This used the original application
+package, so it supplements the separate synthetic clone-resource test.

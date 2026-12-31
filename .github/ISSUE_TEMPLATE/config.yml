@@ -1,1 +1,8 @@
 blank_issues_enabled: false
+contact_links:
+  - name: Supported versions & README
+    url: https://github.com/browzomje/browzomje-patches#readme
+    about: Check supported Pinterest versions and available patches before opening an issue.
+  - name: Releases
+    url: https://github.com/browzomje/browzomje-patches/releases
+    about: Check if your issue is already fixed in the latest stable or dev release.
