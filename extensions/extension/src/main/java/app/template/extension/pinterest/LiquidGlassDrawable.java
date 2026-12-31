@@ -26,6 +26,7 @@ import android.view.View;
  * <p>The backdrop is the view passed as {@code source}. It is drawn into the node every time the
  * surface is drawn, offset by where the tile sits over it, so the glass follows scrolling.
  */
+@android.annotation.TargetApi(31)
 final class LiquidGlassDrawable extends Drawable {
     private static final String SHADER = ""
             + "uniform shader content;\n"
@@ -171,6 +172,7 @@ final class LiquidGlassDrawable extends Drawable {
     }
 
     /** Kept in its own class so Android 12 never loads the Android 13 shader types. */
+    @android.annotation.TargetApi(33)
     private static final class Agsl {
         static RenderEffect chain(RenderEffect blur, String source, int w, int h, float radius) {
             RuntimeShader shader = new RuntimeShader(source);

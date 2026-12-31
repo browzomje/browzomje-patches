@@ -145,6 +145,7 @@ public final class LiquidGlassNav {
         }
     }
 
+    @android.annotation.TargetApi(24)
     private static float radiusOf(Drawable background, View tile) {
         float radius = 0f;
         if (background instanceof GradientDrawable) {
