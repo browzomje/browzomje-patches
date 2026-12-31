@@ -76,7 +76,7 @@ class CheckMicroGRouteDex {
     }
 
     private static void record(Map<String, Integer> counts, String value) {
-        if (ROUTES.contains(value) || value.startsWith("app.revanced")) counts.merge(value, 1, Integer::sum);
+        if (ROUTES.contains(value) || (value.startsWith("app.morphe") || value.startsWith("app.revanced"))) counts.merge(value, 1, Integer::sum);
     }
 
     private static void check(boolean passed, String detail) {
@@ -87,11 +87,13 @@ class CheckMicroGRouteDex {
         Result before = read(args[0]);
         Result after = read(args[1]);
         for (String route : ROUTES) {
-            String replacement = "app.revanced" + route.substring("com.google".length());
+            String replacement = "app.morphe" + route.substring("com.google".length());
             check(before.routes().getOrDefault(route, 0) > 0, "original route missing " + route);
             check(after.routes().getOrDefault(route, 0) == 0, "stock route remains " + route);
             check(after.routes().getOrDefault(replacement, 0) > 0, "replacement missing " + replacement);
         }
+        check(after.routes().keySet().stream().noneMatch(value -> value.startsWith("app.revanced")),
+                "legacy provider route remains");
         check(before.frameworkProviders() == 1 && before.disabledProviders() == 0
                 && after.frameworkProviders() == 1 && after.disabledProviders() == 1,
                 "only the selected build disables Android's framework provider");

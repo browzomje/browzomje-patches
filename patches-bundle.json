@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-09T16:55:20",
-  "description": "## [1.23.0](https://github.com/browzomje/browzomje-patches/compare/v1.22.1...v1.23.0) (2026-12-09)\n\n### ✨ New Features\n\n* **Pinterest:** support 14.47 and streamline account switching ([655cb4f](https://github.com/browzomje/browzomje-patches/commit/655cb4fd9f42aefecdcfc1654c95419cb96454c2))",
-  "download_url": "https://github.com/browzomje/browzomje-patches/releases/download/v1.23.0/patches-1.23.0.mpp",
+  "created_at": "2026-12-31T02:29:57",
+  "description": "## [1.24.0-dev.2](https://github.com/browzomje/browzomje-patches/compare/v1.24.0-dev.1...v1.24.0-dev.2) (2026-12-31)\n\n### 🐛 Bug Fixes\n\n* **Pinterest:** handle cloned download feedback ([45e1129](https://github.com/browzomje/browzomje-patches/commit/45e112926f08312f913604c6eda16f3abe030666)), closes [#88](https://github.com/browzomje/browzomje-patches/issues/88)\n* **Pinterest:** route GmsCore support to Morphe MicroG 8 ([f8a4a8f](https://github.com/browzomje/browzomje-patches/commit/f8a4a8fac7ecd79865e1a9b0029798c8c6fac8d1)), closes [#85](https://github.com/browzomje/browzomje-patches/issues/85)",
+  "download_url": "https://github.com/browzomje/browzomje-patches/releases/download/v1.24.0-dev.2/patches-1.24.0-dev.2.mpp",
   "signature_download_url": "",
-  "version": "1.23.0"
+  "version": "1.24.0-dev.2"
 }
