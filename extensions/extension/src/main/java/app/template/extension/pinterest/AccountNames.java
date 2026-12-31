@@ -8,6 +8,7 @@ import android.graphics.Outline;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -47,7 +48,38 @@ final class AccountNames {
     private static final int AVATAR_SIZE_PX = 128;
     private static final Pattern HANDLE = Pattern.compile("@?[A-Za-z0-9_.]{3,30}");
     private static final long SETTLE_MS = 700L;
+    private static final long MANUAL_PICKER_WINDOW_MS = 15_000L;
     private static final Map<View, String> ROWS = new WeakHashMap<>();
+    private static volatile long manualPickerOpenedAt;
+    private static volatile String pendingManualTargetId;
+    private static volatile long pendingManualTargetAt;
+
+    /** Returns true once if the user recently opened Pinterest's native account switcher manually. */
+    static boolean consumeRecentManualPicker() {
+        long at = manualPickerOpenedAt;
+        manualPickerOpenedAt = 0L;
+        return at > 0L && (SystemClock.elapsedRealtime() - at) < MANUAL_PICKER_WINDOW_MS;
+    }
+
+    /** Records the specific account row the user tapped in Pinterest's native account switcher. */
+    static void recordManualSwitchTarget(String id) {
+        if (!AccountLockStore.validId(id)) return;
+        pendingManualTargetId = id;
+        pendingManualTargetAt = SystemClock.elapsedRealtime();
+    }
+
+    /** Returns the tapped target account id once if recorded within the switch window. */
+    static String consumeManualSwitchTarget() {
+        String id = pendingManualTargetId;
+        long at = pendingManualTargetAt;
+        pendingManualTargetId = null;
+        pendingManualTargetAt = 0L;
+        if (id != null && at > 0L && (SystemClock.elapsedRealtime() - at) < MANUAL_PICKER_WINDOW_MS) {
+            manualPickerOpenedAt = 0L;
+            return id;
+        }
+        return null;
+    }
 
     /** The id last observed as the active account, or null when unknown. */
     static String currentHint(Context context) {
@@ -151,6 +183,9 @@ final class AccountNames {
 
     /** Called for every saved-account row Pinterest binds (inactive rows, or any row with its flag). */
     static void onRow(final View row, final String id, boolean current) {
+        if (!AccountSwitchBridge.isInProgress()) {
+            manualPickerOpenedAt = SystemClock.elapsedRealtime();
+        }
         ROWS.put(row, id);
         row.postDelayed(() -> {
             try {

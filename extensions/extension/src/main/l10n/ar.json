@@ -178,14 +178,13 @@
   "account_lock_too_long": "استخدم %1 أرقام على الأكثر",
   "account_lock_not_numeric": "يمكن أن يحتوي رمز PIN على أرقام فقط",
   "account_lock_save_failed": "تعذر حفظ رمز PIN",
-  "account_lock_open_unlocked": "أو الفتح بدون رمز PIN",
   "section_security": "الأمان",
   "account_lock_change_pin": "تغيير رمز PIN",
   "account_lock_disable_pin": "تعطيل رمز PIN",
-  "account_lock_choose_account": "اختر حساباً",
   "account_lock_timeout_title": "إبقاء الجلسة نشطة لمدة:",
   "account_lock_timeout_immediate": "عدم إبقاء الجلسة نشطة",
   "account_lock_timeout_min": "%1 دقيقة",
   "account_lock_timeout_hour": "ساعة واحدة",
-  "account_lock_timeout_hours": "%1 ساعات"
+  "account_lock_timeout_hours": "%1 ساعات",
+  "account_lock_switch_account": "تبديل الحساب"
 }

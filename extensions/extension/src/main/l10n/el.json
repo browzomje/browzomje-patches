@@ -178,14 +178,13 @@
   "account_lock_too_long": "Χρησιμοποιήστε το πολύ %1 ψηφία",
   "account_lock_not_numeric": "Ένα PIN μπορεί να περιέχει μόνο ψηφία",
   "account_lock_save_failed": "Δεν ήταν δυνατή η αποθήκευση του PIN",
-  "account_lock_open_unlocked": "Ή άνοιγμα χωρίς PIN",
   "section_security": "Ασφάλεια",
   "account_lock_change_pin": "Αλλαγή PIN",
   "account_lock_disable_pin": "Απενεργοποίηση PIN",
-  "account_lock_choose_account": "Επιλογή λογαριασμού",
   "account_lock_timeout_title": "Διατήρηση συνεδρίας ενεργής:",
   "account_lock_timeout_immediate": "Να μην παραμένει ενεργή",
   "account_lock_timeout_min": "%1 λεπτά",
   "account_lock_timeout_hour": "1 ώρα",
-  "account_lock_timeout_hours": "%1 ώρες"
+  "account_lock_timeout_hours": "%1 ώρες",
+  "account_lock_switch_account": "Εναλλαγή λογαριασμού"
 }

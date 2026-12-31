@@ -178,14 +178,13 @@
   "account_lock_too_long": "Použijte nejvýše %1 číslic",
   "account_lock_not_numeric": "PIN může obsahovat pouze číslice",
   "account_lock_save_failed": "PIN se nepodařilo uložit",
-  "account_lock_open_unlocked": "Nebo otevřít bez PIN",
   "section_security": "Zabezpečení",
   "account_lock_change_pin": "Změnit PIN",
   "account_lock_disable_pin": "Vypnout PIN",
-  "account_lock_choose_account": "Vybrat účet",
   "account_lock_timeout_title": "Udržet relaci aktivní:",
   "account_lock_timeout_immediate": "Neudržovat aktivní",
   "account_lock_timeout_min": "%1 min",
   "account_lock_timeout_hour": "1 hodina",
-  "account_lock_timeout_hours": "%1 hod."
+  "account_lock_timeout_hours": "%1 hod.",
+  "account_lock_switch_account": "Přepnout účet"
 }

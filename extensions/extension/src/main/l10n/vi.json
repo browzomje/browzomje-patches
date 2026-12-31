@@ -178,14 +178,13 @@
   "account_lock_too_long": "Dùng tối đa %1 chữ số",
   "account_lock_not_numeric": "Mã PIN chỉ được chứa chữ số",
   "account_lock_save_failed": "Không thể lưu mã PIN",
-  "account_lock_open_unlocked": "Hoặc mở không cần PIN",
   "section_security": "Bảo mật",
   "account_lock_change_pin": "Đổi mã PIN",
   "account_lock_disable_pin": "Tắt mã PIN",
-  "account_lock_choose_account": "Chọn tài khoản",
   "account_lock_timeout_title": "Giữ phiên hoạt động trong:",
   "account_lock_timeout_immediate": "Không giữ hoạt động",
   "account_lock_timeout_min": "%1 phút",
   "account_lock_timeout_hour": "1 giờ",
-  "account_lock_timeout_hours": "%1 giờ"
+  "account_lock_timeout_hours": "%1 giờ",
+  "account_lock_switch_account": "Đổi tài khoản"
 }

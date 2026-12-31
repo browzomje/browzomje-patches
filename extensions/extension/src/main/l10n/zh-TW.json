@@ -178,14 +178,13 @@
   "account_lock_too_long": "最多使用 %1 位數字",
   "account_lock_not_numeric": "PIN 只能包含數字",
   "account_lock_save_failed": "無法儲存 PIN",
-  "account_lock_open_unlocked": "或不輸入 PIN 直接開啟",
   "section_security": "安全性",
   "account_lock_change_pin": "變更 PIN",
   "account_lock_disable_pin": "停用 PIN",
-  "account_lock_choose_account": "選擇帳號",
   "account_lock_timeout_title": "保持工作階段有效時間：",
   "account_lock_timeout_immediate": "不保持有效",
   "account_lock_timeout_min": "%1 分鐘",
   "account_lock_timeout_hour": "1 小時",
-  "account_lock_timeout_hours": "%1 小時"
+  "account_lock_timeout_hours": "%1 小時",
+  "account_lock_switch_account": "切換帳號"
 }

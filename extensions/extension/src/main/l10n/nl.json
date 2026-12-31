@@ -178,14 +178,13 @@
   "account_lock_too_long": "Gebruik maximaal %1 cijfers",
   "account_lock_not_numeric": "Een pincode mag alleen cijfers bevatten",
   "account_lock_save_failed": "Kan pincode niet opslaan",
-  "account_lock_open_unlocked": "Of openen zonder pincode",
   "section_security": "Beveiliging",
   "account_lock_change_pin": "Pincode wijzigen",
   "account_lock_disable_pin": "Pincode uitschakelen",
-  "account_lock_choose_account": "Kies account",
   "account_lock_timeout_title": "Sessie actief houden voor:",
   "account_lock_timeout_immediate": "Niet actief houden",
   "account_lock_timeout_min": "%1 min",
   "account_lock_timeout_hour": "1 uur",
-  "account_lock_timeout_hours": "%1 uur"
+  "account_lock_timeout_hours": "%1 uur",
+  "account_lock_switch_account": "Account wisselen"
 }

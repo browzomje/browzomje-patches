@@ -18,8 +18,13 @@ contain letters and cannot be typed on the pad; set each account's PIN again.
   `MainActivity.onCreate` (stable class and method, the same anchor as the startup-tab
   patch), posted to the main looper so Pinterest finishes its own start-up first.
 - Each saved account can have one PIN, set in Morphe settings > Security > Account lock. Multiple
-  accounts may share the same PIN; when a typed PIN matches more than one account, a chooser lets
-  the user pick which account to open.
+  accounts may share the same PIN, and each account is always verified individually on the lock
+  screen (never unlocking other accounts automatically).
+- On launch, Pinterest opens directly into the last active account if it has no PIN or its session
+  is still open; otherwise the lock screen targets that specific account with its avatar and name.
+- A **Switch account** button on the lock screen highlights the currently selected account and lets
+  the user pick another saved account, prompting for a PIN only if the chosen account has one and
+  its session has expired.
 - A PIN must have 4 to 12 digits.
 - Lock activation is automatic: if no account has a PIN, Pinterest opens without locking; if at
   least one account has a PIN, the lock is active.

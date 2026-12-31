@@ -178,14 +178,13 @@
   "account_lock_too_long": "Använd högst %1 siffror",
   "account_lock_not_numeric": "En PIN får bara innehålla siffror",
   "account_lock_save_failed": "Det gick inte att spara PIN-koden",
-  "account_lock_open_unlocked": "Eller öppna utan PIN",
   "section_security": "Säkerhet",
   "account_lock_change_pin": "Ändra PIN",
   "account_lock_disable_pin": "Inaktivera PIN",
-  "account_lock_choose_account": "Välj konto",
   "account_lock_timeout_title": "Håll sessionen aktiv i:",
   "account_lock_timeout_immediate": "Håll inte aktiv",
   "account_lock_timeout_min": "%1 min",
   "account_lock_timeout_hour": "1 timme",
-  "account_lock_timeout_hours": "%1 timmar"
+  "account_lock_timeout_hours": "%1 timmar",
+  "account_lock_switch_account": "Byt konto"
 }

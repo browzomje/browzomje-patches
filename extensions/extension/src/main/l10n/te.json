@@ -178,14 +178,13 @@
   "account_lock_too_long": "గరిష్టంగా %1 అంకెలను ఉపయోగించండి",
   "account_lock_not_numeric": "PINలో అంకెలు మాత్రమే ఉండాలి",
   "account_lock_save_failed": "PINని సేవ్ చేయలేకపోయాము",
-  "account_lock_open_unlocked": "లేదా PIN లేకుండా తెరవండి",
   "section_security": "భద్రత",
   "account_lock_change_pin": "PIN మార్చండి",
   "account_lock_disable_pin": "PIN నిలిపివేయండి",
-  "account_lock_choose_account": "ఖాతాను ఎంచుకోండి",
   "account_lock_timeout_title": "సెషన్‌ను సక్రియంగా ఉంచండి:",
   "account_lock_timeout_immediate": "సక్రియంగా ఉంచవద్దు",
   "account_lock_timeout_min": "%1 నిమి.",
   "account_lock_timeout_hour": "1 గంట",
-  "account_lock_timeout_hours": "%1 గంటలు"
+  "account_lock_timeout_hours": "%1 గంటలు",
+  "account_lock_switch_account": "ఖాతాను మార్చండి"
 }

@@ -178,14 +178,13 @@
   "account_lock_too_long": "अधिकतम %1 अंक उपयोग करें",
   "account_lock_not_numeric": "PIN में केवल अंक हो सकते हैं",
   "account_lock_save_failed": "PIN सहेजा नहीं जा सका",
-  "account_lock_open_unlocked": "या बिना PIN के खोलें",
   "section_security": "सुरक्षा",
   "account_lock_change_pin": "PIN बदलें",
   "account_lock_disable_pin": "PIN अक्षम करें",
-  "account_lock_choose_account": "खाता चुनें",
   "account_lock_timeout_title": "सत्र सक्रिय रखें:",
   "account_lock_timeout_immediate": "सक्रिय न रखें",
   "account_lock_timeout_min": "%1 मिनट",
   "account_lock_timeout_hour": "1 घंटा",
-  "account_lock_timeout_hours": "%1 घंटे"
+  "account_lock_timeout_hours": "%1 घंटे",
+  "account_lock_switch_account": "खाता बदलें"
 }

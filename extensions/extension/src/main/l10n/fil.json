@@ -178,14 +178,13 @@
   "account_lock_too_long": "Gumamit ng hanggang %1 digit lang",
   "account_lock_not_numeric": "Mga numero lang ang puwede sa PIN",
   "account_lock_save_failed": "Hindi ma-save ang PIN",
-  "account_lock_open_unlocked": "O buksan nang walang PIN",
   "section_security": "Seguridad",
   "account_lock_change_pin": "Palitan ang PIN",
   "account_lock_disable_pin": "I-disable ang PIN",
-  "account_lock_choose_account": "Pumili ng account",
   "account_lock_timeout_title": "Panatilihing aktibo ang session nang:",
   "account_lock_timeout_immediate": "Huwag panatilihing aktibo",
   "account_lock_timeout_min": "%1 min",
   "account_lock_timeout_hour": "1 oras",
-  "account_lock_timeout_hours": "%1 oras"
+  "account_lock_timeout_hours": "%1 oras",
+  "account_lock_switch_account": "Lumipat ng account"
 }

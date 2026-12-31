@@ -178,14 +178,13 @@
   "account_lock_too_long": "Használjon legfeljebb %1 számjegyet",
   "account_lock_not_numeric": "A PIN-kód csak számjegyeket tartalmazhat",
   "account_lock_save_failed": "Nem sikerült menteni a PIN-kódot",
-  "account_lock_open_unlocked": "Vagy megnyitás PIN nélkül",
   "section_security": "Biztonság",
   "account_lock_change_pin": "PIN módosítása",
   "account_lock_disable_pin": "PIN kikapcsolása",
-  "account_lock_choose_account": "Fiók választása",
   "account_lock_timeout_title": "Munkamenet aktívan tartása:",
   "account_lock_timeout_immediate": "Ne maradjon aktív",
   "account_lock_timeout_min": "%1 perc",
   "account_lock_timeout_hour": "1 óra",
-  "account_lock_timeout_hours": "%1 óra"
+  "account_lock_timeout_hours": "%1 óra",
+  "account_lock_switch_account": "Fiókváltás"
 }

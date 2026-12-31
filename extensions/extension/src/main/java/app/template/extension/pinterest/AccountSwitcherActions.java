@@ -12,6 +12,7 @@ import android.graphics.ColorFilter;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
@@ -25,6 +26,10 @@ public final class AccountSwitcherActions {
     /** Observer of every saved-account row Pinterest binds; used by the account lock to switch. */
     interface RowListener { void onRow(View row, String id, boolean current); }
     static volatile RowListener rowListener;
+
+    /** Observer of manual taps on an inactive saved-account row or its switch button. */
+    interface SwitchClickListener { void onSwitchClick(String id); }
+    static volatile SwitchClickListener switchClickListener;
 
     public static void bindInactive(Object row, Object model) {
         bind(row, model, false);
@@ -118,7 +123,28 @@ public final class AccountSwitcherActions {
             remove = button("trash_can", MorpheStrings.get("account_remove_title"));
             change = button("account_switch", getContext().getString(getResources().getIdentifier("setting_screen_switch_account", "string", getContext().getPackageName())));
             remove.setOnClickListener(v -> confirm());
-            change.setOnClickListener(v -> nativeRow.performClick());
+            change.setOnClickListener(v -> {
+                notifySwitchTap();
+                nativeRow.performClick();
+            });
+        }
+
+        @Override
+        public boolean onInterceptTouchEvent(MotionEvent ev) {
+            if (ev != null && ev.getAction() == MotionEvent.ACTION_DOWN) {
+                boolean onRemove = remove.getVisibility() == VISIBLE
+                        && ev.getX() >= remove.getLeft() && ev.getX() <= remove.getRight()
+                        && ev.getY() >= remove.getTop() && ev.getY() <= remove.getBottom();
+                if (!onRemove) notifySwitchTap();
+            }
+            return false;
+        }
+
+        private void notifySwitchTap() {
+            SwitchClickListener listener = switchClickListener;
+            if (listener != null && !current && account != null) {
+                listener.onSwitchClick(account);
+            }
         }
 
         void bind(String id, boolean active) {

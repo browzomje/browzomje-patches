@@ -178,14 +178,13 @@
   "account_lock_too_long": "Use no máximo %1 dígitos",
   "account_lock_not_numeric": "Um PIN só pode conter dígitos",
   "account_lock_save_failed": "Não foi possível salvar o PIN",
-  "account_lock_open_unlocked": "Ou abrir sem PIN",
   "section_security": "Segurança",
   "account_lock_change_pin": "Alterar PIN",
   "account_lock_disable_pin": "Desativar PIN",
-  "account_lock_choose_account": "Escolher conta",
   "account_lock_timeout_title": "Manter sessão ativa por:",
   "account_lock_timeout_immediate": "Não manter ativa",
   "account_lock_timeout_min": "%1 min",
   "account_lock_timeout_hour": "1 hora",
-  "account_lock_timeout_hours": "%1 horas"
+  "account_lock_timeout_hours": "%1 horas",
+  "account_lock_switch_account": "Trocar conta"
 }

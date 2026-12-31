@@ -178,14 +178,13 @@
   "account_lock_too_long": "Gunakan maksimum %1 digit",
   "account_lock_not_numeric": "PIN hanya boleh mengandungi digit",
   "account_lock_save_failed": "Tidak dapat menyimpan PIN",
-  "account_lock_open_unlocked": "Atau buka tanpa PIN",
   "section_security": "Keselamatan",
   "account_lock_change_pin": "Tukar PIN",
   "account_lock_disable_pin": "Lumpuhkan PIN",
-  "account_lock_choose_account": "Pilih akaun",
   "account_lock_timeout_title": "Kekalkan sesi aktif selama:",
   "account_lock_timeout_immediate": "Jangan kekalkan aktif",
   "account_lock_timeout_min": "%1 min",
   "account_lock_timeout_hour": "1 jam",
-  "account_lock_timeout_hours": "%1 jam"
+  "account_lock_timeout_hours": "%1 jam",
+  "account_lock_switch_account": "Tukar akaun"
 }

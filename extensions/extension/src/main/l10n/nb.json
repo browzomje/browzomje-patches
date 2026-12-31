@@ -178,14 +178,13 @@
   "account_lock_too_long": "Bruk maks %1 sifre",
   "account_lock_not_numeric": "En PIN kan bare inneholde sifre",
   "account_lock_save_failed": "Kunne ikke lagre PIN",
-  "account_lock_open_unlocked": "Eller åpne uten PIN",
   "section_security": "Sikkerhet",
   "account_lock_change_pin": "Endre PIN",
   "account_lock_disable_pin": "Deaktiver PIN",
-  "account_lock_choose_account": "Velg konto",
   "account_lock_timeout_title": "Hold økten aktiv i:",
   "account_lock_timeout_immediate": "Ikke hold aktiv",
   "account_lock_timeout_min": "%1 min",
   "account_lock_timeout_hour": "1 time",
-  "account_lock_timeout_hours": "%1 timer"
+  "account_lock_timeout_hours": "%1 timer",
+  "account_lock_switch_account": "Bytt konto"
 }

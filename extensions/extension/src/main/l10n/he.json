@@ -178,14 +178,13 @@
   "account_lock_too_long": "השתמש לכל היותר ב-%1 ספרות",
   "account_lock_not_numeric": "קוד PIN יכול להכיל ספרות בלבד",
   "account_lock_save_failed": "לא ניתן לשמור את קוד ה-PIN",
-  "account_lock_open_unlocked": "או לפתוח ללא קוד PIN",
   "section_security": "אבטחה",
   "account_lock_change_pin": "שינוי קוד PIN",
   "account_lock_disable_pin": "השבתת קוד PIN",
-  "account_lock_choose_account": "בחר חשבון",
   "account_lock_timeout_title": "שמור הפעלה פעילה למשך:",
   "account_lock_timeout_immediate": "אל תשמור פעילה",
   "account_lock_timeout_min": "%1 דק׳",
   "account_lock_timeout_hour": "שעה אחת",
-  "account_lock_timeout_hours": "%1 שעות"
+  "account_lock_timeout_hours": "%1 שעות",
+  "account_lock_switch_account": "החלף חשבון"
 }

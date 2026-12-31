@@ -178,14 +178,13 @@
   "account_lock_too_long": "Folosește cel mult %1 cifre",
   "account_lock_not_numeric": "Un PIN poate conține doar cifre",
   "account_lock_save_failed": "Nu s-a putut salva PIN-ul",
-  "account_lock_open_unlocked": "Sau deschide fără PIN",
   "section_security": "Securitate",
   "account_lock_change_pin": "Schimbă PIN",
   "account_lock_disable_pin": "Dezactivează PIN",
-  "account_lock_choose_account": "Alege contul",
   "account_lock_timeout_title": "Păstrează sesiunea activă:",
   "account_lock_timeout_immediate": "Nu păstra activă",
   "account_lock_timeout_min": "%1 min",
   "account_lock_timeout_hour": "1 oră",
-  "account_lock_timeout_hours": "%1 ore"
+  "account_lock_timeout_hours": "%1 ore",
+  "account_lock_switch_account": "Schimbă contul"
 }

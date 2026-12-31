@@ -67,12 +67,17 @@ final class AccountSwitchBridge {
     private static Dialog loading;
     private static int loadingToken;
 
+    static boolean isInProgress() { return inProgress; }
+
     static void install() {
         if (installed) return;
         installed = true;
         AccountSwitcherActions.rowListener = (row, id, current) -> {
             AccountNames.onRow(row, id, current);
             onRowBound(row, id, current);
+        };
+        AccountSwitcherActions.switchClickListener = id -> {
+            if (!inProgress) AccountNames.recordManualSwitchTarget(id);
         };
     }
 

@@ -178,14 +178,13 @@
   "account_lock_too_long": "Koristite najviše %1 znamenki",
   "account_lock_not_numeric": "PIN može sadržavati samo znamenke",
   "account_lock_save_failed": "Nije moguće spremiti PIN",
-  "account_lock_open_unlocked": "Ili otvori bez PIN-a",
   "section_security": "Sigurnost",
   "account_lock_change_pin": "Promijeni PIN",
   "account_lock_disable_pin": "Onemogući PIN",
-  "account_lock_choose_account": "Odaberite račun",
   "account_lock_timeout_title": "Zadrži sesiju aktivnom:",
   "account_lock_timeout_immediate": "Ne zadržavaj aktivnom",
   "account_lock_timeout_min": "%1 min",
   "account_lock_timeout_hour": "1 sat",
-  "account_lock_timeout_hours": "%1 sata"
+  "account_lock_timeout_hours": "%1 sata",
+  "account_lock_switch_account": "Promijeni račun"
 }

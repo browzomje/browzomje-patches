@@ -178,14 +178,13 @@
   "account_lock_too_long": "最多使用 %1 位数字",
   "account_lock_not_numeric": "PIN 只能包含数字",
   "account_lock_save_failed": "无法保存 PIN",
-  "account_lock_open_unlocked": "或不输入 PIN 直接打开",
   "section_security": "安全",
   "account_lock_change_pin": "更改 PIN",
   "account_lock_disable_pin": "停用 PIN",
-  "account_lock_choose_account": "选择账号",
   "account_lock_timeout_title": "保持会话有效时间：",
   "account_lock_timeout_immediate": "不保持有效",
   "account_lock_timeout_min": "%1 分钟",
   "account_lock_timeout_hour": "1 小时",
-  "account_lock_timeout_hours": "%1 小时"
+  "account_lock_timeout_hours": "%1 小时",
+  "account_lock_switch_account": "切换账号"
 }

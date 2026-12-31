@@ -178,14 +178,13 @@
   "account_lock_too_long": "ใช้ได้ไม่เกิน %1 หลัก",
   "account_lock_not_numeric": "PIN ต้องเป็นตัวเลขเท่านั้น",
   "account_lock_save_failed": "ไม่สามารถบันทึก PIN ได้",
-  "account_lock_open_unlocked": "หรือเปิดโดยไม่ใช้ PIN",
   "section_security": "ความปลอดภัย",
   "account_lock_change_pin": "เปลี่ยน PIN",
   "account_lock_disable_pin": "ปิดใช้ PIN",
-  "account_lock_choose_account": "เลือกบัญชี",
   "account_lock_timeout_title": "เปิดเซสชันค้างไว้:",
   "account_lock_timeout_immediate": "ไม่ต้องเปิดค้างไว้",
   "account_lock_timeout_min": "%1 นาที",
   "account_lock_timeout_hour": "1 ชั่วโมง",
-  "account_lock_timeout_hours": "%1 ชั่วโมง"
+  "account_lock_timeout_hours": "%1 ชั่วโมง",
+  "account_lock_switch_account": "สลับบัญชี"
 }

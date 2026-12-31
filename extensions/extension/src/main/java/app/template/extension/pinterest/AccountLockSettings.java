@@ -29,7 +29,6 @@ import android.widget.Toast;
 
 import org.json.JSONObject;
 
-import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -119,6 +118,16 @@ final class AccountLockSettings {
         }
     }
 
+    static Typeface regularFont(Context context) {
+        ensureFonts(context);
+        return fontRegular != null ? fontRegular : Typeface.DEFAULT;
+    }
+
+    static Typeface boldFont(Context context) {
+        ensureFonts(context);
+        return fontBold != null ? fontBold : Typeface.create("sans-serif-medium", Typeface.NORMAL);
+    }
+
     private static void ensureFonts(Context context) {
         if (fontsLoaded) return;
         fontsLoaded = true;
@@ -195,16 +204,18 @@ final class AccountLockSettings {
                 AccountLock.dp(activity, 1)));
     }
 
-    /** Saved accounts keyed by id that currently do NOT have a PIN set. */
-    static Map<String, String> unlockedAccounts(Context context) {
+    static String firstLockedAccountId(Context context) {
         AccountLockStore.Kv kv = AccountLock.kv(context);
-        Map<String, String> out = new TreeMap<>();
-        for (Map.Entry<String, String> entry : savedAccounts(context).entrySet()) {
-            if (!AccountLockStore.hasPassword(kv, entry.getKey())) {
-                out.put(entry.getKey(), entry.getValue());
-            }
+        for (String id : savedAccounts(context).keySet()) {
+            if (AccountLockStore.hasPassword(kv, id)) return id;
         }
-        return out;
+        return null;
+    }
+
+    static String accountDisplayName(Context context, String id) {
+        if (id == null) return "";
+        String name = savedAccounts(context).get(id);
+        return name != null ? name : ("Account " + id);
     }
 
     private static Map<String, String> savedAccounts(Context context) {
@@ -301,51 +312,54 @@ final class AccountLockSettings {
         return btn;
     }
 
-    /** Shown from the lock screen when a shared PIN matches more than one saved account. */
-    static void showMatchingAccounts(final Activity activity, List<String> matchedIds,
-                                     final AccountPicked onPicked) {
+    /** Shown from the lock screen "Switch account" button; highlights the currently selected account. */
+    static void showAccountSwitcher(final Activity activity, final String currentId,
+                                    final AccountPicked onPicked) {
         ensureFonts(activity);
         final DialogSession session = new DialogSession(activity);
         final LockTheme theme = session.theme;
-        LinearLayout card = newCard(activity, theme, 20, 22);
+        LinearLayout card = newCard(activity, theme, 20, 20);
         Map<String, String> all = savedAccounts(activity);
 
-        TextView title = label(activity, MorpheStrings.get("account_lock_choose_account"), 19, theme.text, true);
-        title.setPadding(0, 0, 0, AccountLock.dp(activity, 12));
-        card.addView(title);
+        card.addView(headerWithBack(activity, MorpheStrings.get("account_lock_switch_account"), 19, 12,
+                session::dismiss));
 
-        for (final String id : matchedIds) {
-            String name = all.containsKey(id) ? all.get(id) : ("Account " + id);
+        for (final Map.Entry<String, String> entry : all.entrySet()) {
+            final String id = entry.getKey();
+            String name = entry.getValue();
+            boolean selected = id.equals(currentId);
             LinearLayout item = new LinearLayout(activity);
             item.setOrientation(LinearLayout.HORIZONTAL);
             item.setGravity(Gravity.CENTER_VERTICAL);
-            item.setPadding(AccountLock.dp(activity, 6), AccountLock.dp(activity, 10),
-                    AccountLock.dp(activity, 6), AccountLock.dp(activity, 10));
+            item.setPadding(AccountLock.dp(activity, 10), AccountLock.dp(activity, 10),
+                    AccountLock.dp(activity, 12), AccountLock.dp(activity, 10));
+            if (selected) {
+                GradientDrawable bg = new GradientDrawable();
+                bg.setColor(0xFF1F1F1F);
+                bg.setCornerRadius(AccountLock.dp(activity, 14));
+                item.setBackground(bg);
+            }
             item.setClickable(true);
             item.setFocusable(true);
             item.addView(AccountNames.avatarView(activity, id, name, AccountLock.dp(activity, 42), theme),
                     new LinearLayout.LayoutParams(AccountLock.dp(activity, 42), AccountLock.dp(activity, 42)));
-            TextView nameView = label(activity, name, 16, theme.text, false);
+            TextView nameView = label(activity, name, 16, theme.text, selected);
+            nameView.setSingleLine(true);
+            nameView.setEllipsize(android.text.TextUtils.TruncateAt.END);
             LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
             np.setMarginStart(AccountLock.dp(activity, 14));
+            np.setMarginEnd(AccountLock.dp(activity, 10));
             item.addView(nameView, np);
+            if (selected) {
+                item.addView(new IconGlyph(activity, IconGlyph.CHECK, Color.WHITE),
+                        new LinearLayout.LayoutParams(AccountLock.dp(activity, 18), AccountLock.dp(activity, 18)));
+            }
             item.setOnClickListener(v -> {
                 session.dismiss();
                 onPicked.onPicked(id);
             });
             card.addView(item);
         }
-
-        LinearLayout footer = new LinearLayout(activity);
-        footer.setGravity(Gravity.END);
-        LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        fp.topMargin = AccountLock.dp(activity, 14);
-        LinearLayout cancel = pillButton(activity, MorpheStrings.get("button_cancel"), -1,
-                theme.key, theme.text, theme.border);
-        cancel.setOnClickListener(v -> session.dismiss());
-        footer.addView(cancel);
-        card.addView(footer, fp);
 
         session.show(card, null);
     }
@@ -359,11 +373,54 @@ final class AccountLockSettings {
                 () -> showAccounts(session));
     }
 
+    private static FrameLayout backButton(Activity activity, Runnable onClick) {
+        FrameLayout backTouch = new FrameLayout(activity);
+        backTouch.setClickable(true);
+        backTouch.setFocusable(true);
+        backTouch.setContentDescription(MorpheStrings.get("button_back"));
+        View arrowView;
+        Drawable nativeArrow = loadPinterestIcon(activity, "ic_vr_arrow_left_gestalt");
+        if (nativeArrow != null) {
+            nativeArrow.setAutoMirrored(true);
+            ImageView iv = new ImageView(activity);
+            iv.setImageDrawable(nativeArrow);
+            iv.setColorFilter(Color.WHITE);
+            arrowView = iv;
+        } else {
+            arrowView = new IconGlyph(activity, IconGlyph.BACK, Color.WHITE);
+        }
+        backTouch.addView(arrowView, new FrameLayout.LayoutParams(
+                AccountLock.dp(activity, 20), AccountLock.dp(activity, 20), Gravity.CENTER));
+        backTouch.setOnClickListener(v -> onClick.run());
+        return backTouch;
+    }
+
+    private static LinearLayout headerWithBack(Activity activity, String titleText, int titleSp,
+                                               int bottomPadDp, Runnable onBack) {
+        LinearLayout header = new LinearLayout(activity);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setPadding(0, 0, 0, AccountLock.dp(activity, bottomPadDp));
+        LinearLayout.LayoutParams backParams = new LinearLayout.LayoutParams(
+                AccountLock.dp(activity, 36), AccountLock.dp(activity, 36));
+        backParams.setMarginStart(-AccountLock.dp(activity, 6));
+        backParams.setMarginEnd(AccountLock.dp(activity, 6));
+        header.addView(backButton(activity, onBack), backParams);
+        if (titleText != null) {
+            header.addView(label(activity, titleText, titleSp, TEXT_PRIMARY, true),
+                    new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        }
+        return header;
+    }
+
     private static void showAccountActions(final DialogSession session, final String id, final String name) {
         final Activity activity = session.activity;
         final LockTheme theme = session.theme;
-        LinearLayout card = newCard(activity, theme, 20, 22);
+        LinearLayout card = newCard(activity, theme, 20, 20);
         card.setGravity(Gravity.CENTER_HORIZONTAL);
+
+        card.addView(headerWithBack(activity, null, 18, 4, () -> showAccounts(session)),
+                new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         card.addView(AccountNames.avatarView(activity, id, name, AccountLock.dp(activity, 56), theme),
                 new LinearLayout.LayoutParams(AccountLock.dp(activity, 56), AccountLock.dp(activity, 56)));
@@ -387,14 +444,6 @@ final class AccountLockSettings {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         dp.topMargin = AccountLock.dp(activity, 10);
         card.addView(disableRow, dp);
-
-        LinearLayout cancel = pillButton(activity, MorpheStrings.get("button_cancel"), -1,
-                theme.key, theme.text, theme.border);
-        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        cp.topMargin = AccountLock.dp(activity, 16);
-        cancel.setOnClickListener(v -> showAccounts(session));
-        card.addView(cancel, cp);
 
         session.show(card, () -> showAccounts(session));
     }
@@ -430,8 +479,11 @@ final class AccountLockSettings {
         final Activity activity = session.activity;
         final AccountLockStore.Kv kv = AccountLock.kv(activity);
         final LockTheme theme = session.theme;
-        LinearLayout card = newCard(activity, theme, 20, 22);
+        LinearLayout card = newCard(activity, theme, 20, 20);
         card.setGravity(Gravity.CENTER_HORIZONTAL);
+
+        card.addView(headerWithBack(activity, null, 18, 2, onCancel),
+                new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         card.addView(AccountNames.avatarView(activity, accountId, accountName, AccountLock.dp(activity, 56), theme),
                 new LinearLayout.LayoutParams(AccountLock.dp(activity, 56), AccountLock.dp(activity, 56)));
@@ -481,14 +533,6 @@ final class AccountLockSettings {
         card.addView(pinPad, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        LinearLayout cancel = pillButton(activity, MorpheStrings.get("button_cancel"), -1,
-                theme.key, theme.text, theme.border);
-        LinearLayout.LayoutParams cancelParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        cancelParams.topMargin = AccountLock.dp(activity, 14);
-        cancel.setOnClickListener(v -> onCancel.run());
-        card.addView(cancel, cancelParams);
-
         session.show(card, onCancel);
         long remaining = AccountLockStore.lockoutRemaining(kv, System.currentTimeMillis());
         if (remaining > 0) pinPad.setError(AccountLock.waitMessage(remaining));
@@ -500,39 +544,10 @@ final class AccountLockSettings {
         final AccountLockStore.Kv kv = AccountLock.kv(activity);
         final int current = AccountLockStore.timeoutMinutes(kv);
         final LockTheme theme = session.theme;
-        LinearLayout card = newCard(activity, theme, 16, 20);
+        LinearLayout card = newCard(activity, theme, 20, 20);
 
-        LinearLayout header = new LinearLayout(activity);
-        header.setOrientation(LinearLayout.HORIZONTAL);
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(0, 0, 0, AccountLock.dp(activity, 12));
-
-        FrameLayout backTouch = new FrameLayout(activity);
-        backTouch.setClickable(true);
-        backTouch.setFocusable(true);
-        backTouch.setContentDescription(MorpheStrings.get("button_back"));
-        View arrowView;
-        Drawable nativeArrow = loadPinterestIcon(activity, "ic_vr_arrow_left_gestalt");
-        if (nativeArrow != null) {
-            nativeArrow.setAutoMirrored(true);
-            ImageView iv = new ImageView(activity);
-            iv.setImageDrawable(nativeArrow);
-            iv.setColorFilter(Color.WHITE);
-            arrowView = iv;
-        } else {
-            arrowView = new IconGlyph(activity, IconGlyph.BACK, Color.WHITE);
-        }
-        backTouch.addView(arrowView, new FrameLayout.LayoutParams(
-                AccountLock.dp(activity, 20), AccountLock.dp(activity, 20), Gravity.CENTER));
-        backTouch.setOnClickListener(v -> showAccounts(session));
-        LinearLayout.LayoutParams backParams = new LinearLayout.LayoutParams(
-                AccountLock.dp(activity, 36), AccountLock.dp(activity, 36));
-        backParams.setMarginEnd(AccountLock.dp(activity, 8));
-        header.addView(backTouch, backParams);
-
-        TextView title = label(activity, MorpheStrings.get("account_lock_timeout_title"), 18, theme.text, true);
-        header.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        card.addView(header);
+        card.addView(headerWithBack(activity, MorpheStrings.get("account_lock_timeout_title"), 18, 12,
+                () -> showAccounts(session)));
 
         for (final int minutes : AccountLockStore.TIMEOUT_OPTIONS_MIN) {
             boolean selected = minutes == current;
@@ -570,15 +585,15 @@ final class AccountLockSettings {
         final AccountLockStore.Kv kv = AccountLock.kv(activity);
         final Map<String, String> accounts = savedAccounts(activity);
         final LockTheme theme = session.theme;
-        LinearLayout card = newCard(activity, theme, 20, 22);
+        LinearLayout card = newCard(activity, theme, 20, 20);
 
-        TextView title = label(activity, MorpheStrings.get("account_lock_title"), 20, theme.text, true);
-        title.setPadding(0, 0, 0, AccountLock.dp(activity, 14));
-        card.addView(title);
+        card.addView(headerWithBack(activity, MorpheStrings.get("account_lock_title"), 19, 14,
+                session::dismiss));
 
+        // Two-line timeout box so long localized values always fit cleanly with breathing room.
         LinearLayout timeoutRow = new LinearLayout(activity);
-        timeoutRow.setOrientation(LinearLayout.HORIZONTAL);
-        timeoutRow.setGravity(Gravity.CENTER_VERTICAL);
+        timeoutRow.setOrientation(LinearLayout.VERTICAL);
+        timeoutRow.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         timeoutRow.setPadding(AccountLock.dp(activity, 14), AccountLock.dp(activity, 12),
                 AccountLock.dp(activity, 14), AccountLock.dp(activity, 12));
         GradientDrawable timeoutBg = new GradientDrawable();
@@ -588,9 +603,10 @@ final class AccountLockSettings {
         timeoutRow.setBackground(timeoutBg);
         timeoutRow.setClickable(true);
         timeoutRow.setFocusable(true);
-        timeoutRow.addView(label(activity, MorpheStrings.get("account_lock_timeout_title"), 14, theme.text, false),
-                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        timeoutRow.addView(label(activity, timeoutLabel(AccountLockStore.timeoutMinutes(kv)), 13, theme.secondary, false));
+        timeoutRow.addView(label(activity, MorpheStrings.get("account_lock_timeout_title"), 14, theme.text, false));
+        TextView timeoutVal = label(activity, timeoutLabel(AccountLockStore.timeoutMinutes(kv)), 13, theme.secondary, false);
+        timeoutVal.setPadding(0, AccountLock.dp(activity, 4), 0, 0);
+        timeoutRow.addView(timeoutVal);
         timeoutRow.setOnClickListener(v -> showTimeoutPicker(session));
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -674,8 +690,11 @@ final class AccountLockSettings {
         final Activity activity = session.activity;
         final AccountLockStore.Kv kv = AccountLock.kv(activity);
         final LockTheme theme = session.theme;
-        LinearLayout card = newCard(activity, theme, 20, 22);
+        LinearLayout card = newCard(activity, theme, 20, 20);
         card.setGravity(Gravity.CENTER_HORIZONTAL);
+
+        card.addView(headerWithBack(activity, null, 18, 2, () -> showAccounts(session)),
+                new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         card.addView(AccountNames.avatarView(activity, id, name, AccountLock.dp(activity, 56), theme),
                 new LinearLayout.LayoutParams(AccountLock.dp(activity, 56), AccountLock.dp(activity, 56)));
@@ -708,14 +727,6 @@ final class AccountLockSettings {
         });
         card.addView(pinPad, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        LinearLayout cancel = pillButton(activity, MorpheStrings.get("button_cancel"), -1,
-                theme.key, theme.text, theme.border);
-        LinearLayout.LayoutParams cancelParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        cancelParams.topMargin = AccountLock.dp(activity, 14);
-        cancel.setOnClickListener(v -> showAccounts(session));
-        card.addView(cancel, cancelParams);
 
         session.show(card, () -> showAccounts(session));
     }

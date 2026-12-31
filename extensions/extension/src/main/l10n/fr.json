@@ -178,14 +178,13 @@
   "account_lock_too_long": "Utilisez au maximum %1 chiffres",
   "account_lock_not_numeric": "Un code PIN ne peut contenir que des chiffres",
   "account_lock_save_failed": "Impossible d'enregistrer le code PIN",
-  "account_lock_open_unlocked": "Ou ouvrir sans code PIN",
   "section_security": "Sécurité",
   "account_lock_change_pin": "Changer le PIN",
   "account_lock_disable_pin": "Désactiver le PIN",
-  "account_lock_choose_account": "Choisir un compte",
   "account_lock_timeout_title": "Garder la session active pendant:",
   "account_lock_timeout_immediate": "Ne pas garder active",
   "account_lock_timeout_min": "%1 min",
   "account_lock_timeout_hour": "1 heure",
-  "account_lock_timeout_hours": "%1 heures"
+  "account_lock_timeout_hours": "%1 heures",
+  "account_lock_switch_account": "Changer de compte"
 }

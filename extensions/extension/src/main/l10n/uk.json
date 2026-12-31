@@ -178,14 +178,13 @@
   "account_lock_too_long": "Використовуйте щонайбільше %1 цифр",
   "account_lock_not_numeric": "PIN-код може містити лише цифри",
   "account_lock_save_failed": "Не вдалося зберегти PIN-код",
-  "account_lock_open_unlocked": "Або відкрити без PIN-коду",
   "section_security": "Безпека",
   "account_lock_change_pin": "Змінити PIN-код",
   "account_lock_disable_pin": "Вимкнути PIN-код",
-  "account_lock_choose_account": "Виберіть акаунт",
   "account_lock_timeout_title": "Зберігати сесію активною:",
   "account_lock_timeout_immediate": "Не зберігати активною",
   "account_lock_timeout_min": "%1 хв",
   "account_lock_timeout_hour": "1 година",
-  "account_lock_timeout_hours": "%1 год"
+  "account_lock_timeout_hours": "%1 год",
+  "account_lock_switch_account": "Змінити акаунт"
 }
