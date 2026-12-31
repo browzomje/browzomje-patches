@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.23.0",
+  "version": "1.24.0-dev.1",
   "patches": [
     {
       "name": "Choose startup tab",
@@ -1421,6 +1421,39 @@
               "minSdk": null,
               "description": null
             },
+            {
+              "version": "14.46.0",
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "14.47.0",
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Liquid glass navigation",
+      "description": "Adds an optional Liquid Glass switch to Morphe navigation settings. Off by default. Requires Android 12 or newer.",
+      "default": false,
+      "dependencies": [
+        "BytecodePatch"
+      ],
+      "compatiblePackages": [
+        {
+          "packageName": "com.pinterest",
+          "name": "Pinterest",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": null,
+          "signatures": null,
+          "targets": [
             {
               "version": "14.46.0",
               "isExperimental": false,

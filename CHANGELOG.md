@@ -1,3 +1,14 @@
+## [1.24.0-dev.1](https://github.com/browzomje/browzomje-patches/compare/v1.23.0...v1.24.0-dev.1) (2026-12-31)
+
+### 🐛 Bug Fixes
+
+* **pinterest:** annotate guarded Android APIs in liquid glass navigation ([1337b6f](https://github.com/browzomje/browzomje-patches/commit/1337b6f838b9624344d260f9a29f4420641bea21))
+* **pinterest:** make liquid glass opt-in, localized, and event-driven ([1f13eed](https://github.com/browzomje/browzomje-patches/commit/1f13eed596427ef13ffc959e11002c9b4f1e047e))
+
+### ✨ New Features
+
+* add liquid glass navigation ([3c48024](https://github.com/browzomje/browzomje-patches/commit/3c48024dc73d3dda16c21aa145e4a6afa46dfdde))
+
 ## [1.23.0](https://github.com/browzomje/browzomje-patches/compare/v1.22.1...v1.23.0) (2026-12-09)
 
 ### ✨ New Features
