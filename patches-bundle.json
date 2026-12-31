@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-31T02:29:57",
-  "description": "## [1.24.0-dev.2](https://github.com/browzomje/browzomje-patches/compare/v1.24.0-dev.1...v1.24.0-dev.2) (2026-12-31)\n\n### 🐛 Bug Fixes\n\n* **Pinterest:** handle cloned download feedback ([45e1129](https://github.com/browzomje/browzomje-patches/commit/45e112926f08312f913604c6eda16f3abe030666)), closes [#88](https://github.com/browzomje/browzomje-patches/issues/88)\n* **Pinterest:** route GmsCore support to Morphe MicroG 8 ([f8a4a8f](https://github.com/browzomje/browzomje-patches/commit/f8a4a8fac7ecd79865e1a9b0029798c8c6fac8d1)), closes [#85](https://github.com/browzomje/browzomje-patches/issues/85)",
-  "download_url": "https://github.com/browzomje/browzomje-patches/releases/download/v1.24.0-dev.2/patches-1.24.0-dev.2.mpp",
+  "created_at": "2026-12-31T03:21:54",
+  "description": "## [1.24.0-dev.3](https://github.com/browzomje/browzomje-patches/compare/v1.24.0-dev.2...v1.24.0-dev.3) (2026-12-31)\n\n### 🐛 Bug Fixes\n\n* **pinterest:** harden account lock security, UX, and localization ([f1bded5](https://github.com/browzomje/browzomje-patches/commit/f1bded5a650b3130fe77c3e87cb73ae0155c741e))\n* **pinterest:** refine account lock UX, per-account sessions, and native switcher tracking ([0eb640e](https://github.com/browzomje/browzomje-patches/commit/0eb640e86c59744e47c4226cad3ac115e0511446))\n\n### ✨ New Features\n\n* add a PIN account lock that also switches accounts ([b890469](https://github.com/browzomje/browzomje-patches/commit/b890469e88a26dd3c0f84f8447ceb967b047a129))",
+  "download_url": "https://github.com/browzomje/browzomje-patches/releases/download/v1.24.0-dev.3/patches-1.24.0-dev.3.mpp",
   "signature_download_url": "",
-  "version": "1.24.0-dev.2"
+  "version": "1.24.0-dev.3"
 }

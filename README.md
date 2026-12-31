@@ -7,18 +7,19 @@
 ## Patch list
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.24.0-dev.2](https://github.com/browzomje/browzomje-patches/releases/tag/v1.24.0-dev.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;47 patches total
+> **[v1.24.0-dev.3](https://github.com/browzomje/browzomje-patches/releases/tag/v1.24.0-dev.3)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;48 patches total
 <details open>
-<summary>📦 Pinterest&nbsp;&nbsp;•&nbsp;&nbsp;42 patches</summary>
+<summary>📦 Pinterest&nbsp;&nbsp;•&nbsp;&nbsp;43 patches</summary>
 <br>
 
 **🎯 Supported versions:**
 
-| 14.39.0 | 14.43.0 | 14.44.0 | 14.45.0 | 14.46.0 | 14.47.0 |
-| :---: | :---: | :---: | :---: | :---: | :---: |
+| 14.46.0 | 14.47.0 |
+| :---: | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
+| [Account lock](#account-lock) | Shows a lock screen on launch. Each saved account gets its own password, and the password you type opens that account. Passwords are set in Morphe settings. |  |
 | [Choose startup tab](#choose-startup-tab) | Choose Home, Search or Saved for fresh launcher starts. Keeps deep links, notifications and restored sessions unchanged. Configure in Morphe settings. |  |
 | [Copy direct link](#copy-direct-link) | Adds a "Copy direct link" option to the pin menu, copying the direct CDN media link instead of the Pinterest web link. |  |
 | [Disable AppsFlyer tracking](#disable-appsflyer-tracking) | Neutralises the AppsFlyer attribution SDK, so no install, event or uninstall data leaves the device. |  |

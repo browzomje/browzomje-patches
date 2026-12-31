@@ -1,3 +1,14 @@
+## [1.24.0-dev.3](https://github.com/browzomje/browzomje-patches/compare/v1.24.0-dev.2...v1.24.0-dev.3) (2026-12-31)
+
+### 🐛 Bug Fixes
+
+* **pinterest:** harden account lock security, UX, and localization ([f1bded5](https://github.com/browzomje/browzomje-patches/commit/f1bded5a650b3130fe77c3e87cb73ae0155c741e))
+* **pinterest:** refine account lock UX, per-account sessions, and native switcher tracking ([0eb640e](https://github.com/browzomje/browzomje-patches/commit/0eb640e86c59744e47c4226cad3ac115e0511446))
+
+### ✨ New Features
+
+* add a PIN account lock that also switches accounts ([b890469](https://github.com/browzomje/browzomje-patches/commit/b890469e88a26dd3c0f84f8447ceb967b047a129))
+
 ## [1.24.0-dev.2](https://github.com/browzomje/browzomje-patches/compare/v1.24.0-dev.1...v1.24.0-dev.2) (2026-12-31)
 
 ### 🐛 Bug Fixes
